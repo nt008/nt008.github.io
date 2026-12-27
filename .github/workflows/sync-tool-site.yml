@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - tool-site-deploy.zip
+      - tool-site-nt008-github.zip
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,23 +15,25 @@ jobs:
       - name: Extract and sync site files
         run: |
           set -euo pipefail
-          test -f tool-site-deploy.zip
+          ZIP=tool-site-nt008-github.zip
+          if [ ! -f "$ZIP" ]; then ZIP=tool-site-deploy.zip; fi
+          test -f "$ZIP"
           rm -rf /tmp/extract && mkdir -p /tmp/extract
-          unzip -q tool-site-deploy.zip -d /tmp/extract
-          SRC=/tmp/extract
-          if [ ! -f "$SRC/index.html" ]; then
+          unzip -q "$ZIP" -d /tmp/extract
+          DIR=/tmp/extract
+          if [ ! -f "$DIR/index.html" ]; then
             INDEX=$(find /tmp/extract -name index.html -printf '%d %p\n' | sort -n | head -1 | cut -d' ' -f2-)
             test -n "$INDEX"
-            SRC=$(dirname "$INDEX")
+            DIR=$(dirname "$INDEX")
           fi
-          echo "Site source: $SRC"
-          ls -la "$SRC"
-          rsync -a --exclude '.git/' --exclude '.github/' --exclude 'tool-site-deploy.zip' "$SRC"/ ./
-          rm -f tool-site-deploy.zip .gitkeep
+          echo "Site dir: $DIR"
+          ls -la "$DIR"
+          rsync -a --exclude '.git/' --exclude '.github/' --exclude 'tool-site-deploy.zip' --exclude 'tool-site-nt008-github.zip' "$DIR"/ ./
+          rm -f tool-site-deploy.zip tool-site-nt008-github.zip .gitkeep
           touch .nojekyll
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
           git status --short
-          git diff --cached --quiet || git commit -m 'Sync tool site from tool-site-deploy.zip'
+          git diff --cached --quiet || git commit -m 'Sync tool site from uploaded zip'
           git push
