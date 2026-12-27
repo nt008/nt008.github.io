@@ -25255,17 +25255,25 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
   function rtBlankPinyinAnswers(rows,ctxText){
     rows=(rows||[]).map(function(r){return (r||[]).slice();});
     var pyRows=0,i,j;
-    for(i=0;i<rows.length;i++){var pc=0;for(j=0;j<rows[i].length;j++)if(rtIsPinyinCell(rows[i][j]))pc++;if(pc>=2&&pc>=rows[i].length-1)pyRows++;}
-    var isPinyinQ=/拼音/.test(String(ctxText||''))||pyRows>=3;
+    for(i=0;i<rows.length;i++){var pc=0,nonEmpty=0;for(j=0;j<rows[i].length;j++){if(String(rows[i][j]||'').trim())nonEmpty++;if(rtIsPinyinCell(rows[i][j]))pc++;}if(pc>=1&&pc>=Math.ceil(nonEmpty/2))pyRows++;}
+    var isPinyinQ=/拼音/.test(String(ctxText||''))||pyRows>=1;
     if(!isPinyinQ)return rows;
-    for(i=0;i<rows.length-1;i++){
-      var pcount=0;for(j=0;j<rows[i].length;j++)if(rtIsPinyinCell(rows[i][j]))pcount++;
-      if(pcount>=2&&pcount>=rows[i].length-1){
-        var hcount=0;for(j=0;j<rows[i+1].length;j++)if(rtIsHanCell(rows[i+1][j]))hcount++;
-        if(hcount>=1){for(j=0;j<rows[i+1].length;j++)rows[i+1][j]='';}
+    var out=[];
+    for(i=0;i<rows.length;i++){
+      out.push(rows[i]);
+      var pcount=0,ne=0;for(j=0;j<rows[i].length;j++){if(String(rows[i][j]||'').trim())ne++;if(rtIsPinyinCell(rows[i][j]))pcount++;}
+      if(pcount>=1&&pcount>=Math.ceil(ne/2)){
+        var nxt=rows[i+1],npy=0,nne=0;
+        if(nxt)for(j=0;j<nxt.length;j++){if(String(nxt[j]||'').trim())nne++;if(rtIsPinyinCell(nxt[j]))npy++;}
+        if(!nxt||(npy>=1&&npy>=Math.ceil(nne/2))){
+          var blank=[];for(j=0;j<rows[i].length;j++)blank.push('');out.push(blank); /* 补空白拼音框 */
+        }else{
+          var hcount=0;for(j=0;j<nxt.length;j++)if(rtIsHanCell(nxt[j]))hcount++;
+          if(hcount>=1){for(j=0;j<nxt.length;j++)nxt[j]='';}
+        }
       }
     }
-    return rows;
+    return out;
   }
   function structuredToText(d){
     var lines=[];
@@ -25273,11 +25281,12 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     if(d.subtitle)lines.push('@ '+rtClean(d.subtitle));
     if(d.info&&d.title&&!/^(试卷内容重排|试卷重排|整页重排|内容重排|干净版试卷|空白试卷|试卷)$/.test(rtClean(d.title)))lines.push('! '+rtClean(d.info)); /* 无标题续页不编姓名班级学号 */
     if(lines.length)lines.push('');
-    var blocks=d.blocks||[],lastSection='',_tanUsed=false;
+    var blocks=d.blocks||[],lastSection='',lastQuestion='',_tanUsed=false;
     for(var i=0;i<blocks.length;i++){
       var b=blocks[i]||{},type=String(b.type||'paragraph');
       if(type==='section'){lastSection=rtClean(b.text);lines.push('');lines.push('## '+lastSection);}
       else if(type==='question'){
+        lastQuestion=rtClean(b.text);
         var label=rtClean(b.label||'');
         var _ctx=(!_tanUsed&&/花坛/.test(rtClean(b.text)))?rtClean(b.text):rtClean(b.text).replace(/tán/g,'');
         if(/花坛/.test(rtClean(b.text)))_tanUsed=true;
@@ -25294,7 +25303,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         if(/____|（\s*）|\(\s*\)/.test(rtClean(b.text)))blanks=0;
         for(var k=0;k<blanks;k++)lines.push('[书写空行]');
       }else if(type==='table'){
-        var rows=rtBlankPinyinAnswers(b.rows||[],lastSection);
+        var rows=rtBlankPinyinAnswers(b.rows||[],lastSection+' '+lastQuestion);
         var _flat=[];for(var _fr=0;_fr<rows.length;_fr++)_flat=_flat.concat(rows[_fr]||[]);
         if(rtCellsArith(_flat)){
           for(var r=0;r<rows.length;r++){var _cells=(rows[r]||[]).map(function(c){return rtFixText(rtClean(c),lastSection);}).filter(function(c){return c;});
@@ -25365,7 +25374,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     var _sec='';
     for(var _bi=0;_bi<data.blocks.length;_bi++){
       if(data.blocks[_bi].type==='section')_sec=data.blocks[_bi].text;
-      else if(data.blocks[_bi].type==='table')data.blocks[_bi].rows=rtBlankPinyinAnswers(data.blocks[_bi].rows,_sec);
+      else if(data.blocks[_bi].type==='table')data.blocks[_bi].rows=rtBlankPinyinAnswers(data.blocks[_bi].rows,_sec+' '+((_bi>0&&data.blocks[_bi-1].text)||''));
     }
     return data;
   }
@@ -25504,19 +25513,34 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         for(ri=0;ri<rows.length;ri++)colCount=Math.max(colCount,rows[ri].length);
         if(colCount){
           var colW=CW/colCount;
+          var _isPyTable=false;
+          for(ri=0;ri<rows.length;ri++){var _pc=0,_ne=0;for(ci=0;ci<rows[ri].length;ci++){if(String(rows[ri][ci]||'').trim())_ne++;if(rtIsPinyinCell(rows[ri][ci]))_pc++;}if(_pc>=1&&_pc>=Math.ceil(_ne/2))_isPyTable=true;}
           for(ri=0;ri<rows.length;ri++){
-            var cellLines=[],rowHeight=fontSize*gap+18;
+            var _rowPy=0,_rowNe=0,_rowBlank=true;
+            for(ci=0;ci<rows[ri].length;ci++){if(String(rows[ri][ci]||'').trim()){_rowNe++;_rowBlank=false;}if(rtIsPinyinCell(rows[ri][ci]))_rowPy++;}
+            var _isPyRow=_isPyTable&&_rowPy>=1&&_rowPy>=Math.ceil(_rowNe/2);
+            var _isBlankRow=_isPyTable&&_rowBlank;
+            var cellLines=[],rowHeight=_isBlankRow?Math.round(fontSize*2.1):(_isPyRow?Math.round(fontSize*1.25):fontSize*gap+18);
             for(ci=0;ci<colCount;ci++){
-              ctx.font=(ri===0?'700 ':'400 ')+Math.round(fontSize*0.92)+'px '+FONT;
+              ctx.font=((ri===0&&!_isPyTable)?'700 ':'400 ')+Math.round(fontSize*0.92)+'px '+FONT;
               cellLines[ci]=wrapLines(ctx,rows[ri][ci]||'',colW-24);
-              rowHeight=Math.max(rowHeight,cellLines[ci].length*fontSize*gap+18);
+              if(!_isBlankRow&&!_isPyRow)rowHeight=Math.max(rowHeight,cellLines[ci].length*fontSize*gap+18);
             }
             ensure(rowHeight);
             for(ci=0;ci<colCount;ci++){
               var cx=M+ci*colW;
               ctx.strokeStyle='#444';ctx.lineWidth=2;ctx.strokeRect(cx,y,colW,rowHeight);
-              ctx.font=(ri===0?'700 ':'400 ')+Math.round(fontSize*0.92)+'px '+FONT;ctx.fillStyle='#111';
-              for(var li=0;li<cellLines[ci].length;li++)ctx.fillText(cellLines[ci][li],cx+12,y+9+li*fontSize*gap);
+              if(_isBlankRow){ /* 田字格虚线,孩子好书写 */
+                ctx.strokeStyle='#bbb';ctx.lineWidth=1;ctx.setLineDash&&ctx.setLineDash([8,8]);
+                ctx.beginPath();ctx.moveTo(cx+colW/2,y);ctx.lineTo(cx+colW/2,y+rowHeight);
+                ctx.moveTo(cx,y+rowHeight/2);ctx.lineTo(cx+colW,y+rowHeight/2);ctx.stroke();
+                ctx.setLineDash&&ctx.setLineDash([]);
+              }
+              ctx.font=((ri===0&&!_isPyTable)?'700 ':'400 ')+Math.round(fontSize*0.92)+'px '+FONT;ctx.fillStyle='#111';
+              for(var li=0;li<cellLines[ci].length;li++){
+                var _tx=_isPyRow?cx+(colW-ctx.measureText(cellLines[ci][li]).width)/2:cx+12;
+                ctx.fillText(cellLines[ci][li],_tx,y+9+li*fontSize*gap);
+              }
             }
             y+=rowHeight;
           }
@@ -25641,7 +25665,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     var xhr=new XMLHttpRequest();
     xhr.open('POST','/api/exam-ai',true);
     xhr.setRequestHeader('Content-Type','application/json');
-    xhr.timeout=45000;
+    xhr.timeout=60000;
     xhr.onreadystatechange=function(){
       if(xhr.readyState!==4)return;
       var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
@@ -25709,21 +25733,21 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       retypeState.fallbackReason='';
       out.value='AI整页重排已生成预览，请在重排窗口核对后应用。';
     }
-    function runOne(idx,retried){
+    function runOne(idx,tryN){
       if(idx>=segs.length){finish();return;}
-      retypeStatus.textContent=prefix+'大模型分段识别中：第 '+(idx+1)+' / '+segs.length+' 段'+(retried?'（缩小图重试）':'')+'，已用时约'+elapsed()+'秒。保留印刷题目，去掉手写和圈画，请稍等…';
+      retypeStatus.textContent=prefix+'大模型分段识别中：第 '+(idx+1)+' / '+segs.length+' 段'+(tryN?'（第'+(tryN+1)+'次，缩小图重试）':'')+'，已用时约'+elapsed()+'秒。保留印刷题目，去掉手写和圈画，请稍等…';
       rtPostSegment(segs[idx],function(err,j){
-        if(err&&!retried){
-          var small=rtSegmentImages(1050,0.8);
+        if(err&&tryN<2){
+          var small=rtSegmentImages(tryN===0?1050:900,tryN===0?0.8:0.78);
           if(small[idx])segs[idx]=small[idx];
-          runOne(idx,true);return;
+          runOne(idx,tryN+1);return;
         }
         if(err){failed.push(idx+1);parts[idx]=null;}
         else parts[idx]=j.retype;
-        runOne(idx+1,false);
+        runOne(idx+1,0);
       });
     }
-    runOne(0,false);
+    runOne(0,0);
   }
 
   /* ---- 原图对照修改：原图/成品/文字三栏，点行定位、点图跳行、同步滚动 ---- */
