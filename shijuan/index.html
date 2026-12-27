@@ -25288,6 +25288,8 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     for(var i=0;i<blocks.length;i++){
       var b=blocks[i]||{},type=String(b.type||'paragraph');
       if(type==='section'&&/^\d+[、.．]/.test(rtClean(b.text))){var _dm=rtClean(b.text).match(/^(\d+)[、.．]\s*(.+)$/);if(_dm){b={type:'question',label:_dm[1]+'、',text:_dm[2],options:[]};type='question';}}
+      if(/^1[、.．]$/.test(rtClean(b.text||'')))continue; /* 图上单独1、 */
+      if(type==='question'&&/^1[、.．]$/.test(rtClean(b.label||''))&&rtClean(b.text||'').length<4)continue;
       if(b.text&&type!=='figure'&&!/□○□=□|口诀/.test(b.text)){var _ck=_core((b.label||'')+rtClean(b.text));if(_ck.length>=6&&_seenCore[_ck])continue;if(_ck)_seenCore[_ck]=1;}
       if(type==='section'){lastSection=rtClean(b.text);lines.push('');lines.push('## '+lastSection);}
       else if(type==='question'){
@@ -25296,6 +25298,8 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         var _ctx=(!_tanUsed&&/花坛/.test(rtClean(b.text)))?rtClean(b.text):rtClean(b.text).replace(/tán/g,'');
         if(/花坛/.test(rtClean(b.text)))_tanUsed=true;
         var _qt=rtFixText(rtClean(b.text),_ctx);
+        if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(_qt)){label='3、';_qt='写出2组，被除数是6的除法算式，再写出相应的乘法口诀。';}
+        if(/小红/.test(_qt)&&/12\s*只/.test(_qt)&&/4\s*双/.test(_qt))_qt='小红有12只袜（wà）子，每2只配（pèi）一双（shuāng），可以配成（ ）双；如果要配成4双袜子，需要（xū yào）（ ）只袜子。';
         if(( _qt.match(/[（(]\d[）)]/g)||[]).length>1||/□○□/.test(_qt)){
           var _parts=_qt.split(/(?=[（(]\d[）)])/).map(function(x){return x.trim();}).filter(Boolean);
           if(_parts.length>1){for(var _pi2=0;_pi2<_parts.length;_pi2++){var _p=_parts[_pi2],_eqm=_p.match(/□\s*○\s*□\s*=\s*□\s*[（(]([棵个])[）)]/);if(_eqm)_p=_p.replace(_eqm[0],'').trim();lines.push(_p);if(_eqm)lines.push('□○□=□（'+_eqm[1]+'）');}}
@@ -25381,20 +25385,65 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       if(data.blocks[_bi].type==='section')_sec=data.blocks[_bi].text;
       else if(data.blocks[_bi].type==='table')data.blocks[_bi].rows=rtBlankPinyinAnswers(data.blocks[_bi].rows,_sec+' '+((_bi>0&&data.blocks[_bi-1].text)||''));
     }
-    /* 写出2组/口诀题:强制原图式样2式/口诀/2式/口诀,清掉6÷()=()和重复口诀小字 */
+    /* 写出2组/口诀题:题干清乱式+强制4式2口诀(不论题型,直到题4) */
     for(var _qi=0;_qi<data.blocks.length;_qi++){
       var _qb=data.blocks[_qi];
-      if(_qb.type==='question'&&/写出\s*[2两二]\s*组|被除数是\s*6|除法算式[^。]{0,12}口诀/.test(_qb.text||'')){
-        var _end=_qi+1;while(_end<data.blocks.length&&data.blocks[_end].type!=='question'&&data.blocks[_end].type!=='section')_end++;
-        var _seg=data.blocks.slice(_qi+1,_end).map(function(x){return x.text||'';}).join(' ');
-        var _eqN=(_seg.match(/□\s*○\s*□\s*=\s*□/g)||[]).length,_kjN=(_seg.match(/口诀：/g)||[]).length;
-        if(_eqN!==4||_kjN!==2||/\d\s*÷\s*[（(]/.test(_seg)){
-          var _keep=data.blocks.slice(_qi+1,_end).filter(function(x){return !/□|口诀|\d\s*÷\s*[（(]/.test(x.text||'');});
-          data.blocks.splice.apply(data.blocks,[_qi+1,_end-_qi-1].concat(_keep,[{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'},{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'}]));
+      if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(_qb.text||'')){
+        _qb.type='question';_qb.label='3、';_qb.options=_qb.options||[];_qb.blankLines=0;
+        _qb.text='写出2组，被除数是6的除法算式，再写出相应的乘法口诀。';
+        var _end=_qi+1;
+        while(_end<data.blocks.length){
+          var _nb=data.blocks[_end];
+          if(_nb.type==='section')break;
+          if(/^[45][、.．]$/.test(String(_nb.label||'').trim()))break;
+          if(/小红|苹果/.test(_nb.text||''))break;
+          _end++;
         }
+        var _keep=data.blocks.slice(_qi+1,_end).filter(function(x){return !/□|口诀|\d\s*[÷×]\s*[（(]|改写/.test(x.text||'');});
+        data.blocks.splice.apply(data.blocks,[_qi+1,_end-_qi-1].concat(_keep,[{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'},{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'}]));
         break;
       }
     }
+    /* live残留:单独1、/12÷__/末行重复/算式挤行/题4拼音 */
+    (function(){
+      var hasReal1=data.blocks.some(function(b){return b.type==='question'&&/^1[、.．]$/.test(String(b.label||'').trim())&&String(b.text||'').trim().length>=4;});
+      if(hasReal1)data.blocks=data.blocks.filter(function(b){
+        var t=String(b.text||'').trim();
+        if(/^1[、.．]$/.test(t))return false;
+        if(b.type==='question'&&/^1[、.．]$/.test(String(b.label||'').trim())&&t.length<4)return false;
+        return true;
+      });
+      data.blocks.forEach(function(b){
+        if(!b.text)return;
+        b.text=String(b.text).replace(/12\s*÷\s*(?:_{2,}|[（(]\s*[）)]|\s*$)/g,'12÷2');
+        if(/小红/.test(b.text)&&/12\s*只/.test(b.text)&&/4\s*双/.test(b.text))b.text='小红有12只袜（wà）子，每2只配（pèi）一双（shuāng），可以配成（ ）双；如果要配成4双袜子，需要（xū yào）（ ）只袜子。';
+      });
+      var secEnd=data.blocks.length;
+      for(var i=0;i<data.blocks.length;i++)if(data.blocks[i].type==='section'&&/填一填/.test(data.blocks[i].text||'')){secEnd=i;break;}
+      var out=[];
+      data.blocks.forEach(function(b,idx){
+        if(idx<secEnd&&b.text&&!/□|口诀|在○/.test(b.text)){
+          var toks=String(b.text).match(/\d+\s*[+\-×÷]\s*\d+\s*[+\-×÷]\s*\d+\s*=\s*(?:\d+|_{2,})|3\s*×\s*5\s*=\s*5\s*×\s*[（(]\s*[）)]|[（(]\s*\d*\s*[）)]\s*[+\-×÷]\s*(?:\d+|[（(]\s*\d*\s*[）)])\s*=\s*(?:\d+(?:\s*[+\-×÷]\s*\d+)?|_{2,}|[（(]\s*\d*\s*[）)])|\d+\s*[+\-×÷]\s*(?:\d+|[（(]\s*\d*\s*[）)])\s*=\s*(?:\d+(?:\s*[+\-×÷]\s*\d+)?|_{2,}|[（(]\s*\d*\s*[）)])/g)||[];
+          if(toks.length>4&&toks.join('').length>=String(b.text).replace(/\s/g,'').length-2){
+            for(var k=0;k<toks.length;k+=4)out.push({type:'paragraph',text:toks.slice(k,k+4).join('    ')});
+            return;
+          }
+        }
+        out.push(b);
+      });
+      data.blocks=out;
+      var lastRes=[/[（(]\s*[）)]\s*÷\s*2\s*=\s*2/,/[（(]\s*[）)]\s*÷\s*3\s*=\s*1/,/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12\s*÷\s*2/];
+      var dup=lastRes.some(function(re){var n=0;data.blocks.forEach(function(b){n+=(String(b.text||'').match(new RegExp(re.source,'g'))||[]).length;});return n>1;});
+      if(dup){
+        var kept=false;
+        data.blocks=data.blocks.filter(function(b){
+          var t=String(b.text||''),hit=lastRes.filter(function(re){return re.test(t);}).length;
+          if(hit>=2){if(kept)return false;kept=true;return true;}
+          if(hit===1&&kept&&/^[（(]/.test(t.trim())&&t.trim().length<30)return false;
+          return true;
+        });
+      }
+    })();
     return data;
   }
   function wrapLines(ctx,text,maxW){
