@@ -25619,53 +25619,108 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     rtShowOrig();
     runRetypeAi();
   }
-  function runRetypeAi(){
-    var img=pageImage('retype');
-    if(!img){retypeStatus.textContent='还没导入试卷，请先导入一页。';return;}
-    setRetypeBusy(true);
-    retypeStatus.textContent=(retypeState.fallbackReason==='__manual__'?'已选大模型整页重排。':retypeState.fallbackReason?('百度不可用（'+retypeState.fallbackReason+'），已自动换大模型兜底。'):'')+'大模型正在读完整页：保留印刷题目，去掉手写和圈画，再重新排版。请稍等…';
-    retypeWarn.style.display='none';
+  /* 分段异步识别:整页一次输出太长易超时/截断(只剩花坛段),改切3段逐段发、合并去重;
+     每段失败自动缩小图重试一次;一段失败保留其余段,不整页空白。老语法兼容360。 */
+  function rtSegmentImages(maxW,quality){
+    var src=retypeState.source;
+    if(!src||!src.width||src.width<50)return [];
+    var total=(src.height/src.width>1.05)?3:2;
+    var segH=src.height/total, overlap=Math.round(segH*0.07), out=[];
+    for(var i=0;i<total;i++){
+      var y0=Math.max(0,Math.round(i*segH-(i?overlap:0)));
+      var y1=Math.min(src.height,Math.round((i+1)*segH+(i<total-1?overlap:0)));
+      var w=Math.min(maxW,src.width), h=Math.max(1,Math.round((y1-y0)*w/src.width));
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+      ctx.drawImage(src,0,y0,src.width,y1-y0,0,0,w,h);
+      out.push({image:c.toDataURL('image/jpeg',quality),index:i,total:total,y0:y0/src.height,y1:y1/src.height});
+    }
+    return out;
+  }
+  function rtPostSegment(seg,cb){
     var xhr=new XMLHttpRequest();
     xhr.open('POST','/api/exam-ai',true);
     xhr.setRequestHeader('Content-Type','application/json');
-    xhr.timeout=70000;
+    xhr.timeout=45000;
     xhr.onreadystatechange=function(){
       if(xhr.readyState!==4)return;
-      setRetypeBusy(false);
       var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
-      if(!j||!j.ok){
-        retypeStatus.textContent='大模型也没成功：'+((j&&j.error)||('服务器返回 '+xhr.status))+'。可点“重新AI识别”再试；原试卷没有被改动。';
+      if(j&&j.ok&&j.retype&&j.retype.blocks&&j.retype.blocks.length)cb(null,j);
+      else cb(new Error((j&&j.error)||('服务器返回 '+xhr.status)),null);
+    };
+    xhr.onerror=function(){cb(new Error('连接中断'),null);};
+    xhr.ontimeout=function(){cb(new Error('这一段识别超时'),null);};
+    xhr.send(JSON.stringify({task:'retype',image:seg.image,question:q.value||'',segment:{index:seg.index,total:seg.total,y0:seg.y0,y1:seg.y1}}));
+  }
+  function rtMergeSegments(parts){
+    var merged={title:'',subtitle:'',info:'',blocks:[],warnings:[]};
+    function keyOf(b){
+      if(b.type==='table')return 'table|'+JSON.stringify(b.rows||[]);
+      if(b.type==='figure')return 'figure|'+(b.label||'')+'|'+Math.round(b.x||0)+','+Math.round(b.y||0);
+      return (b.type||'')+'|'+(b.label||'')+'|'+String(b.text||'').replace(/\s+/g,'');
+    }
+    for(var i=0;i<parts.length;i++){
+      var d=parts[i];if(!d)continue;
+      if(!merged.title&&d.title)merged.title=d.title;
+      if(!merged.subtitle&&d.subtitle)merged.subtitle=d.subtitle;
+      if(!merged.info&&d.info&&merged.title)merged.info=d.info;
+      var blocks=d.blocks||[];
+      for(var j=0;j<blocks.length;j++){
+        var b=blocks[j],k=keyOf(b),dup=false;
+        if(b.type==='section'){
+          for(var m=merged.blocks.length-1;m>=0;m--){if(merged.blocks[m].type==='section'){if(keyOf(merged.blocks[m])===k)dup=true;break;}}
+        }else if(b.text||b.type==='table'||b.type==='figure'){
+          /* 重叠区去重:只查最近14块,同题同文不重复;□○□/口诀行允许重复出现 */
+          if(!/□○□=□|口诀/.test(String(b.text||''))){
+            for(var n=Math.max(0,merged.blocks.length-14);n<merged.blocks.length;n++){if(keyOf(merged.blocks[n])===k){dup=true;break;}}
+          }
+        }
+        if(!dup)merged.blocks.push(b);
+      }
+      var ws=d.warnings||[];
+      for(var w2=0;w2<ws.length;w2++)if(merged.warnings.indexOf(ws[w2])<0)merged.warnings.push(ws[w2]);
+    }
+    return merged;
+  }
+  function runRetypeAi(){
+    var segs=rtSegmentImages(1400,0.85);
+    if(!segs.length){retypeStatus.textContent='还没导入试卷，请先导入一页。';return;}
+    setRetypeBusy(true);
+    retypeWarn.style.display='none';
+    var prefix=(retypeState.fallbackReason==='__manual__'?'已选大模型整页重排。':retypeState.fallbackReason?('百度不可用（'+retypeState.fallbackReason+'），已自动换大模型兜底。'):'');
+    var t0=Date.now(),parts=[],failed=[];
+    function elapsed(){return Math.round((Date.now()-t0)/1000);}
+    function finish(){
+      setRetypeBusy(false);
+      var merged=rtMergeSegments(parts);
+      if(!merged.blocks.length){
+        retypeStatus.textContent='大模型也没成功：每一段都没排成。可点“重新AI识别”再试；原试卷没有被改动。';
         return;
       }
-      var warnings=[];
-      if(j.retype){
-        retypeText.value=structuredToText(j.retype);
-        warnings=j.retype.warnings||[];
-      }else{
-        var _raw=String(j.text||'').replace(/```json|```/gi,'').trim();
-        var _data=null;
-        if(/^\{/.test(_raw)||/"blocks"\s*:/.test(_raw)){
-          var _cand=_raw.slice(_raw.indexOf('{'));
-          var _tries=[_cand,_cand.replace(/,\s*([}\]])/g,'$1'),_cand.replace(/[\u201c\u201d]/g,'"').replace(/,\s*([}\]])/g,'$1')];
-          for(var _ti=0;_ti<_tries.length&&!_data;_ti++){try{_data=JSON.parse(_tries[_ti]);}catch(e){}}
-          if(_data&&_data.blocks){retypeText.value=structuredToText(_data);warnings=_data.warnings||[];}
-          else{retypeStatus.textContent='AI返回格式不完整，这次没排成。原试卷没有被改动，请点“重新AI识别”再试一次。';return;}
-        }else{
-          retypeText.value=fallbackToText(j.text||'');
-          warnings=['AI这次没有按结构返回，已自动整理成可编辑文字，请重点核对题号和数字。'];
-        }
-      }
-      if(warnings.length){
-        retypeWarn.textContent='需核对：'+warnings.join('；');
-        retypeWarn.style.display='block';
-      }
+      retypeText.value=structuredToText(merged);
+      var warnings=merged.warnings.slice();
+      if(failed.length)warnings.unshift('第'+failed.join('、')+'段没识别出来，成品可能缺这一段题目，请对照原图补齐或点重新AI识别');
+      if(warnings.length){retypeWarn.textContent='需核对：'+warnings.join('；');retypeWarn.style.display='block';}
       refreshRetypePreview();
-      retypeStatus.textContent=(retypeState.fallbackReason==='__manual__'?'已由大模型生成。':retypeState.fallbackReason?'百度不可用，已由大模型兜底生成。':'')+'已生成干净的重新打字版：手写答案和圈画不进入新页。右边可改错字，改完刷新预览，再应用到当前页或另存新页。';retypeState.fallbackReason='';
+      retypeStatus.textContent=prefix+'已分'+segs.length+'段识别完成（用时约'+elapsed()+'秒'+(failed.length?'，其中'+failed.length+'段失败已保留其余段':'')+'）：手写答案和圈画不进入新页。右边可改错字，改完刷新预览，再应用到当前页或另存新页。';
+      retypeState.fallbackReason='';
       out.value='AI整页重排已生成预览，请在重排窗口核对后应用。';
-    };
-    xhr.onerror=function(){setRetypeBusy(false);retypeStatus.textContent='没成功：连接中断（服务器处理超时或网络断开），原试卷没有被改动。可点“重新AI识别”再试。';};
-    xhr.ontimeout=function(){setRetypeBusy(false);retypeStatus.textContent='AI识别超时，原试卷没有被改动。可稍后点“重新AI识别”。';};
-    xhr.send(JSON.stringify({task:'retype',image:img,question:q.value||''}));
+    }
+    function runOne(idx,retried){
+      if(idx>=segs.length){finish();return;}
+      retypeStatus.textContent=prefix+'大模型分段识别中：第 '+(idx+1)+' / '+segs.length+' 段'+(retried?'（缩小图重试）':'')+'，已用时约'+elapsed()+'秒。保留印刷题目，去掉手写和圈画，请稍等…';
+      rtPostSegment(segs[idx],function(err,j){
+        if(err&&!retried){
+          var small=rtSegmentImages(1050,0.8);
+          if(small[idx])segs[idx]=small[idx];
+          runOne(idx,true);return;
+        }
+        if(err){failed.push(idx+1);parts[idx]=null;}
+        else parts[idx]=j.retype;
+        runOne(idx+1,false);
+      });
+    }
+    runOne(0,false);
   }
 
   /* ---- 原图对照修改：原图/成品/文字三栏，点行定位、点图跳行、同步滚动 ---- */
