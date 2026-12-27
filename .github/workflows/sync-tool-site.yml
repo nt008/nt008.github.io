@@ -1,0 +1,36 @@
+name: Sync tool site
+on:
+  push:
+    paths:
+      - tool-site-deploy.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and sync site files
+        run: |
+          set -euo pipefail
+          test -f tool-site-deploy.zip
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -q tool-site-deploy.zip -d /tmp/extract
+          SRC=/tmp/extract
+          if [ ! -f "$SRC/index.html" ]; then
+            INDEX=$(find /tmp/extract -name index.html -printf '%d %p\n' | sort -n | head -1 | cut -d' ' -f2-)
+            test -n "$INDEX"
+            SRC=$(dirname "$INDEX")
+          fi
+          echo "Site source: $SRC"
+          ls -la "$SRC"
+          rsync -a --exclude '.git/' --exclude '.github/' --exclude 'tool-site-deploy.zip' "$SRC"/ ./
+          rm -f tool-site-deploy.zip .gitkeep
+          touch .nojekyll
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --quiet || git commit -m 'Sync tool site from tool-site-deploy.zip'
+          git push
