@@ -25667,12 +25667,15 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       var blocks=d.blocks||[];
       for(var j=0;j<blocks.length;j++){
         var b=blocks[j],k=keyOf(b),dup=false;
+        if(/基础计算题|大题标题照抄/.test(String(b.text||''))||/^(说明文字|题目文字.*|图形名称照抄)$/.test(String(b.text||'').trim()))continue;
+        if(b.type==='table'&&/项目/.test(JSON.stringify(b.rows||[]))&&/小车|数量/.test(JSON.stringify(b.rows||[])))continue;
+        if(b.text)b.text=String(b.text).replace(/□{2,}/g,'□').replace(/○{2,}/g,'○');
         if(b.type==='section'){
           for(var m=merged.blocks.length-1;m>=0;m--){if(merged.blocks[m].type==='section'){if(keyOf(merged.blocks[m])===k)dup=true;break;}}
         }else if(b.text||b.type==='table'||b.type==='figure'){
           /* 重叠区去重:只查最近14块,同题同文不重复;□○□/口诀行允许重复出现 */
           if(!/□○□=□|口诀/.test(String(b.text||''))){
-            for(var n=Math.max(0,merged.blocks.length-14);n<merged.blocks.length;n++){if(keyOf(merged.blocks[n])===k){dup=true;break;}}
+            for(var n=0;n<merged.blocks.length;n++){if(keyOf(merged.blocks[n])===k){dup=true;break;}}
           }
         }
         if(!dup)merged.blocks.push(b);
