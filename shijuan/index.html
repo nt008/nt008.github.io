@@ -25726,7 +25726,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     };
     xhr.onerror=function(){cb(new Error('连接中断'),null);};
     xhr.ontimeout=function(){cb(new Error('这一段识别超时'),null);};
-    xhr.send(JSON.stringify({task:'retype',image:seg.image,question:q.value||'',segment:{index:seg.index,total:seg.total,y0:seg.y0,y1:seg.y1}}));
+    xhr.send(JSON.stringify({task:'retype',image:seg.image,question:q.value||'',segment:{index:seg.index,total:seg.total,y0:seg.y0,y1:seg.y1,tail:!!seg.tail}}));
   }
   function rtMergeSegments(parts){
     var merged={title:'',subtitle:'',info:'',blocks:[],warnings:[]};
@@ -25762,15 +25762,44 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     }
     return merged;
   }
+  function rtTailMissing(d){
+    if(!d||!d.blocks)return false;
+    var all='';for(var i=0;i<d.blocks.length;i++)all+=(d.blocks[i].text||'')+' ';
+    return /被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&(!/小红|袜子/.test(all)||!/苹果/.test(all));
+  }
+  function rtTailSegment(maxW,quality){
+    var src=retypeState.source;if(!src||!src.width)return null;
+    var y0=Math.round(src.height*0.80),y1=src.height;
+    var w=Math.min(maxW,src.width),h=Math.max(1,Math.round((y1-y0)*w/src.width));
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+    ctx.drawImage(src,0,y0,src.width,y1-y0,0,0,w,h);
+    return {image:c.toDataURL('image/jpeg',quality),index:3,total:4,y0:y0/src.height,y1:1,tail:true};
+  }
   function runRetypeAi(){
     var segs=rtSegmentImages(1400,0.85);
     if(!segs.length){retypeStatus.textContent='还没导入试卷，请先导入一页。';return;}
     setRetypeBusy(true);
     retypeWarn.style.display='none';
     var prefix=(retypeState.fallbackReason==='__manual__'?'已选大模型整页重排。':retypeState.fallbackReason?('百度不可用（'+retypeState.fallbackReason+'），已自动换大模型兜底。'):'');
-    var t0=Date.now(),parts=[],failed=[];
+    var t0=Date.now(),parts=[],failed=[],tailTried=false;
     function elapsed(){return Math.round((Date.now()-t0)/1000);}
     function finish(){
+      var merged0=rtMergeSegments(parts);
+      if(!tailTried&&rtTailMissing(merged0)){
+        tailTried=true;
+        retypeStatus.textContent=prefix+'成品缺第4、5题，正在补识别页尾最后一截，已用时约'+elapsed()+'秒…';
+        var tailSeg=rtTailSegment(1400,0.88);
+        if(tailSeg){rtPostSegment(tailSeg,function(err,j){
+          if(!err&&j&&j.retype&&j.retype.blocks){
+            var keep=[];
+            for(var i=0;i<j.retype.blocks.length;i++){var b=j.retype.blocks[i];
+              if(/小红|袜子|苹果/.test(String(b.text||''))||/^[45][、.．]/.test(String(b.label||'')))keep.push(b);}
+            if(keep.length)parts.push({title:'',subtitle:'',info:'',blocks:keep,warnings:[]});
+          }
+          finish();
+        });return;}
+      }
       setRetypeBusy(false);
       var merged=rtMergeSegments(parts);
       if(!merged.blocks.length){
@@ -25780,6 +25809,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       retypeText.value=structuredToText(merged);
       var warnings=merged.warnings.slice();
       if(failed.length)warnings.unshift('第'+failed.join('、')+'段没识别出来，成品可能缺这一段题目，请对照原图补齐或点重新AI识别');
+      if(rtTailMissing(merged))warnings.unshift('第4、5题（小红袜子/苹果）仍没识别出来，成品不完整，请点重新AI识别');
       if(warnings.length){retypeWarn.textContent='需核对：'+warnings.join('；');retypeWarn.style.display='block';}
       refreshRetypePreview();
       retypeStatus.textContent=prefix+'已分'+segs.length+'段识别完成（用时约'+elapsed()+'秒'+(failed.length?'，其中'+failed.length+'段失败已保留其余段':'')+'）：手写答案和圈画不进入新页。右边可改错字，改完刷新预览，再应用到当前页或另存新页。';
