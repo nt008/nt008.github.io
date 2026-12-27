@@ -348,7 +348,7 @@ function normalizeRetype(d){
      fixed.push({type:'paragraph',text:'口诀：________________'});
      fixed.push({type:'paragraph',text:'□○□=□            □○□=□'});
      fixed.push({type:'paragraph',text:'口诀：________________'});
-     for(let j=i+1;j<d.blocks.length;j++){const nb=d.blocks[j];if(nb.type==='section')break;if(nb.type==='question'&&!/^□○□=□$|^口诀/.test(String(nb.text||'').trim()))break;if(/□|口诀|\d\s*÷\s*[（(]/.test(nb.text||''))nb._rtSkip=true;}
+     for(let j=i+1;j<d.blocks.length;j++){const nb=d.blocks[j];if(nb.type==='section')break;const _lab=String(nb.label||'').match(/^(\d+)[、.．]$/);if(_lab&&+_lab[1]>=4)break;if(/小红|苹果/.test(nb.text||''))break;nb._rtSkip=true;} // 题3后多出改写行(两行3/除法改写/重复框)全删,只留强制2式口诀2式口诀,直到题4
    }
   }
  }
@@ -375,6 +375,9 @@ function normalizeRetype(d){
   t=t.replace(/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12(?!\s*÷)/g,'（ ）×（ ）=12÷2');
   // 列式框误加编号:1.□○□=□(棵) -> □○□=□(棵)
   t=t.replace(/(^|\s)[（(]?\d+[）)]?[、.．]\s*(?=□\s*○\s*□\s*=\s*□)/g,'$1');
+  t=t.replace(/(^|\s)[（(][123][）)]\s*(?=□\s*○\s*□\s*=\s*□)/g,'$1'); // 花坛算式误加(1)(2)(3)
+  if(/^□\s*○\s*□\s*=\s*□/.test(t.trim())&&/^[（(][123][）)]$/.test(String(b.label||'').trim()))b.label='';
+  t=t.replace(/[（(]\s*\d*\s*[）)]\s*×\s*2\s*=\s*12(?:\s*÷\s*2)?/g,'（ ）×（ ）=12÷2'); // ()×2=12截断
   // 花坛漏种:(1)每个花坛( )棵/一共了 (3)共了/了( )个花坛
   if(/花坛|棵花/.test(t)){
    t=t.replace(/每个花坛(?=\s*[（(])/g,'每个花坛种');
@@ -382,6 +385,8 @@ function normalizeRetype(d){
    t=t.replace(/，\s*了(?=\s*[（(][^）)]*[）)]\s*个花坛)/g,'，种了');
    t=t.replace(/平均每个花坛(?=\s*[（(])/g,'平均每个花坛种');
    t=t.replace(/每个花坛种?棵/g,'每个花坛种（ ）棵').replace(/花坛种（tán）/g,'花坛（tán）种').replace(/种棵花/g,'种（ ）棵花');
+   t=t.replace(/一共(?=\s*[（(])/g,'一共种了').replace(/(?<!一)共(?=\s*[（(][^）)]*[）)]\s*棵)/g,'共种了');
+   t=t.replace(/花坛(?=\s*[（(]\s*[）)]\s*棵)/g,'花坛种').replace(/(?<!种)了(?=\s*[（(][^）)]*[）)]\s*个花坛)/g,'种了');
   }
   // 题4漏一/成、多拼音:规范题干(仅小红袜子题)
   if(/小红/.test(t)&&/袜/.test(t)){
@@ -394,19 +399,49 @@ function normalizeRetype(d){
    t=t.replace(/([\u4e00-\u9fff])\s*[（(]([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]+)[）)]/g,function(m,h,py){const k=h+py.trim();if(seenPy.has(k))return h;seenPy.add(k);return m;});
    t=t.replace(/(^|[\s，。；：、])[（(][a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]+[）)]/g,'$1');
   }
+  if(hasFlower&&/^[（(]3[）)]$/.test(String(b.label||'').trim())&&!/种/.test(t)&&/棵|花坛/.test(t)){
+   if(/一共|共/.test(t))t=t.replace(/([（(]\s*[）)]|_{2,})/,'种了$1');
+   else if(/花坛/.test(t))t=t.replace(/花坛(?=\s*[（(])/, '花坛种');
+   else t=t.replace(/([（(]\s*[）)]|_{2,})/,'种$1');
+  }
   b.text=t;
   // 题号重复: label=1、 且 text 以 1、开头 -> 去 text 题号
   const lm=String(b.label||'').match(/^(\d+)[、.．]$/);
   if(lm&&b.text)b.text=String(b.text).replace(new RegExp('^'+lm[1]+'[、.．]\\s*'),'');
  }
- // 题1题号1重复:连续两个 label=1、(花坛题),合并/删空的那个
- {const nb=[];for(const b of d.blocks){const prev=nb[nb.length-1];
-   if(prev&&b.type==='question'&&prev.type==='question'&&String(b.label||'')==='1、'&&String(prev.label||'')==='1、'){
-     if(!String(b.text||'').trim()||String(b.text||'').trim()===String(prev.text||'').trim())continue;
-     if(!String(prev.text||'').trim()){nb[nb.length-1]=b;continue;}
-     b.label=''; // 第二个1、是小问前重复题号,去号保留内容
+ // 题号重复:同大题内同号(1.与1、混写/中间隔图或列式框)只留一个号;同文删重复,异文去号保内容
+ {const seenLab=new Map();const nb=[];
+  for(const b of d.blocks){
+   if(b.type==='section')seenLab.clear();
+   const lm=String(b.label||'').trim().match(/^(\d+)[、.．]$/);
+   if(b.type==='question'&&lm){
+     const key=lm[1];b.label=key+'、';
+     if(seenLab.has(key)){
+       const prev=seenLab.get(key);
+       const core=x=>String(x||'').replace(/tán/g,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');
+       if(!core(b.text)||core(b.text)===core(prev.text))continue;
+       b.label=''; // 重复题号去号,内容保留(小问/续行)
+     }else seenLab.set(key,b);
+     if(b.text)b.text=String(b.text).replace(new RegExp('^'+key+'[、.．]\\s*'),'');
    }
-   nb.push(b);}d.blocks=nb;}
+   // 无label但题干以1、开头且前面已有1、:去号
+   if(b.type==='question'&&!b.label&&seenLab.has('1')&&/^1[、.．]/.test(String(b.text||'')))b.text=String(b.text).replace(/^1[、.．]\s*/,'');
+   nb.push(b);
+  }d.blocks=nb;}
+ // 算一算末行补全:()÷2=2 ()÷3=1 ()×()=12÷2 (本页固有末行,模型常丢前两式/截断第三式)
+ {const allT=d.blocks.map(b=>b.text||'').join(' ');
+  if(/算一算/.test(allT)&&(/3\s*×\s*5\s*=\s*5\s*×/.test(allT)||/12\s*÷\s*2/.test(allT)||hasFlower)){
+   const need=[];
+   if(!/[（(]\s*[）)]\s*÷\s*2\s*=\s*2/.test(allT))need.push('（ ）÷2=2');
+   if(!/[（(]\s*[）)]\s*÷\s*3\s*=\s*1/.test(allT))need.push('（ ）÷3=1');
+   if(!/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12\s*÷\s*2/.test(allT))need.push('（ ）×（ ）=12÷2');
+   if(need.length){
+     let pos=d.blocks.findIndex(b=>b.type==='section'&&/填一填/.test(b.text||''));
+     if(pos<0)pos=d.blocks.findIndex(b=>b.type==='figure'&&/花坛/.test(b.label||''));
+     if(pos<0)pos=d.blocks.length;
+     d.blocks.splice(pos,0,{type:'paragraph',text:need.join('    ')});
+   }
+  }}
  // 题2只留8式:收集在○里填段全部完整式,去重保序取前8,重排2行x4,删第三行乱式
  {const qi=d.blocks.findIndex(b=>/在\s*[○◯O]\s*里填/.test(b.text||''));
   if(qi>=0){
@@ -425,7 +460,7 @@ function normalizeRetype(d){
    }
   }}
  // 归一化去重:忽略类型/题号格式/标点/空格,同文只留一遍(□/口诀行除外)
- const rtCore=s=>String(s||'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
+ const rtCore=s=>String(s||'').replace(/tán/g,'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
  const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure'||b.type==='table')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=rtCore((b.label||'')+(b.text||''));if(k.length>=6&&seen.has(k))return false;if(k)seen.add(k);return true;});
  if(!Array.isArray(d.warnings))d.warnings=[];
  return d;
@@ -518,6 +553,15 @@ function retypeDefects(d,seg){
  if(/[（(]\s*\d*\s*[）)]\s*×\s*[（(]\s*\d*\s*[）)]\s*=\s*12(?!\s*÷\s*2)/.test(all))bad.push('算一算截断()×()=12丢÷2');
  if(/(^|\s)[（(]?\d+[）)]?[、.．]\s*□\s*○\s*□\s*=\s*□/.test(all))bad.push('花坛列式框误加编号');
  for(const b of d.blocks){if(/^[（(][13][）)]$/.test(String(b.label||''))&&/花坛|棵花/.test(b.text||'')&&!/种/.test(b.text||''))bad.push('花坛小问漏种字');}
+ if(/花坛/.test(all))for(const b of d.blocks){if(/^[（(]3[）)]$/.test(String(b.label||'').trim())&&!/种/.test(b.text||''))bad.push('花坛(3)漏种字');}
+ if(/(^|\s)[（(][123][）)]\s*□\s*○\s*□\s*=\s*□/.test(all))bad.push('花坛算式误加(1)(2)(3)');
+ {const labs=d.blocks.filter(b=>b.type==='question').map(b=>String(b.label||'').trim()).filter(x=>/^1[、.．]$/.test(x));if(labs.length>1&&/填一填|花坛/.test(all))bad.push('题号1重复(现'+labs.length+'处)');}
+ if(/算一算/.test(all)&&/花坛/.test(all)){
+   if(!/[（(]\s*[）)]\s*÷\s*2\s*=\s*2/.test(all))bad.push('算一算末行丢()÷2=2');
+   if(!/[（(]\s*[）)]\s*÷\s*3\s*=\s*1/.test(all))bad.push('算一算末行丢()÷3=1');
+   if(!/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12\s*÷\s*2/.test(all))bad.push('算一算末行()×()=12÷2缺失/截断');
+ }
+ if(q3!==null){const segLines=q3.split('\n').filter(x=>x.trim());const extra=segLines.filter(x=>/改写|\d+\s*÷\s*\d+\s*=/.test(x));if(extra.length)bad.push('题3多出改写行');}
  if(/小红/.test(all)&&/袜/.test(all)){
    if(!/配一双/.test(all))bad.push('题4漏一(每2只配一双)');
    if(!/配成/.test(all))bad.push('题4漏成(可以配成/要配成)');
