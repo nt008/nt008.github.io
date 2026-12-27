@@ -25212,6 +25212,8 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     t=t.replace(/花坛\s*[（(]\s*tán\s*[）)]/g,'花坛').replace(/\btán\b/g,'');
     if(_hadTan&&/花坛/.test(t)&&/tán/.test(String(ctx||'')))t=t.replace('花坛','花坛（tán）');
     t=t.replace(/□\s*[+\-×÷]\s*□/g,'□○□');
+    t=t.replace(/□{2,}/g,'□').replace(/○{2,}/g,'○').replace(/(?:□\s*○\s*){2,}□\s*=\s*□/g,'□○□=□').replace(/(?:□\s*○\s*){2,}□(?=\s*[（(])/g,'□○□');
+    if(/在\s*[○◯O]\s*里填/.test(t))t=t.replace(/在\s*[○◯O]\s*里填[^。\n]*/,'在○里填“+”“-”“×”或“÷”。');
     if(/在\s*[○◯O]\s*里填|○里填/.test(String(ctx||'')))t=t.replace(/(\d)\s*[+\-×÷]\s*(?=\d)/g,'$1○');
     return t;
   }
@@ -25281,9 +25283,12 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     if(d.subtitle)lines.push('@ '+rtClean(d.subtitle));
     if(d.info&&d.title&&!/^(试卷内容重排|试卷重排|整页重排|内容重排|干净版试卷|空白试卷|试卷)$/.test(rtClean(d.title)))lines.push('! '+rtClean(d.info)); /* 无标题续页不编姓名班级学号 */
     if(lines.length)lines.push('');
-    var blocks=d.blocks||[],lastSection='',lastQuestion='',_tanUsed=false;
+    var blocks=d.blocks||[],lastSection='',lastQuestion='',_tanUsed=false,_seenCore={};
+    function _core(s){return String(s||'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');}
     for(var i=0;i<blocks.length;i++){
       var b=blocks[i]||{},type=String(b.type||'paragraph');
+      if(type==='section'&&/^\d+[、.．]/.test(rtClean(b.text))){var _dm=rtClean(b.text).match(/^(\d+)[、.．]\s*(.+)$/);if(_dm){b={type:'question',label:_dm[1]+'、',text:_dm[2],options:[]};type='question';}}
+      if(b.text&&type!=='figure'&&!/□○□=□|口诀/.test(b.text)){var _ck=_core((b.label||'')+rtClean(b.text));if(_ck.length>=6&&_seenCore[_ck])continue;if(_ck)_seenCore[_ck]=1;}
       if(type==='section'){lastSection=rtClean(b.text);lines.push('');lines.push('## '+lastSection);}
       else if(type==='question'){
         lastQuestion=rtClean(b.text);
@@ -25359,7 +25364,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       if(/^[A-D][.、．)]\s*/.test(line)&&lastQ){lastQ.options.push(line);continue;}
       var qm=line.match(/^([（(]?\d+[）)]?[.、．]?)\s+(.+)$/)||line.match(/^(\d+[.、．])\s*(.+)$/);
       if(qm){
-        var _dup=false;for(var _di=Math.max(0,data.blocks.length-8);_di<data.blocks.length;_di++){var _db=data.blocks[_di];if(_db.type==='question'&&_db.text===qm[2])_dup=true;}
+        var _dup=false,_qc=String(qm[2]).replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');for(var _di=0;_di<data.blocks.length;_di++){var _db=data.blocks[_di];var _dc=String((_db.label||'')+(_db.text||'')).replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');if(_qc.length>=6&&_dc===_qc)_dup=true;}
         if(_dup)continue;
         rtCtx=/^[（(]1[）)]/.test(qm[1])?qm[2]:qm[2].replace(/tán/g,'');lastQ={type:'question',label:qm[1],text:rtFixText(qm[2],rtCtx),options:[],blankLines:0};
         data.blocks.push(lastQ);continue;
@@ -25367,7 +25372,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       if(/^[一二三四五六七八九十]+[、.．]/.test(line)||/^第.+[题部分]/.test(line)){
         data.blocks.push({type:'section',text:line});lastQ=null;continue;
       }
-      var _pd=false;for(var _pi=Math.max(0,data.blocks.length-8);_pi<data.blocks.length;_pi++){var _pb=data.blocks[_pi];var _pt=_pb.text||'';if(_pt&&( _pt===line||_pt.indexOf(line)>=0))_pd=true;}
+      var _pd=false,_lc=line.replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');for(var _pi=0;_pi<data.blocks.length;_pi++){var _pb=data.blocks[_pi];var _pt=String((_pb.label||'')+(_pb.text||'')).replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');if(_lc.length>=6&&_pt===_lc)_pd=true;if(_pb.text&&_pb.text===line)_pd=true;}
       if(_pd)continue;
       data.blocks.push({type:'paragraph',text:rtFixText(line,rtCtx)});lastQ=null;
     }
@@ -25375,6 +25380,20 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     for(var _bi=0;_bi<data.blocks.length;_bi++){
       if(data.blocks[_bi].type==='section')_sec=data.blocks[_bi].text;
       else if(data.blocks[_bi].type==='table')data.blocks[_bi].rows=rtBlankPinyinAnswers(data.blocks[_bi].rows,_sec+' '+((_bi>0&&data.blocks[_bi-1].text)||''));
+    }
+    /* 写出2组/口诀题:强制原图式样2式/口诀/2式/口诀,清掉6÷()=()和重复口诀小字 */
+    for(var _qi=0;_qi<data.blocks.length;_qi++){
+      var _qb=data.blocks[_qi];
+      if(_qb.type==='question'&&/写出\s*[2两二]\s*组|被除数是\s*6|除法算式[^。]{0,12}口诀/.test(_qb.text||'')){
+        var _end=_qi+1;while(_end<data.blocks.length&&data.blocks[_end].type!=='question'&&data.blocks[_end].type!=='section')_end++;
+        var _seg=data.blocks.slice(_qi+1,_end).map(function(x){return x.text||'';}).join(' ');
+        var _eqN=(_seg.match(/□\s*○\s*□\s*=\s*□/g)||[]).length,_kjN=(_seg.match(/口诀：/g)||[]).length;
+        if(_eqN!==4||_kjN!==2||/\d\s*÷\s*[（(]/.test(_seg)){
+          var _keep=data.blocks.slice(_qi+1,_end).filter(function(x){return !/□|口诀|\d\s*÷\s*[（(]/.test(x.text||'');});
+          data.blocks.splice.apply(data.blocks,[_qi+1,_end-_qi-1].concat(_keep,[{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'},{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'}]));
+        }
+        break;
+      }
     }
     return data;
   }
@@ -25444,16 +25463,48 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       ctx.fillStyle='#000';ctx.textBaseline='top';y=M-28;pages.push(canvas);
     }
     function ensure(h){if(y+h>H-M+30)newPage();}
+    /* ○/□按原图大小画:字体自带○太小看不清,改描边大圆/大方框 */
+    function symW(size){return Math.round(size*0.86);}
+    function measureBig(text,size,bold,FF){
+      ctx.font=(bold?'700 ':'400 ')+size+'px '+FF;
+      var parts=String(text||'').split(/([○□])/),w=0;
+      for(var i=0;i<parts.length;i++){if(parts[i]==='○'||parts[i]==='□')w+=symW(size);else if(parts[i])w+=ctx.measureText(parts[i]).width;}
+      return w;
+    }
+    function fillBig(text,x,yy,size,bold,FF){
+      ctx.font=(bold?'700 ':'400 ')+size+'px '+FF;ctx.fillStyle='#111';
+      var parts=String(text||'').split(/([○□])/),cx=x;
+      for(var i=0;i<parts.length;i++){
+        var p=parts[i];if(!p)continue;
+        if(p==='○'||p==='□'){
+          var sw=symW(size),r=size*0.34,cy=yy+size*0.52;
+          ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2,size*0.045);ctx.beginPath();
+          if(p==='○')ctx.arc(cx+sw/2,cy,r,0,Math.PI*2);
+          else ctx.rect(cx+(sw-size*0.64)/2,cy-size*0.32,size*0.64,size*0.64);
+          ctx.stroke();cx+=sw;
+        }else{ctx.fillText(p,cx,yy);cx+=ctx.measureText(p).width;}
+      }
+      return cx-x;
+    }
+    function wrapBig(text,maxW,size,bold,FF){
+      text=String(text||'');var lines=[],cur='',i,ch;
+      for(i=0;i<text.length;i++){
+        ch=text.charAt(i);
+        if(ch==='\n'){lines.push(cur);cur='';continue;}
+        if(cur&&measureBig(cur+ch,size,bold,FF)>maxW){lines.push(cur);cur=ch;}
+        else cur+=ch;
+      }
+      if(cur||!lines.length)lines.push(cur);
+      return lines;
+    }
     function drawWrapped(text,x,maxW,size,bold,lineGap,align,fontFam){
       var FF=fontFam||FONT;
-      ctx.font=(bold?'700 ':'400 ')+size+'px '+FF;
-      var lines=wrapLines(ctx,text,maxW),lh=size*(lineGap||gap);
+      var lines=wrapBig(text,maxW,size,bold,FF),lh=size*(lineGap||gap);
       for(var i=0;i<lines.length;i++){
         ensure(lh);
-        ctx.font=(bold?'700 ':'400 ')+size+'px '+FF;ctx.fillStyle='#111';
         var dx=x;
-        if(align==='center')dx=x+(maxW-ctx.measureText(lines[i]).width)/2;
-        ctx.fillText(lines[i],dx,y);y+=lh;
+        if(align==='center')dx=x+(maxW-measureBig(lines[i],size,bold,FF))/2;
+        fillBig(lines[i],dx,y,size,bold,FF);y+=lh;
       }
       return lines.length;
     }
@@ -25474,10 +25525,11 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         if(label)indent=Math.min(150,ctx.measureText(label+' ').width);
         ensure(fontSize*gap);
         if(label){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';ctx.fillText(label,M,y);}
+        if(!String(b.text||'').trim()&&!(b.options&&b.options.length)){y+=Math.round(fontSize*0.55);continue;}
         var _eq=rtEqTokens(b.text);
         if(_eq){
           var _cols=4,_cw=(CW-indent)/_cols,_lh=fontSize*gap;
-          for(var _ei=0;_ei<_eq.length;_ei+=_cols){ensure(_lh);for(var _ej=0;_ej<_cols&&_ei+_ej<_eq.length;_ej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';ctx.fillText(_eq[_ei+_ej].trim(),M+indent+_ej*_cw,y);}y+=_lh;}
+          for(var _ei=0;_ei<_eq.length;_ei+=_cols){ensure(_lh);for(var _ej=0;_ej<_cols&&_ei+_ej<_eq.length;_ej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';fillBig(_eq[_ei+_ej].trim(),M+indent+_ej*_cw,y,fontSize,false,FONT);}y+=_lh;}
         }else drawWrapped(b.text,M+indent,CW-indent,fontSize,false,gap);
         if(b.options&&b.options.length){
           var maxLen=0,oi;
@@ -25503,7 +25555,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         y+=Math.round(fontSize*0.28);
       }else if(b.type==='paragraph'){
         var _peq=rtEqTokens(b.text);
-        if(_peq){var _pc=_peq.length<=2?2:4,_pcw=CW/_pc,_plh=fontSize*gap;for(var _pei=0;_pei<_peq.length;_pei+=_pc){ensure(_plh);for(var _pej=0;_pej<_pc&&_pei+_pej<_peq.length;_pej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';ctx.fillText(_peq[_pei+_pej].trim(),M+_pej*_pcw,y);}y+=_plh;}}
+        if(_peq){var _pc=_peq.length<=2?2:4,_pcw=CW/_pc,_plh=fontSize*gap;for(var _pei=0;_pei<_peq.length;_pei+=_pc){ensure(_plh);for(var _pej=0;_pej<_pc&&_pei+_pej<_peq.length;_pej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';fillBig(_peq[_pei+_pej].trim(),M+_pej*_pcw,y,fontSize,false,FONT);}y+=_plh;}}
         else drawWrapped(b.text,M,CW,fontSize,false,gap);
         y+=Math.round(fontSize*0.25);
       }else if(b.type==='blank'){
@@ -25681,7 +25733,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     function keyOf(b){
       if(b.type==='table')return 'table|'+JSON.stringify(b.rows||[]);
       if(b.type==='figure')return 'figure|'+(b.label||'')+'|'+Math.round(b.x||0)+','+Math.round(b.y||0);
-      return (b.type||'')+'|'+(b.label||'')+'|'+String(b.text||'').replace(/\s+/g,'');
+      return String((b.label||'')+(b.text||'')).replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');
     }
     for(var i=0;i<parts.length;i++){
       var d=parts[i];if(!d)continue;
@@ -25693,7 +25745,8 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         var b=blocks[j],k=keyOf(b),dup=false;
         if(/基础计算题|大题标题照抄/.test(String(b.text||''))||/^(说明文字|题目文字.*|图形名称照抄)$/.test(String(b.text||'').trim()))continue;
         if(b.type==='table'&&/项目/.test(JSON.stringify(b.rows||[]))&&/小车|数量/.test(JSON.stringify(b.rows||[])))continue;
-        if(b.text)b.text=String(b.text).replace(/□{2,}/g,'□').replace(/○{2,}/g,'○');
+        if(b.text)b.text=String(b.text).replace(/□{2,}/g,'□').replace(/○{2,}/g,'○').replace(/(?:□\s*○\s*){2,}□\s*=\s*□/g,'□○□=□');
+        if(b.type==='section'&&/^\d+[、.．]/.test(String(b.text||''))){var _mm=String(b.text).match(/^(\d+)[、.．]\s*(.+)$/);if(_mm){b.type='question';b.label=_mm[1]+'、';b.text=_mm[2];k=keyOf(b);}}
         if(b.type==='section'){
           for(var m=merged.blocks.length-1;m>=0;m--){if(merged.blocks[m].type==='section'){if(keyOf(merged.blocks[m])===k)dup=true;break;}}
         }else if(b.text||b.type==='table'||b.type==='figure'){
