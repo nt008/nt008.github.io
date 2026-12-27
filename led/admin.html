@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="renderer" content="webkit"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+<title>FANXSTAR 后台</title><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#eef2f7;margin:0;color:#14213a;font-size:15px}
+#gate{max-width:400px;margin:14vh auto;background:#fff;border-radius:16px;padding:30px;box-shadow:0 10px 30px rgba(18,34,64,.18)}
+#gate h1{font-size:22px;margin:0 0 8px}
+#gate p{color:#5a6b85;line-height:1.6}
+label{display:block;font-weight:700;margin:16px 0 6px;color:#24344f}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #ccd6e6;border-radius:10px;font:inherit;background:#fff}
+input:focus,textarea:focus{border-color:#ffb400;outline:none;box-shadow:0 0 0 3px rgba(255,180,0,.25)}
+input::-webkit-input-placeholder,textarea::-webkit-input-placeholder{color:#aeb9c9;font-weight:400}
+input:-moz-placeholder,textarea:-moz-placeholder{color:#aeb9c9;font-weight:400;opacity:1}
+input::-moz-placeholder,textarea::-moz-placeholder{color:#aeb9c9;font-weight:400;opacity:1}
+input:-ms-input-placeholder,textarea:-ms-input-placeholder{color:#aeb9c9;font-weight:400}
+input::-ms-input-placeholder,textarea::-ms-input-placeholder{color:#aeb9c9;font-weight:400}
+input::placeholder,textarea::placeholder{color:#aeb9c9;font-weight:400;opacity:1}
+textarea{min-height:84px;line-height:1.6}
+button{background:#ffb400;border:0;padding:12px 22px;border-radius:999px;font-weight:800;cursor:pointer;margin:6px 6px 6px 0;font:inherit}
+button:hover{background:#f5a800}
+.gray{background:#e8eef7}.gray:hover{background:#dbe5f2}
+.red{background:#fee2e2;color:#b42318}.red:hover{background:#ffd7d7}
+.ok{color:#067647;font-weight:800}
+.topbar{position:fixed;top:0;left:0;right:0;height:60px;background:#0b1c30;color:#fff;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.topbar .brand{float:left;line-height:60px;padding-left:22px;font-size:18px;font-weight:800}
+.topbar .brand span{color:#ffb400}
+.topbar .actions{float:right;padding:10px 16px 0 0}
+.topbar .actions a{color:#cfe0f2;text-decoration:none;margin-right:16px;font-weight:700}
+.topbar .actions button{margin:0}
+.layout{max-width:1180px;margin:84px auto 40px;padding:0 16px;overflow:hidden}
+.sidebar{float:left;width:196px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(18,34,64,.08)}
+.sidebar h3{margin:4px 8px 12px;font-size:14px;color:#5a6b85}
+.navbtn{display:block;width:100%;text-align:left;background:#fff;color:#24344f;border-radius:10px;padding:12px 14px;margin:0 0 6px;font-weight:700}
+.navbtn:hover{background:#f2f6fc}
+.navbtn.on{background:#ffb400;color:#14213a}
+.content{margin-left:216px}
+.panel{display:none;background:#fff;border-radius:16px;padding:26px 28px;box-shadow:0 6px 20px rgba(18,34,64,.08)}
+.panel h2{margin:0 0 6px;font-size:21px}
+.panel .desc{color:#5a6b85;line-height:1.7;margin:0 0 10px;border-bottom:1px solid #e6edf6;padding-bottom:14px}
+.item{border:1px solid #e2e8f2;border-radius:14px;padding:18px;margin:16px 0;background:#fbfcfe}
+.item>b{font-size:16px}
+.help{background:#fff8e6;border:1px solid #ffe1a1;border-radius:14px;padding:16px 20px;line-height:1.8;margin-bottom:18px}
+.help b{color:#8a5a00}
+.savebar{background:#fff;border-radius:16px;padding:20px 28px;margin-top:18px;box-shadow:0 6px 20px rgba(18,34,64,.08)}
+.savebar p{color:#5a6b85;line-height:1.7}
+@media(max-width:760px){
+  .sidebar{float:none;width:auto;padding:10px;overflow-x:auto;white-space:nowrap}
+  .sidebar h3{display:none}
+  .navbtn{display:inline-block;width:auto;margin:0 6px 0 0}
+  .content{margin-left:0;margin-top:14px}
+  .panel{padding:20px 16px}
+  .topbar .brand{padding-left:14px;font-size:16px}
+  .topbar .actions a{display:none}
+}
+
+/* 产品后台缩短：列表一行一个，点开才编辑；字段两列排，360老内核浮动布局 */
+.prodbar{overflow:hidden;margin:2px 0 6px}
+.prodbar .hint{float:left;color:#5a6b85;line-height:38px}
+.prodbar button{float:right;padding:8px 16px;margin:0 0 0 8px}
+.item.prod{padding:0;margin:10px 0;overflow:hidden}
+.prod-head{overflow:hidden;cursor:pointer;padding:10px 14px;background:#fbfcfe}
+.prod-head:hover{background:#f2f6fc}
+.prod-head img{float:left;width:76px;height:34px;object-fit:cover;border-radius:8px;border:1px solid #ccd6e6;background:#eef2f8;margin-right:12px}
+.prod-head .pt{float:left;line-height:1.45}
+.prod-head .pt b{font-size:16px}
+.prod-head .pt span{display:block;color:#5a6b85;font-size:13px}
+.prod-head .st{float:right;line-height:34px;font-weight:800;color:#067647;margin-right:12px}
+.prod-head .st.off{color:#b42318}
+.prod-head .prod-toggle{float:right;margin:2px 0;padding:7px 16px}
+.prod-body{border-top:1px solid #e2e8f2;padding:6px 16px 14px}
+.prod-body label{margin:10px 0 4px}
+.prod-body input,.prod-body textarea{padding:9px 10px}
+.prod-body textarea{min-height:54px}
+.cols{overflow:hidden}
+.cols .col{float:left;width:49%}
+.cols .col.r{float:right}
+.imgbox>input{padding:6px 9px;font-size:12px;color:#7a8799}
+@media(max-width:760px){
+  .cols .col,.cols .col.r{float:none;width:auto}
+  .prod-head img{width:56px;height:28px}
+  .prod-head .st{display:none}
+  .prodbar .hint{float:none;line-height:1.6}
+  .prodbar button{float:left;margin:6px 8px 0 0}
+}
+
+/* 在线留言卡片：浮动布局，360兼容模式可用 */
+.msgcard{border:1px solid #e2e8f2;border-radius:14px;padding:14px 16px;margin:12px 0;background:#fbfcfe}
+.msgcard.st-wait{border-left:6px solid #b42318}
+.msgcard.st-contact{border-left:6px solid #f5a800}
+.msgcard.st-intent{border-left:6px solid #067647}
+.msgcard.st-hold{border-left:6px solid #7a8799}
+.msgcard.st-deal{border-left:6px solid #b54708;background:#fff8ec}
+.msgcard.st-none,.msgcard.st-invalid,.msgcard.st-done{border-left:6px solid #c3ccd9;opacity:.78}
+.msgpill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:#b42318;vertical-align:2px}
+.msgpill.st-contact{background:#b54708}.msgpill.st-intent{background:#067647}.msgpill.st-hold{background:#5a6b85}
+.msgpill.st-deal{background:#dc6803}.msgpill.st-none,.msgpill.st-invalid,.msgpill.st-done{background:#98a5b8}
+.msgtags{margin:10px 0 0;padding:9px 10px 4px;background:#f6f8fc;border:1px solid #e6edf6;border-radius:10px;line-height:1}
+.msgtags-t{display:inline-block;margin:0 8px 6px 0;font-weight:800;color:#24344f;vertical-align:middle}
+.msgtags .tg{display:inline-block;margin:0 6px 6px 0;padding:5px 11px;border:1px solid #ccd6e6;border-radius:999px;background:#fff;cursor:pointer;font-size:13px;font-weight:700;color:#5a6b85;line-height:1.35;vertical-align:middle;white-space:nowrap}
+.msgtags .tg input{width:auto;margin:0 5px 0 0;vertical-align:-2px}
+.msgtags .tg.on{background:#fff1e6;border-color:#f79009;color:#b54708}
+.msgheadtags{clear:both;padding-top:5px;line-height:1}
+.msgheadtags span{display:inline-block;margin:0 5px 4px 0;padding:2px 8px;border-radius:999px;background:#eef3fb;color:#175cd3;font-size:12px;font-weight:700;line-height:1.6;vertical-align:middle;white-space:nowrap}
+.msghead{overflow:hidden;line-height:1.55}
+.msghead .t{float:left;max-width:64%;font-weight:800}
+.msghead .time{float:right;max-width:34%;text-align:right;color:#5a6b85;font-size:13px}
+.msghead .time .mailst{display:block;font-size:12px;color:#7a8799}
+.msgmeta{clear:both;margin-top:8px;padding:8px 12px;background:#eef3fb;border:1px solid #d6e2f2;border-radius:10px;color:#24344f;font-size:13px;line-height:1.7}
+.msgmeta b{color:#0b4ea2}
+.msgcard label{margin:9px 0 3px}
+.msgcard input,.msgcard textarea{padding:9px 10px}
+.msgcard textarea{min-height:48px}
+.msgrow{overflow:hidden}
+.msgrow .c1{float:left;width:49%}
+.msgrow .c2{float:right;width:49%}
+.msgcols{overflow:hidden}
+.msgcol-l,.msgcol-r{min-width:0}
+.msgops{overflow:hidden;margin-top:10px;padding-top:10px;border-top:1px dashed #e2e8f2}
+.msgops label{display:inline-block;margin:0 8px 6px 0;vertical-align:middle}
+.msgops select{width:auto;height:42px;padding:0 10px;border:1px solid #ccd6e6;border-radius:10px;font:inherit;background:#fff;vertical-align:middle}
+.msgops button{height:42px;padding:0 20px;margin:0 8px 6px 0;vertical-align:middle}
+.msgbar{overflow:hidden;margin:4px 0 6px}
+.msgbar button,.msgbar select,.msgbar input{height:42px;margin:0 8px 8px 0;vertical-align:middle}
+.msgbar button{padding:0 18px}
+.msgbar select{width:auto;padding:0 10px;border:1px solid #ccd6e6;border-radius:10px;font:inherit;background:#fff}
+.msgbar input{width:220px;display:inline-block;padding:0 12px}
+#msgSummary{margin:2px 0 4px}
+.msgbar2{overflow:hidden;margin:0 0 6px;padding:10px 12px 2px;background:#f6f8fc;border:1px solid #e6edf6;border-radius:12px}
+.msgbar2 .fl{display:inline-block;margin:0 10px 8px 0;vertical-align:middle;font-weight:700;color:#24344f}
+.msgbar2 select,.msgbar2 input{height:42px;margin:0 0 0 6px;padding:0 10px;border:1px solid #ccd6e6;border-radius:10px;font:inherit;background:#fff;vertical-align:middle;width:auto}
+.msgbar2 input[type="date"],.msgbar2 input.msgdate{width:158px}
+.msgbar2 button{height:42px;padding:0 18px;margin:0 8px 8px 0;vertical-align:middle}
+.msgpager{overflow:hidden;margin:4px 0 10px;line-height:42px}
+.msgpager button{height:42px;padding:0 18px;margin:0 8px 0 0;vertical-align:middle}
+.msgpager select{height:42px;padding:0 10px;border:1px solid #ccd6e6;border-radius:10px;font:inherit;background:#fff;vertical-align:middle}
+.msgpager .pginfo{font-weight:700;color:#5a6b85;margin-right:10px}
+@media(max-width:760px){
+  .msgrow .c1,.msgrow .c2{float:none;width:auto}
+  .msghead .t,.msghead .time{float:none;max-width:none;text-align:left}
+  .msghead .time{display:block;margin-top:2px}
+  .msgbar input{width:100%}
+  .msgbar2 .fl{display:block;margin:0 0 8px}
+  .msgbar2 select,.msgbar2 input{margin:6px 0 0;width:100%}
+  .msgbar2 input[type="date"],.msgbar2 input.msgdate{width:100%}
+  #mailCfgBox label{float:none!important;width:auto!important;margin-right:0!important}
+}
+
+/* 全栏目折叠缩短：一行一个点开编辑，字段两列紧凑，浮动布局兼容360 */
+.item.fold{padding:0;margin:10px 0;overflow:hidden}
+.msgcard.fold{padding:0;overflow:hidden}
+.fold-head{overflow:hidden;cursor:pointer;padding:11px 14px;background:#fbfcfe}
+.fold-head:hover{background:#f2f6fc}
+.fold-tx{overflow:hidden;line-height:1.45}
+.fold-tx b{font-size:16px}
+.fold-tx span{display:block;color:#5a6b85;font-size:13px;line-height:1.6}
+.fold-st{float:right;line-height:34px;font-weight:800;color:#067647;margin-right:12px}
+.fold-st.off{color:#b42318}
+.fold-toggle{float:right;margin:2px 0;padding:7px 16px}
+.fold-body{border-top:1px solid #e2e8f2;padding:8px 16px 14px;overflow:hidden}
+.fold-body label{margin:8px 0 3px}
+.fold-body input,.fold-body textarea{padding:9px 10px}
+.fold-body textarea{min-height:52px}
+.fold-body .unit{float:left;width:49%;margin-right:1%}
+.fold-body .unit.wide{float:none;width:auto;margin-right:0;clear:both}
+.fold-body .fold-del{clear:both}
+.fold-body .item{clear:both}
+.help{padding:12px 18px;margin-bottom:14px}
+@media(max-width:760px){
+  .fold-body .unit{float:none;width:auto;margin-right:0}
+  .fold-st{display:none}
+}
+
+/* 左右布局：左边列表右边编辑，浮动布局兼容360；字段并排短框 */
+.layout{max-width:1320px}
+.split{overflow:hidden}
+.split-list{float:left;width:240px;background:#f7fafd;border:1px solid #e2e8f2;border-radius:14px;padding:10px}
+.split-list-h{color:#5a6b85;font-size:13px;font-weight:700;padding:2px 6px 10px}
+.split-btn{display:block;width:100%;text-align:left;background:#fff;color:#24344f;border:1px solid #e2e8f2;border-radius:10px;padding:10px 12px;margin:0 0 6px;font-weight:700;overflow:hidden}
+.split-btn:hover{background:#f2f6fc}
+.split-btn.on{background:#ffb400;border-color:#ffb400;color:#14213a}
+.split-btn-tx{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.split-btn-st{float:right;font-size:12px;color:#067647;font-weight:800}
+.split-btn-st.off{color:#b42318}
+.split-edit{margin-left:256px;overflow:hidden}
+.split-edit>.item{margin:0}
+.split-edit>.item.fold,.split-edit>.item.prod{border:0;background:transparent}
+.split-edit .fold-body,.split-edit .prod-body{border:1px solid #e2e8f2;border-radius:14px;background:#fbfcfe;padding:10px 16px 16px}
+.prodbar button{display:none}
+@media(max-width:860px){
+  .split-list{float:none;width:auto;overflow-x:auto;white-space:nowrap;padding:8px}
+  .split-list-h{display:none}
+  .split-btn{display:inline-block;width:auto;max-width:200px;margin:0 6px 0 0;vertical-align:top}
+  .split-edit{margin-left:0;margin-top:12px}
+}
+
+/* 宽屏充分利用：总宽铺满屏幕不再限1320；左菜单/左列表加宽并跟随滚动；
+   宽屏字段改三列/四列短框(不拉成长条)，留言卡片两列/三列；窄屏保持原样。浮动布局兼容360 */
+.layout{max-width:none;margin:76px 18px 40px;padding:0}
+.sidebar{width:212px}
+.content{margin-left:230px}
+.split-list{width:264px}
+.split-edit{margin-left:282px}
+.panel{padding:24px 28px}
+.topbar .brand{padding-left:18px}
+#panel-password label{max-width:560px}
+@media(min-width:1100px){
+  .layout{overflow:visible}
+  .layout:after,.split:after{content:"";display:block;clear:both}
+  .split{overflow:visible}
+  .sidebar{position:-webkit-sticky;position:sticky;top:76px}
+  .split-list{position:-webkit-sticky;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}
+}
+@media(min-width:1500px){
+  .fold-body .unit{width:32.33%;margin-right:1%}
+  .fold-body .unit.wide{width:auto;margin-right:0}
+  /* 留言是左列表右编辑、一次只显示一条：卡片必须铺满编辑区，不能半宽留空 */
+  #msgList .msgcard{float:none;width:auto;margin:0 0 14px}
+  .split-list{width:300px}
+  .split-edit{margin-left:318px}
+}
+@media(min-width:2000px){
+  .fold-body .unit{width:24%;margin-right:1%}
+  .fold-body .unit.wide{width:auto;margin-right:0}
+  #msgList .msgcard{float:none;width:auto;margin:0 0 14px}
+}
+@media(min-width:1100px){
+  /* 留言卡片内部左右两列用满宽屏：左=姓名/联系方式/留言内容/标签，右=补充/需求/跟进/保存 */
+  .msgcol-l{float:left;width:49%}
+  .msgcol-r{float:right;width:49%}
+  .msgcol-l textarea{min-height:118px}
+  .msgcol-r textarea{min-height:92px}
+  .msgmeta{font-size:14px}
+}
+@media(max-width:860px){
+  .layout{margin:76px 12px 32px}
+  .split-edit{margin-left:0}
+}
+@media(max-width:760px){
+  .sidebar{width:auto}
+  .content{margin-left:0}
+  .panel{padding:20px 16px}
+}
+
+/* ===== 后台 UI 重做 v2：深蓝侧栏 + 蓝色主色 + 细边框卡片（360浮动布局兼容） ===== */
+body{background:#f2f5fa;color:#1c2b42;font-size:14px}
+.topbar{height:56px;background:#0d2138;box-shadow:0 1px 0 rgba(13,33,56,.9),0 6px 18px rgba(13,33,56,.18)}
+.topbar .brand{line-height:56px;font-size:17px;letter-spacing:1px}
+.topbar .brand span{color:#7db4f0;font-weight:700}
+.topbar .actions{padding-top:9px}
+.topbar .actions a{color:#b9cde4;font-size:14px}
+.topbar .actions a:hover{color:#fff}
+.layout{margin-top:72px}
+.sidebar{background:#0d2138;border-radius:16px;padding:14px 10px;box-shadow:0 10px 26px rgba(13,33,56,.22)}
+.sidebar h3{color:#7e97b5;font-size:12px;letter-spacing:2px;margin:2px 10px 10px}
+.navbtn{background:transparent;color:#c4d5ea;border-radius:9px;padding:10px 12px;margin:0 0 3px;font-weight:600;font-size:14px}
+.navbtn:hover{background:rgba(255,255,255,.08);color:#fff}
+.navbtn.on{background:#1769e0;color:#fff;box-shadow:0 4px 12px rgba(23,105,224,.4)}
+#msgBadge{background:#e5484d!important}
+.help{background:#eaf2fd;border:1px solid #cfe2fa;color:#33506f;border-radius:12px;padding:12px 16px;line-height:1.7}
+.help b{color:#0d4ea2}
+.panel{border:1px solid #e1e9f3;border-radius:16px;box-shadow:0 4px 18px rgba(18,42,78,.06);padding:24px 26px}
+.panel h2{font-size:19px;color:#10233c}
+.panel .desc{color:#66788f;font-size:13px;line-height:1.65;border-bottom:1px solid #e8eef6;padding-bottom:12px;margin-bottom:14px}
+label{font-size:13px;font-weight:700;color:#43597a;margin:12px 0 5px}
+input,textarea,select{border:1px solid #d3dfee;border-radius:9px;background:#fbfcfe;color:#1c2b42}
+input,textarea{padding:9px 12px}
+input:focus,textarea:focus,select:focus{border-color:#1769e0;outline:none;box-shadow:0 0 0 3px rgba(23,105,224,.16);background:#fff}
+textarea{min-height:72px}
+button{background:#1769e0;color:#fff;border-radius:9px;padding:9px 18px;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(23,105,224,.25)}
+button:hover{background:#0f57c4}
+.gray{background:#fff;color:#33506f;border:1px solid #cfdcee;box-shadow:none}
+.gray:hover{background:#eef4fc}
+.red{background:#fff1f1;color:#c62f3b;border:1px solid #f3c8cc;box-shadow:none}
+.red:hover{background:#ffe3e3}
+.item{border:1px solid #e1e9f3;border-radius:12px;background:#fff}
+.fold-head,.prod-head{background:#fff}
+.fold-head:hover,.prod-head:hover{background:#f4f8fd}
+.fold-body,.prod-body{border-top:1px solid #e8eef6}
+.split-list{background:#fff;border:1px solid #e1e9f3;border-radius:12px}
+.split-list-h{color:#8494a9;font-size:12px}
+.split-btn{border:1px solid #e1e9f3;border-radius:9px;padding:9px 12px;font-weight:600;color:#33506f;background:#fbfcfe}
+.split-btn:hover{background:#eef4fc}
+.split-btn.on{background:#e7f0fd;border-color:#9ec3f5;color:#0d4ea2;box-shadow:inset 3px 0 0 #1769e0}
+.split-edit .fold-body,.split-edit .prod-body{border:1px solid #e1e9f3;border-radius:12px;background:#fff}
+#mailCfgBox{background:#f7fafd!important;border:1px solid #dfe9f5!important;border-radius:12px!important;padding:18px 20px!important}
+#mailCfgBox h3{font-size:16px;color:#10233c}
+.hint{color:#66788f;font-size:13px;line-height:1.65}
+.msgbar,.msgbar2{background:#fff;border:1px solid #e1e9f3;border-radius:12px;padding:12px 14px 4px;margin:0 0 12px}
+.msgbar button,.msgbar select,.msgbar input,.msgbar2 select,.msgbar2 input,.msgbar2 button{height:38px;border-radius:8px}
+.msgbar select,.msgbar2 select,.msgops select,.msgpager select{border:1px solid #d3dfee;background:#fbfcfe;color:#1c2b42;padding:0 8px}
+.msgbar2 .fl{color:#43597a;font-size:13px}
+.msgcard{border:1px solid #e1e9f3;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(18,42,78,.04)}
+.msgcard.st-wait{border-left:4px solid #e5484d}
+.msgcard.st-contact{border-left:4px solid #f79009}
+.msgcard.st-intent{border-left:4px solid #12a150}
+.msgcard.st-hold{border-left:4px solid #98a5b8}
+.msgcard.st-deal{border-left:4px solid #dc6803;background:#fffaf2}
+.msgcard.st-none,.msgcard.st-invalid,.msgcard.st-done{border-left:4px solid #c3ccd9}
+.msgmeta{background:#eef4fd;border:1px solid #d7e6f9;border-radius:9px;color:#33506f}
+.msgmeta b{color:#0d4ea2}
+.msgtags{background:#f7fafd;border:1px solid #e3ebf6;border-radius:9px}
+.msgtags .tg{border:1px solid #d3dfee;color:#526a8a;font-weight:600}
+.msgtags .tg.on{background:#e7f0fd;border-color:#9ec3f5;color:#0d4ea2}
+.msgops{border-top:1px solid #e8eef6}
+.msgops button,.msgops select{height:38px}
+.msgpager button,.msgpager select{height:38px;border-radius:8px}
+#gate{border:1px solid #e1e9f3;border-radius:18px;box-shadow:0 18px 44px rgba(13,33,56,.16)}
+#gate h1{color:#10233c}
+.savebar{border:1px solid #e1e9f3;border-radius:16px;box-shadow:0 4px 18px rgba(18,42,78,.06)}
+@media(max-width:760px){
+  .sidebar{background:#0d2138}
+  .navbtn{display:inline-block}
+  .panel{padding:18px 14px}
+}
+
+/* ===== 后台 UI v3：参考专业后台截图——深色全高侧栏+白色顶栏面包屑+标签页+表格化列表+绿色主色 ===== */
+body{background:#f0f2f5;color:#303133;font-size:14px}
+.topbar{left:210px;height:52px;background:#fff;box-shadow:0 1px 4px rgba(0,21,41,.08);border-bottom:1px solid #e4e7ed}
+.topbar .brand{line-height:52px;color:#303133;font-size:14px;font-weight:400;letter-spacing:0;padding-left:20px}
+.topbar .brand span{color:#909399;font-weight:400}
+.topbar .brand b{color:#00a870;font-weight:700}
+.topbar .actions{padding-top:9px}
+.topbar .actions a{color:#606266;font-weight:400;font-size:14px}
+.topbar .actions a:hover{color:#00a870}
+.layout{margin:52px 0 0 210px;padding:0}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;background:#263544;border-radius:0;padding:0;box-shadow:2px 0 8px rgba(0,21,41,.15);overflow-y:auto;z-index:60}
+.sidebrand{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebrand .lg{font-size:19px;font-weight:800;color:#fff;letter-spacing:1px}
+.sidebrand .lg i{color:#19c37d;font-style:normal}
+.sidebrand .sb{font-size:12px;color:#8fa3b8;margin-top:4px}
+.sidebar h3{color:#6f859c;font-size:12px;letter-spacing:2px;margin:16px 20px 8px}
+.navbtn{background:transparent;color:#b8c7d9;border-radius:0;padding:11px 20px 11px 23px;margin:0;font-weight:400;font-size:14px;border-left:3px solid transparent}
+.navbtn:hover{background:#1d2b3a;color:#fff}
+.navbtn.on{background:#1d2b3a;color:#fff;border-left:3px solid #19c37d;box-shadow:none}
+.content{margin-left:0;padding:0}
+.tabbar{background:#fff;border-bottom:1px solid #e4e7ed;padding:8px 16px 0;overflow:hidden}
+.tabbar .tab{display:inline-block;background:#263544;color:#fff;font-size:13px;padding:7px 16px;border-radius:4px 4px 0 0}
+.tabbar .tab2{display:inline-block;color:#606266;font-size:13px;padding:7px 14px}
+.mainpad{padding:16px}
+.help{background:#f0f9f4;border:1px solid #cdeeda;color:#3d6b55;border-radius:4px;padding:10px 14px;line-height:1.65;font-size:13px;margin-bottom:14px}
+.help b{color:#00875a}
+.panel{border:1px solid #e4e7ed;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.04);padding:20px 22px}
+.panel h2{font-size:16px;font-weight:700;color:#303133;border-left:3px solid #19c37d;padding-left:10px;line-height:1.3}
+.panel .desc{color:#909399;font-size:13px;border-bottom:1px solid #ebeef5;padding-bottom:12px}
+label{font-size:13px;font-weight:400;color:#606266;margin:10px 0 5px}
+input,textarea,select{border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133}
+input,textarea{padding:8px 11px}
+input:focus,textarea:focus,select:focus{border-color:#19c37d;box-shadow:0 0 0 2px rgba(25,195,125,.15)}
+button{background:#00a870;color:#fff;border-radius:4px;padding:8px 16px;font-weight:400;font-size:14px;box-shadow:none}
+button:hover{background:#00875a}
+.gray{background:#fff;color:#606266;border:1px solid #dcdfe6}
+.gray:hover{background:#f5f7fa;color:#00a870;border-color:#b7e4cd}
+.red{background:#fff;color:#f56c6c;border:1px solid #fbc4c4}
+.red:hover{background:#fef0f0}
+.item{border:1px solid #ebeef5;border-radius:4px;background:#fff}
+.fold-head,.prod-head{background:#fafbfc;border-bottom:1px solid #ebeef5}
+.fold-head:hover,.prod-head:hover{background:#f0f9f4}
+.fold-tx b,.prod-head .pt b{font-size:14px;color:#303133}
+.fold-st,.prod-head .st{color:#00a870;font-weight:400}
+.split-list{background:#fff;border:1px solid #e4e7ed;border-radius:4px;padding:0;overflow:hidden}
+.split-list-h{background:#fafbfc;border-bottom:1px solid #ebeef5;color:#909399;padding:10px 14px;font-size:13px}
+.split-btn{border:0;border-bottom:1px solid #ebeef5;border-radius:0;padding:11px 14px;font-weight:400;color:#303133;background:#fff;margin:0}
+.split-btn:hover{background:#f5f7fa}
+.split-btn.on{background:#e8f7f0;color:#00875a;box-shadow:inset 3px 0 0 #19c37d}
+.split-edit .fold-body,.split-edit .prod-body{border:1px solid #e4e7ed;border-radius:4px;background:#fff}
+#mailCfgBox{background:#fff!important;border:1px solid #e4e7ed!important;border-radius:4px!important;padding:16px 18px!important}
+#mailCfgBox h3{font-size:15px;color:#303133;border-left:3px solid #19c37d;padding-left:10px}
+.msgbar,.msgbar2{background:#fff;border:1px solid #e4e7ed;border-radius:4px;padding:14px 16px 6px}
+.msgbar button,.msgbar select,.msgbar input,.msgbar2 select,.msgbar2 input,.msgbar2 button{height:34px;border-radius:4px;font-size:13px}
+.msgbar select,.msgbar2 select,.msgops select,.msgpager select{border:1px solid #dcdfe6;background:#fff;color:#303133}
+.msgcard{border:1px solid #e4e7ed;border-radius:4px;box-shadow:none}
+.msgmeta{background:#f0f9f4;border:1px solid #cdeeda;border-radius:4px;color:#3d6b55}
+.msgmeta b{color:#00875a}
+.msgtags{background:#fafbfc;border:1px solid #ebeef5;border-radius:4px}
+.msgtags .tg{border:1px solid #dcdfe6;border-radius:4px;color:#606266;font-weight:400}
+.msgtags .tg.on{background:#e8f7f0;border-color:#19c37d;color:#00875a}
+.msgpill{border-radius:4px;font-weight:400}
+.msgops button,.msgops select{height:34px}
+.msgpager button,.msgpager select{height:34px;border-radius:4px}
+#gate{border:1px solid #e4e7ed;border-radius:6px;box-shadow:0 8px 28px rgba(0,21,41,.12)}
+.savebar{border:1px solid #e4e7ed;border-radius:4px;box-shadow:none}
+@media(min-width:1100px){.sidebar{position:fixed;top:0}.split-list{top:68px}}
+@media(max-width:860px){
+  .topbar{left:0}
+  .layout{margin:52px 0 0}
+  .sidebar{position:static;width:auto;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px}
+  .sidebrand,.sidebar h3{display:none}
+  .navbtn{display:inline-block;border-left:0;border-radius:4px;padding:8px 12px}
+  .navbtn.on{border-left:0;background:#00a870}
+  .mainpad{padding:12px}
+  .panel{padding:16px 14px}
+}
+
+/* ===== 留言表格 v4：参考截图 一行一条表格+详情展开+筛选两行+邮箱配置两行 ===== */
+#panel-messages .desc{margin-bottom:10px}
+.mailbox{border:1px solid #e4e7ed;border-radius:4px;padding:10px 14px 8px;margin:0 0 12px;background:#fbfcfe}
+.mailbox h3{display:inline-block;margin:0 14px 0 0;font-size:14px;border-left:3px solid #19c37d;padding-left:8px;vertical-align:middle}
+.mailbox .mailhint{color:#909399;font-size:12px}
+.mailrow{overflow:hidden;margin-top:8px}
+.mailrow label{float:left;margin:0 1% 0 0;font-size:12px;color:#606266}
+.mailrow label input{margin-top:3px;height:32px;padding:0 9px;font-size:13px}
+.mailrow .w1{width:23%}.mailrow .w2{width:23%}.mailrow .w3{width:23%}.mailrow .w4{width:28%;margin-right:0}
+.mailrow .mailbtns{float:left;width:28%;margin-right:0;padding-top:19px}
+.mailrow .mailbtns button{height:32px;padding:0 14px;margin:0 6px 0 0;font-size:13px}
+.mailbox .mailstate{margin:6px 0 2px;font-size:12px;color:#909399}
+.msgfilter{border:1px solid #e4e7ed;border-radius:4px;padding:10px 14px 2px;margin:0 0 10px;background:#fff}
+.msgfilter .frow{overflow:hidden}
+.msgfilter .f{display:inline-block;margin:0 12px 8px 0;vertical-align:middle;font-size:13px;color:#606266;white-space:nowrap}
+.msgfilter select,.msgfilter input{height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 8px;font-size:13px;background:#fff;vertical-align:middle;margin-left:5px;width:auto}
+.msgfilter input[type="text"]{width:210px}
+.msgfilter input.msgdate{width:140px}
+.msgfilter button{height:32px;padding:0 14px;margin:0 8px 8px 0;font-size:13px;vertical-align:middle}
+.msgfilter .fbtns{float:right}
+#msgSummary{margin:0 0 8px;font-size:13px;color:#606266}
+.msgtablewrap{border:1px solid #e4e7ed;border-radius:4px;overflow-x:auto;background:#fff}
+table.msgtable{width:100%;border-collapse:collapse;font-size:13px;min-width:1080px}
+table.msgtable th{background:#fafafa;color:#606266;font-weight:700;text-align:left;padding:10px 10px;border-bottom:1px solid #ebeef5;white-space:nowrap}
+table.msgtable td{padding:9px 10px;border-bottom:1px solid #ebeef5;vertical-align:middle;color:#303133}
+table.msgtable tr.msgrow1:hover td{background:#f5fbf8}
+table.msgtable td.ell{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}
+.msgpill.clickable{cursor:pointer;white-space:nowrap}.msgpill.clickable:hover{box-shadow:0 2px 8px rgba(0,0,0,.25);filter:brightness(1.08)}.msgpill.saving{opacity:.65;cursor:wait}#msgStatusMenu{position:fixed;z-index:10001;display:none;width:196px;background:#fff;border:1px solid #dcdfe6;border-radius:8px;box-shadow:0 10px 34px rgba(0,0,0,.22);padding:8px;font-size:13px;color:#303133}#msgStatusMenu .sm-title{font-size:12px;color:#00875a;font-weight:700;padding:2px 6px 8px}#msgStatusMenu .sm-item{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:6px;padding:7px 8px;margin:0;cursor:pointer;font-size:13px}#msgStatusMenu .sm-item:hover{background:#f0f9f4}#msgStatusMenu .sm-item.cur{background:#e8f7f0}#msgStatusMenu .sm-check{float:right;color:#00875a;font-weight:700;font-size:12px;line-height:22px}
+#msgHoverTip{position:fixed;z-index:9999;display:none;max-width:440px;background:#303133;color:#fff;font-size:13px;line-height:1.65;padding:10px 13px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.28);white-space:pre-wrap;word-break:break-all;pointer-events:none}
+table.msgtable td .sub{display:block;color:#909399;font-size:12px;margin-top:2px;white-space:nowrap}
+table.msgtable .opbtn{display:inline-block;height:30px;line-height:28px;padding:0 13px;margin:0 5px 0 0;border-radius:4px;font-size:13px;cursor:pointer;vertical-align:middle}
+table.msgtable .op-detail{background:#e9c46a;border:1px solid #e9c46a;color:#5b4a12}
+table.msgtable .op-detail:hover{background:#dfb84f}
+table.msgtable .op-follow{background:#c7d2fe;border:1px solid #c7d2fe;color:#3730a3}
+table.msgtable .op-follow:hover{background:#aebcfc}
+table.msgtable .op-del{background:#f9a8d4;border:1px solid #f9a8d4;color:#831843}
+table.msgtable .op-del:hover{background:#f472b6;color:#fff}
+table.msgtable tr.msgdetail td{background:#fbfcfe;padding:14px 16px}
+table.msgtable .msgcard{border:0;box-shadow:none;margin:0;padding:0;background:transparent}
+.msgtagchip{display:inline-block;margin:0 4px 3px 0;padding:1px 7px;border:1px solid #b7e4cd;background:#e8f7f0;color:#00875a;border-radius:3px;font-size:12px;white-space:nowrap}
+@media(max-width:760px){
+  .mailrow label,.mailrow .w1,.mailrow .w2,.mailrow .w3,.mailrow .w4,.mailrow .mailbtns{float:none;width:auto;margin:0 0 8px;display:block}
+  .mailrow .mailbtns{padding-top:0}
+  .msgfilter .fbtns{float:none}
+  .msgfilter input[type="text"]{width:170px}
+}
+/*业务标签对齐:标题单独一行,标签等宽四列,第二行与第一行左对齐*/
+.msgtags{overflow:hidden;padding:10px 12px 4px}
+.msgtags-t{display:block;margin:0 0 8px;font-size:14px}
+.msgtags .tg{float:left;width:24.25%;margin:0 1% 8px 0;padding:6px 4px;box-sizing:border-box;text-align:center}
+.msgtags .tg:nth-of-type(4n){margin-right:0}
+.msgtags .tg input{margin:0 4px 0 0}
+@media(max-width:760px){
+  .msgtags .tg{width:49%;margin-right:2%}
+  .msgtags .tg:nth-of-type(4n){margin-right:2%}
+  .msgtags .tg:nth-of-type(2n){margin-right:0}
+}
+/* 后台图片点击放大预览:所有缩略图可点,全屏大图,360/IE浮动与绝对定位兼容 */
+.panel img{cursor:zoom-in}
+.panel img:hover{outline:2px solid #19c37d;outline-offset:1px}
+#imgLightbox{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(8,18,32,.92);z-index:9999;overflow:auto;text-align:center}
+#imgLightbox .lb-wrap{display:inline-block;max-width:96%;margin:28px auto 20px;text-align:center}
+#imgLightbox img{display:block;margin:0 auto;max-width:100%;max-height:82vh;width:auto;height:auto;background:#fff;border-radius:6px;box-shadow:0 12px 44px rgba(0,0,0,.5);cursor:zoom-in}
+#imgLightbox img.zoomed{max-width:none;max-height:none;cursor:zoom-out}
+#imgLightbox .lb-cap{color:#fff;font-size:15px;font-weight:700;margin-top:14px;line-height:1.6;word-break:break-all}
+#imgLightbox .lb-hint{color:#b8c7d9;font-size:13px;margin-top:4px}
+#imgLightbox .lb-close{position:fixed;right:18px;top:14px;width:44px;height:44px;line-height:40px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);font-size:26px;cursor:pointer;z-index:10000;padding:0;margin:0}
+#imgLightbox .lb-close:hover{background:rgba(255,255,255,.3)}
+
+/* 关于页空白修复:短栏目白卡撑满屏幕;关于页全部字段一页展开+官网效果实时预览,不再左列表只显一项留大片空白 */
+.panel{min-height:calc(100vh - 148px)}
+.about-cols{overflow:hidden}
+.about-left{float:left;width:52%}
+.about-right{float:right;width:45%}
+.about-left textarea{min-height:196px;line-height:1.8}
+#aboutForm .about-right img{float:none!important;width:100%!important;height:auto!important;max-height:330px;object-fit:cover;margin:0 0 10px!important;border-radius:6px}
+.about-prev{clear:both;margin-top:18px;border:1px solid #e4e7ed;border-radius:6px;background:#f7fafd;padding:16px 18px;overflow:hidden}
+.about-prev-h{font-size:14px;font-weight:700;color:#303133;border-left:3px solid #19c37d;padding-left:9px;margin-bottom:14px}
+.about-prev-h span{color:#909399;font-weight:400;font-size:12px;margin-left:8px}
+.about-prev-img{float:left;width:44%;position:relative}
+.about-prev-img img{width:100%;height:auto;display:block;border-radius:6px}
+.about-prev-badge{position:absolute;left:14px;bottom:14px;background:#0d2138;color:#fff;border-radius:6px;padding:8px 14px;text-align:center}
+.about-prev-badge b{display:block;font-size:22px;line-height:1.15}
+.about-prev-badge span{font-size:12px;color:#b8c7d9}
+.about-prev-cap{color:#909399;font-size:12px;margin-top:6px;text-align:center}
+.about-prev-off{border:1px dashed #c0c8d4;border-radius:6px;color:#909399;text-align:center;padding:56px 10px;background:#fff}
+.about-prev-txt{float:right;width:53%}
+.about-prev-txt h3{margin:2px 0 10px;font-size:24px;color:#10233c}
+.about-prev-txt p{margin:0;color:#43536b;line-height:1.9;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.about-prev-hl{overflow:hidden;margin-top:16px}
+.about-prev-hl div{float:left;width:48%;margin:0 2% 10px 0;background:#fff;border:1px solid #e4e7ed;border-radius:6px;padding:10px 12px;box-sizing:border-box}
+.about-prev-hl b{display:block;color:#00a870;font-size:14px;margin-bottom:3px}
+.about-prev-hl span{color:#606266;font-size:12px;line-height:1.6}
+@media(max-width:860px){.panel{min-height:0}.about-left,.about-right,.about-prev-img,.about-prev-txt{float:none;width:auto}.about-prev-txt{margin-top:14px}.about-left textarea{min-height:140px}}
+
+/* ===== 留言筛选区 v6:9个筛选框一行排满+操作按钮移标题行右边+已启用筛选高亮,浮动布局兼容360 ===== */
+.msgfilter{padding:0;overflow:hidden;border:1px solid #e4e7ed;border-radius:4px;background:#fff;margin:0 0 10px}
+.msgfilter .filter-head{overflow:hidden;padding:8px 16px;background:#fafbfc;border-bottom:1px solid #ebeef5}
+.msgfilter .filter-head b{float:left;font-size:14px;color:#303133;border-left:3px solid #19c37d;padding-left:9px;line-height:1.35}
+.msgfilter .filter-head span{float:left;margin-left:14px;color:#909399;font-size:12px;line-height:32px}
+.msgfilter .filter-head .fbtns{float:right;margin:0}
+.msgfilter .filter-head .fbtns .flabel{display:none}
+.msgfilter .filter-head .fbtns button{display:inline-block;height:32px;margin:0 0 0 6px;padding:0 11px;font-size:12.5px;vertical-align:top;white-space:nowrap}
+.msgfilter .filter-head span b{float:none;border:0;padding:0;color:#00875a;font-size:12px}
+.msgfilter .filter-body{padding:12px 16px 2px}
+.msgfilter .frow{overflow:hidden}
+.msgfilter .f{display:block;float:left;margin:0 0 12px;padding-right:8px;box-sizing:border-box;vertical-align:top;white-space:normal}
+.msgfilter .f.last{padding-right:0}
+.msgfilter .flabel{display:block;margin:0 0 6px;font-size:12px;line-height:1.35;color:#606266;white-space:nowrap}
+.msgfilter .f select,.msgfilter .f input{display:block;width:100%;height:36px;margin:0;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;font-size:13px;color:#303133}
+.msgfilter .f input.msgdate{width:100%}
+.msgfilter .f.on .flabel{color:#00875a;font-weight:700}
+.msgfilter .f.on select,.msgfilter .f.on input{border-color:#19c37d;background:#f0f9f4}
+.msgfilter .f-key{width:20%}.msgfilter .f-status{width:9%}.msgfilter .f-tag{width:9%}
+.msgfilter .f-date{width:9.5%}.msgfilter .f-from{width:12%}.msgfilter .f-to{width:12%}
+.msgfilter .f-device{width:9%}.msgfilter .f-isp{width:10%}.msgfilter .f-sort{width:9.5%;padding-right:0}
+/* 开始/结束日期:鼠标点击弹出日历选择(360兼容模式没有原生日期框,自带日历三端一致) */
+.msgfilter .f input.msgdate{cursor:pointer}
+.msgfilter .f input.msgdate:hover{border-color:#19c37d}
+#msgDateCal{position:fixed;z-index:10000;display:none;width:296px;background:#fff;border:1px solid #dcdfe6;border-radius:8px;box-shadow:0 10px 34px rgba(0,0,0,.22);padding:10px 12px 12px;font-size:13px;color:#303133}
+#msgDateCal .cal-hint{font-size:12px;color:#00875a;font-weight:700;margin:0 0 8px}
+#msgDateCal .cal-head{overflow:hidden;margin-bottom:6px}
+#msgDateCal .cal-head button{float:left;width:32px;height:32px;margin:0;padding:0;background:#f5f7fa;border:1px solid #dcdfe6;border-radius:4px;font-size:16px;font-weight:700;color:#606266;cursor:pointer}
+#msgDateCal .cal-head button:hover{background:#f0f9f4;border-color:#19c37d;color:#00875a}
+#msgDateCal .cal-head .cal-next{float:right}
+#msgDateCal .cal-ym{float:left;width:196px;text-align:center}
+#msgDateCal .cal-ym select{height:32px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;font-size:13px;color:#303133;padding:0 4px;margin:0 2px}
+#msgDateCal table{width:100%;border-collapse:collapse}
+#msgDateCal th{font-size:12px;color:#909399;font-weight:400;padding:4px 0;text-align:center}
+#msgDateCal td{padding:1px;text-align:center}
+#msgDateCal td button{width:36px;height:32px;margin:0;padding:0;background:#fff;border:1px solid transparent;border-radius:4px;font-size:13px;font-weight:400;color:#303133;cursor:pointer}
+#msgDateCal td button:hover{background:#f0f9f4;border-color:#19c37d}
+#msgDateCal td button.other{color:#c0c4cc}
+#msgDateCal td button.inrange{background:#e6f7ee}
+#msgDateCal td button.today{border-color:#19c37d;color:#00875a;font-weight:700}
+#msgDateCal td button.sel{background:#19c37d;color:#fff;font-weight:700}
+#msgDateCal .cal-foot{overflow:hidden;margin-top:8px;border-top:1px solid #ebeef5;padding-top:9px}
+#msgDateCal .cal-foot button{float:left;height:30px;margin:0 8px 0 0;padding:0 14px;background:#fff;border:1px solid #dcdfe6;border-radius:4px;font-size:12.5px;font-weight:400;color:#606266;cursor:pointer}
+#msgDateCal .cal-foot button:hover{border-color:#19c37d;color:#00875a}
+#msgDateCal .cal-foot .cal-today{background:#19c37d;border-color:#19c37d;color:#fff;font-weight:700}
+#msgDateCal .cal-foot .cal-close{float:right;margin:0}
+@media(max-width:1250px){
+  .msgfilter .f-key{width:34%}.msgfilter .f-status{width:16.5%}.msgfilter .f-tag{width:16.5%}.msgfilter .f-date{width:16.5%}.msgfilter .f-from{width:16.5%;padding-right:0}
+  .msgfilter .f-to{width:25%}.msgfilter .f-device{width:25%}.msgfilter .f-isp{width:25%}.msgfilter .f-sort{width:25%;padding-right:0}
+  .msgfilter .filter-head .fbtns{display:block;float:none;clear:both;padding-top:8px}
+  .msgfilter .filter-head .fbtns button{margin:0 6px 6px 0}
+}
+@media(max-width:760px){
+  .msgfilter .filter-head span{display:none}
+  .msgfilter .filter-body{padding:12px 12px 2px}
+  .msgfilter .f{padding-right:8px;margin-bottom:10px}
+  .msgfilter .f-key{width:100%;padding-right:0}
+  .msgfilter .f-status,.msgfilter .f-date,.msgfilter .f-device,.msgfilter .f-sort{width:50%}
+  .msgfilter .f-tag,.msgfilter .f-to,.msgfilter .f-isp{width:50%;padding-right:0}
+  .msgfilter .f-from{width:50%}
+  .msgfilter .f-sort{padding-right:8px}
+  .msgfilter .filter-head .fbtns button{float:left;width:49%;margin:0 2% 8px 0;padding:0 6px}
+  .msgfilter .filter-head .fbtns button:nth-of-type(2n){margin-right:0}
+  .msgfilter .filter-head .fbtns button:last-child{width:100%;margin-right:0}
+}
+/* 留言详情展开框颜色区分:展开区整块浅绿底+彩色边框,左边粗边和上面那行同色系按状态变色,一眼看出详情属于哪条 */
+table.msgtable tr.msgrow1.open td{background:#e6f7ee;border-bottom:1px solid #b7e4cd}
+table.msgtable tr.msgrow1.open:hover td{background:#e6f7ee}
+table.msgtable tr.msgdetail td{background:#e6f7ee;padding:12px 14px 16px;border-bottom:2px solid #8fd3ae}
+table.msgtable .msgcard{border:1px solid #8fd3ae;border-left:6px solid #19c37d;border-radius:8px;background:#fbfffc;padding:14px 16px;box-shadow:0 3px 12px rgba(0,135,90,.10);opacity:1}
+table.msgtable .msgcard .msgmeta{background:#e6f7ee;border:1px solid #8fd3ae}
+table.msgtable .msgcard.st-wait{border-color:#f3b8ba;border-left-color:#e5484d;background:#fffafa}
+table.msgtable .msgcard.st-contact{border-color:#f5cf9a;border-left-color:#f79009;background:#fffcf5}
+table.msgtable .msgcard.st-intent{border-color:#8fd3ae;border-left-color:#12a150;background:#fbfffc}
+table.msgtable .msgcard.st-hold{border-color:#c3ccd9;border-left-color:#98a5b8;background:#fbfcfe}
+table.msgtable .msgcard.st-deal{border-color:#f0c39a;border-left-color:#dc6803;background:#fffaf2}
+table.msgtable .msgcard.st-none,table.msgtable .msgcard.st-invalid,table.msgtable .msgcard.st-done{border-color:#c3ccd9;border-left-color:#c3ccd9;background:#fbfcfe;opacity:1}
+@media(max-width:760px){table.msgtable tr.msgdetail td{padding:10px 8px 12px}table.msgtable .msgcard{padding:12px 10px}}
+</style><style id="ie360-compat">/*360兼容模式(IE内核)兜底:新标签强制块级;仅IE生效,不覆盖现代浏览器grid/flex*/@media all and (-ms-high-contrast:none),(-ms-high-contrast:active){main,header,section,nav,article,aside,footer,figure,figcaption{display:block}}img{max-width:100%}</style><style id="led-admin-mobile-top">/*手机后台顶部清爽版20261227:顶栏改静态两行,搜索整行,按钮换行不挤,功能全保留*/
+@media(max-width:860px){
+  .topbar{position:static;left:0;height:auto;padding:10px 12px 4px;overflow:hidden}
+  .topbar .brand{float:none;line-height:1.5;padding:0 2px 8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .actions{float:none;padding:0;overflow:hidden}
+  .topbar .actions>span{display:block}
+  .topbar .actions>span>span:first-child{display:block!important;margin:0 0 8px!important}
+  #adminSearch{width:100%!important;height:38px;padding:8px 14px!important;font-size:14px}
+  #adminSearchOut{left:0!important;right:0;width:auto!important;top:44px!important}
+  #dirtyState{display:block;margin:0 0 8px!important;font-size:12px;color:#606266;min-height:16px}
+  .topbar .actions a,.topbar .actions button{display:inline-block!important;vertical-align:middle;margin:0 6px 8px 0!important;padding:8px 12px!important;font-size:13px;line-height:1.35;border-radius:999px;white-space:nowrap}
+  .topbar .actions a{border:1px solid #dcdfe6;background:#f5f7fa}
+  .layout{margin:0!important}
+  .sidebar{padding:8px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .navbtn{margin:0 6px 0 0!important;padding:8px 11px!important;font-size:13px;white-space:nowrap}
+  .tabbar{padding:8px 12px 0}
+  .mainpad{padding:12px}
+  .help{padding:12px 14px;font-size:13px;line-height:1.7}
+}
+@media(max-width:380px){
+  .topbar .actions a,.topbar .actions button{padding:7px 9px!important;font-size:12.5px}
+}
+</style></head><body>
+
+<div id="gate">
+<h1>🔒 后台登录</h1>
+<p>请输入访问密码。输一次本机记住，下次直接进。</p>
+<label>密码 <input id="gatePw" type="password" autocomplete="current-password"></label>
+<button id="gateBtn" style="width:100%;margin-top:14px">进入后台</button>
+<p id="gateMsg" style="color:#c00;font-weight:700"></p>
+</div>
+
+<main id="adminMain" style="display:none">
+<div class="topbar">
+  <div class="brand">⌂ 首页 <span>/</span> <b id="crumbNow">首页标题</b></div>
+  <div class="actions"><a href="index.html" target="_blank">打开官网 ↗</a><a href="index.html?edit=1" target="_blank" style="display:inline-block;background:#12a150;color:#fff;border-radius:999px;padding:8px 16px;margin-right:12px;font-weight:800;text-decoration:none">🎨 可视化编辑</a><button id="saveTop">💾 保存草稿</button></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebrand"><div class="lg">FANX<i>STAR</i></div><div class="sb">官网管理后台</div></div>
+    <h3>栏目导航</h3>
+    <button class="navbtn on" data-panel="panel-site">🏠 首页标题</button>
+    <button class="navbtn" data-panel="panel-about">🏭 关于公司</button>
+    <button class="navbtn" data-panel="panel-products">💡 产品</button>
+    <button class="navbtn" data-panel="panel-gallery">🖼 应用场景图</button>
+    <button class="navbtn" data-panel="panel-segments">🏢 业务板块图</button>
+    <button class="navbtn" data-panel="panel-page">🧩 页面文字与开关</button>
+    <button class="navbtn" data-panel="panel-news">📰 新闻</button>
+    <button class="navbtn" data-panel="panel-contact">📞 联系方式</button>
+    <button class="navbtn" data-panel="panel-footer">🧱 页脚优势与二维码</button>
+    <button class="navbtn" data-panel="panel-password">🔑 修改密码</button>
+    <button class="navbtn" data-panel="panel-messages" id="navMessages">✉️ 在线留言 <span id="msgBadge" style="display:none;background:#b42318;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px"></span></button>
+    <button class="navbtn" data-panel="panel-stats">📊 访客统计</button>
+    <button class="navbtn" data-panel="panel-backup">💾 备份与恢复</button>
+  </div>
+  <div class="content">
+    <div class="tabbar"><span class="tab2">工作台</span><span class="tab" id="tabNow">首页标题</span></div>
+    <div class="mainpad">
+    <div class="help"><b>怎么用：</b>左边点要改的栏目 → 栏里左边点一项、右边改文字或点“选择图片文件换这张”换图（点任意图片缩略图可放大预览） → 点右上角“保存草稿”，预览没问题再“发布上线” → 打开官网刷新看效果。也可以点右上角绿色「🎨 可视化编辑」：打开的就是官网原样，点文字改文字、点图片换图片，改完自动保存。改错了在“备份与恢复”里恢复默认。<span id="msg" class="ok"></span></div>
+
+    <section class="panel" id="panel-site" style="display:block">
+      <h2>🏠 首页标题</h2><p class="desc">官网第一屏看到的公司名、Logo、大标题、介绍和大图，都可换、可开关。</p>
+      <div id="siteForm"></div>
+    </section>
+
+    <section class="panel" id="panel-about">
+      <h2>🏭 关于公司</h2><p class="desc">标题、介绍、配图和年份徽章都在这一页改，不用逐项点开；下面是官网效果实时预览，改字换图立刻能看到。</p>
+      <div id="aboutForm"></div>
+      <div id="aboutPreview"></div>
+    </section>
+
+    <section class="panel" id="panel-products">
+      <h2>💡 产品</h2><p class="desc">左边点产品，右边编辑，改完点右上角保存。可以添加或删除。</p>
+      <div class="prodbar"><span class="hint">共 <b id="prodCount">-</b> 个产品，左边选、右边改。</span><button class="gray" id="prodCollapseAll" type="button">全部收起</button><button class="gray" id="prodExpandAll" type="button">全部展开</button></div>
+      <div id="products"></div>
+      <button id="addProduct">＋ 添加产品</button>
+    </section>
+
+    <section class="panel" id="panel-gallery">
+      <h2>🖼 应用场景图</h2><p class="desc">应用场景的 2 张图和图下面的说明文字。</p>
+      <div id="gallery"></div>
+      <button id="addGallery">＋ 添加场景图</button>
+    </section>
+
+    <section class="panel" id="panel-segments">
+      <h2>🏢 业务板块图</h2><p class="desc">首页“五大业务板块”一排图：每张可换图、改标题和说明、可关掉单个、可添加删除。背景光效层不用换。</p>
+      <div id="segmentsForm"></div>
+      <button id="addSegment">＋ 添加板块图</button>
+    </section>
+
+    <section class="panel" id="panel-page">
+      <h2>🧩 页面文字与开关</h2><p class="desc">导航、各栏目标题、整块板块的开/关、滚动字条、咨询横幅、页脚文字、数字条和优势卡都在这里改。背景层（粒子、射灯、光晕）除外，不用换。</p>
+      <div id="pageForm"></div>
+    </section>
+
+    <section class="panel" id="panel-news">
+      <h2>📰 新闻</h2><p class="desc">新闻动态列表，新的排前面。可以添加或删除。</p>
+      <div id="news"></div>
+      <button id="addNews">＋ 添加新闻</button>
+    </section>
+
+    <section class="panel" id="panel-contact">
+      <h2>📞 联系方式</h2><p class="desc">地址、联系人、电话、邮箱等，每一项都可改、可单独关掉不显示；电话邮箱在官网可直接点拨打/发邮件。底部和右侧悬浮二维码可换图，显示还是隐藏只能在这里用开关控制，前台没有关闭按钮、访客点不掉。</p>
+      <div id="contactForm"></div>
+    </section>
+
+    <section class="panel" id="panel-footer">
+      <h2>🧱 页脚优势与二维码</h2><p class="desc">官网最底部浅色区：四项优势、链接栏目、多个二维码，全部可开关、可改字、可添加删除；二维码点“选择图片文件换这张”换成微信等二维码。关掉整块后恢复原来的简单页脚。</p>
+      <div id="footerForm"></div>
+    </section>
+
+    <section class="panel" id="panel-password">
+      <h2>🔑 修改后台密码</h2><p class="desc">改完立刻生效，下次登录用新密码。忘记新密码时找维护人员重置，恢复初始密码。</p>
+      <label>当前密码 <input id="pwCur" type="password" autocomplete="current-password"></label>
+      <label>新密码（至少6位） <input id="pwNew" type="password" autocomplete="new-password"></label>
+      <label>再输一遍新密码 <input id="pwNew2" type="password" autocomplete="new-password"></label>
+      <button id="pwChange" style="margin-top:16px">🔑 修改密码</button>
+      <p id="pwMsg" class="ok"></p>
+    </section>
+
+    <section class="panel" id="panel-messages">
+      <h2>✉️ 在线留言</h2>
+      <p class="desc">官网“业务咨询”留言都在这里，一行一条。点“详情”展开编辑跟进，点“跟进”直接写跟进记录；上面可按状态、标签、日期、设备、运营商筛选。</p>
+      <div id="mailCfgBox" class="mailbox">
+        <h3>📧 留言同步到邮箱（QQ邮箱）</h3>
+        <label style="display:inline-block;margin:0;vertical-align:middle"><input id="mailEnabled" type="checkbox" checked style="width:auto"> 开启同步</label>
+        <span class="mailhint">　服务器/端口/标题已预填，只填收件、发件、授权码 3 处。授权码在 QQ邮箱网页版→设置→账户→开启SMTP 生成，不是QQ密码，只存服务器不显示。</span>
+        <div class="mailrow">
+          <label class="w1">收件邮箱（留言发到这里）<input id="mailTo" type="text" placeholder="例如 123456@qq.com"></label>
+          <label class="w2">发件邮箱（用这个QQ邮箱发）<input id="mailFrom" type="text" placeholder="例如 123456@qq.com（可与收件相同）"></label>
+          <label class="w3">QQ邮箱授权码<input id="mailAuthCode" type="password" placeholder="填授权码（已保存过可留空）" autocomplete="off"></label>
+          <label class="w4">邮件标题开头<input id="mailSubject" type="text" value="【LED官网留言】"></label>
+        </div>
+        <div class="mailrow">
+          <label class="w1">发件服务器（已预填）<input id="mailHost" type="text" value="smtp.qq.com"></label>
+          <label class="w2">端口（已预填）<input id="mailPort" type="number" value="465"></label>
+          <div class="mailbtns">
+            <button id="mailSave" type="button">💾 保存邮箱配置</button>
+            <button id="mailTest" type="button" class="gray">✉️ 发送测试邮件</button>
+            <span id="mailTip" style="font-weight:700"></span>
+          </div>
+        </div>
+        <p class="mailstate hint" id="mailState"></p>
+      </div>
+      <div class="msgfilter">
+        <div class="filter-head"><b>🔍 筛选留言</b><span id="msgFilterActive">未筛选，显示全部留言</span><span class="fbtns"><span class="flabel">操作</span>
+            <button id="msgRefresh" type="button">🔄 刷新</button><button class="gray" id="msgClearFilters" type="button">重置筛选</button><button class="gray" id="msgExport" type="button">导出 CSV</button><button class="red" id="msgDelSelected" type="button">🗑 删除选中</button><button class="red" id="msgClearDone" type="button">清空已收尾</button>
+          </span></div>
+        <div class="filter-body">
+        <div class="frow">
+          <span class="f f-key"><span class="flabel">关键词</span><input id="msgSearch" type="text" placeholder="姓名 / 联系方式 / 内容 / 备注 / IP"></span>
+          <span class="f f-status"><span class="flabel">跟进状态</span><select id="msgFilter">
+            <option value="">全部状态</option><option value="待跟进">待跟进</option><option value="联系中">联系中</option><option value="有意向">有意向</option><option value="暂缓跟进">暂缓跟进</option><option value="已成交">已成交</option><option value="毫无意向">毫无意向</option><option value="无效留言">无效留言</option><option value="已处理">已处理</option>
+          </select></span>
+          <span class="f f-tag"><span class="flabel">业务标签</span><select id="msgTagFilter">
+            <option value="">全部标签</option><option value="询价">询价</option><option value="技术咨询">技术咨询</option><option value="样品需求">样品需求</option><option value="需求明确">需求明确</option><option value="需求模糊">需求模糊</option><option value="预算待定">预算待定</option><option value="重复咨询">重复咨询</option>
+          </select></span>
+          <span class="f f-date"><span class="flabel">📅 日期</span><select id="msgDateQuick">
+            <option value="">全部日期</option><option value="today">今天</option><option value="yesterday">昨天</option>
+            <option value="7d">近 7 天</option><option value="30d">近 30 天</option>
+            <option value="month">本月</option><option value="lastmonth">上月</option><option value="custom">自定义日期</option>
+          </select></span>
+          <span class="f f-from"><span class="flabel">开始日期</span><input id="msgDateFrom" class="msgdate" type="text" readonly="readonly" placeholder="📅 点击选择日期" title="点击弹出日历选择开始日期"></span>
+          <span class="f f-to"><span class="flabel">结束日期</span><input id="msgDateTo" class="msgdate" type="text" readonly="readonly" placeholder="📅 点击选择日期" title="点击弹出日历选择结束日期"></span>
+          <span class="f f-device"><span class="flabel">设备</span><select id="msgDeviceFilter">
+            <option value="">全部设备</option><option value="手机">📱 手机</option><option value="平板">📱 平板</option>
+            <option value="电脑">💻 电脑</option><option value="__none">未记录（旧留言）</option>
+          </select></span>
+          <span class="f f-isp"><span class="flabel">运营商</span><select id="msgIspFilter"><option value="">全部运营商</option></select></span>
+          <span class="f f-sort"><span class="flabel">排序</span><select id="msgSort">
+            <option value="new">最新在前</option><option value="old">最旧在前</option>
+            <option value="status">按跟进状态</option><option value="name">按姓名</option>
+          </select></span>
+          
+        </div>
+        </div>
+      </div>
+      <p id="msgSummary" class="hint"></p>
+      <div id="msgList"></div>
+      <div class="msgpager" id="msgPager"></div>
+    </section>
+
+    <section class="panel" id="panel-stats">
+      <h2>📊 访客统计（只统计 LED 官网）</h2>
+      <p class="hint">自己服务器统计，不依赖第三方。实时概况大屏：近15分钟在线、IP数、浏览量、访客、会话、跳出率、趋势图、来源、地域、运营商、终端占比和访客明细。</p>
+      <label>看最近 <select id="statsDays" style="width:auto"><option value="1">今天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select></label>
+      <button id="statsLoad" type="button">查看统计</button>
+      <div id="statsBox" style="margin-top:14px"></div>
+    </section>
+
+    <section class="panel" id="panel-backup">
+      <h2>💾 备份与恢复</h2><p class="desc">修改保存在这台电脑浏览器里，只对本机打开官网生效；换电脑前先导出备份。要让所有访客看到新内容，把备份发给维护人员更新上线。</p>
+      <button id="save">💾 保存草稿</button>
+      <button class="gray" id="export">导出备份</button>
+      <label style="display:inline-block;margin:6px">导入备份 <input id="import" type="file" accept=".json,application/json" style="width:auto"></label>
+      <button class="red" id="reset">恢复默认</button>
+    </section>
+    </div>
+  </div>
+</div>
+</main>
+<script src="ie-polyfill.js?v=20261226z1"></script><script src="config.js?v=20261226z1"></script>
+<script src="admin.js?v=20261226z4"></script>
+<script src="admin-ui.js?v=20261226z6"></script>
+<script src="messages.js?v=20261226p1"></script><script src="stats.js?v=20261226z1"></script><script src="admin-plus.js?v=20261226p2"></script><script src="gate.js?v=20261226z1"></script>
+</body></html>

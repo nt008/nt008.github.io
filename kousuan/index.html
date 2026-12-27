@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><script>/* ie360-polyfill: 360兼容模式(IE11)缺失接口垫片,现代浏览器全部跳过 */
+(function(){var W=window,D=document;
+if(!W.Promise){var P=function(fn){this._s=0;this._v=null;this._h=[];var self=this;function res(v){if(self._s)return;if(v&&typeof v.then==='function'){v.then(res,rej);return}self._s=1;self._v=v;flush()}function rej(e){if(self._s)return;self._s=2;self._v=e;flush()}function flush(){var h=self._h;self._h=[];for(var i=0;i<h.length;i++)run(h[i])}function run(h){setTimeout(function(){var cb=self._s===1?h[0]:h[1];if(typeof cb!=='function'){(self._s===1?h[2]:h[3])(self._v);return}try{h[2](cb(self._v))}catch(e){h[3](e)}},0)}this._run=run;try{fn(res,rej)}catch(e){rej(e)}};
+P.prototype.then=function(a,b){var self=this;return new P(function(res,rej){var h=[a,b,res,rej];if(self._s)self._run(h);else self._h.push(h)})};
+P.prototype['catch']=function(b){return this.then(null,b)};
+P.prototype['finally']=function(cb){return this.then(function(v){cb&&cb();return v},function(e){cb&&cb();throw e})};
+P.resolve=function(v){return new P(function(r){r(v)})};P.reject=function(e){return new P(function(r,j){j(e)})};
+P.all=function(arr){return new P(function(res,rej){var out=[],left=arr.length;if(!left)res(out);for(var i=0;i<arr.length;i++)(function(i){P.resolve(arr[i]).then(function(v){out[i]=v;if(--left===0)res(out)},rej)})(i)})};
+P.race=function(arr){return new P(function(res,rej){for(var i=0;i<arr.length;i++)P.resolve(arr[i]).then(res,rej)})};
+W.Promise=P}
+if(!W.fetch){W.fetch=function(url,opt){opt=opt||{};return new W.Promise(function(res,rej){var x=new XMLHttpRequest();x.open(opt.method||'GET',url,true);var hd=opt.headers||{};for(var k in hd)try{x.setRequestHeader(k,hd[k])}catch(e){}
+x.onload=function(){var txt=x.responseText;res({ok:x.status>=200&&x.status<300,status:x.status,statusText:x.statusText,headers:{get:function(n){return x.getResponseHeader(n)}},text:function(){return W.Promise.resolve(txt)},json:function(){return W.Promise.resolve(JSON.parse(txt))},blob:function(){return W.Promise.resolve(new Blob([txt]))},arrayBuffer:function(){return W.Promise.resolve(new ArrayBuffer(0))}})};
+x.onerror=function(){rej(new Error('网络请求失败'))};x.send(opt.body||null)})}}
+if(!Object.assign)Object.assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k))t[k]=s[k]}return t};
+if(!Array.from)Array.from=function(a,fn){var out=[];if(a==null)return out;var len=a.length>>>0;for(var i=0;i<len;i++)out.push(fn?fn(a[i],i):a[i]);return out};
+if(!Array.of)Array.of=function(){return Array.prototype.slice.call(arguments)};
+var AP=Array.prototype,SP=String.prototype;
+if(!AP.includes)AP.includes=function(v){return this.indexOf(v)>-1};
+if(!AP.find)AP.find=function(fn){for(var i=0;i<this.length;i++)if(fn(this[i],i,this))return this[i]};
+if(!AP.findIndex)AP.findIndex=function(fn){for(var i=0;i<this.length;i++)if(fn(this[i],i,this))return i;return -1};
+if(!AP.fill)AP.fill=function(v,s,e){s=s||0;e=e===undefined?this.length:e;for(var i=s;i<e;i++)this[i]=v;return this};
+if(!SP.includes)SP.includes=function(v){return this.indexOf(v)>-1};
+if(!SP.startsWith)SP.startsWith=function(v){return this.indexOf(v)===0};
+if(!SP.endsWith)SP.endsWith=function(v){return this.slice(-v.length)===v};
+if(!SP.repeat)SP.repeat=function(n){var s='';for(var i=0;i<n;i++)s+=this;return s};
+if(!SP.padStart)SP.padStart=function(n,c){var s=String(this);c=c||' ';while(s.length<n)s=c+s;return s};
+if(!SP.padEnd)SP.padEnd=function(n,c){var s=String(this);c=c||' ';while(s.length<n)s+=c;return s};
+if(!SP.replaceAll)SP.replaceAll=function(a,b){return this.split(a).join(b)};
+if(!Number.isNaN)Number.isNaN=function(v){return v!==v};
+if(!Number.isFinite)Number.isFinite=function(v){return typeof v==='number'&&isFinite(v)};
+if(!Math.trunc)Math.trunc=function(v){return v<0?Math.ceil(v):Math.floor(v)};
+if(!Math.sign)Math.sign=function(v){return v>0?1:v<0?-1:0};
+var EP=W.Element&&Element.prototype;
+if(EP){
+if(!EP.matches)EP.matches=EP.msMatchesSelector||function(s){var all=(this.ownerDocument||D).querySelectorAll(s);for(var i=0;i<all.length;i++)if(all[i]===this)return true;return false};
+if(!EP.closest)EP.closest=function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentElement}return null};
+if(!EP.append)EP.append=function(){for(var i=0;i<arguments.length;i++){var n=arguments[i];this.appendChild(typeof n==='string'?D.createTextNode(n):n)}};
+if(!EP.prepend)EP.prepend=function(){var f=this.firstChild;for(var i=0;i<arguments.length;i++){var n=arguments[i];this.insertBefore(typeof n==='string'?D.createTextNode(n):n,f)}};
+if(!EP.remove)EP.remove=function(){if(this.parentNode)this.parentNode.removeChild(this)};
+if(!EP.after)EP.after=function(){var p=this.parentNode;if(p)for(var i=0;i<arguments.length;i++){var n=arguments[i];p.insertBefore(typeof n==='string'?D.createTextNode(n):n,this.nextSibling)}};
+if(!EP.before)EP.before=function(){var p=this.parentNode;if(p)for(var i=0;i<arguments.length;i++){var n=arguments[i];p.insertBefore(typeof n==='string'?D.createTextNode(n):n,this)}};
+if(!EP.replaceWith)EP.replaceWith=function(){var p=this.parentNode;if(p){for(var i=0;i<arguments.length;i++){var n=arguments[i];p.insertBefore(typeof n==='string'?D.createTextNode(n):n,this)}p.removeChild(this)}};
+}
+function eachPoly(proto){if(proto&&!proto.forEach)proto.forEach=function(fn,t){for(var i=0;i<this.length;i++)fn.call(t,this[i],i,this)}}
+eachPoly(W.NodeList&&NodeList.prototype);eachPoly(W.HTMLCollection&&HTMLCollection.prototype);
+try{var dt=DOMTokenList.prototype.toggle,probe=D.createElement('div');probe.classList.toggle('x',true);probe.classList.toggle('x',true);
+if(probe.classList.contains('x')===false){DOMTokenList.prototype.toggle=function(c,force){var has=this.contains(c);if(force===undefined)return dt.call(this,c);if(force&&!has)this.add(c);if(!force&&has)this.remove(c);return !!force}}
+var da=DOMTokenList.prototype.add,dr=DOMTokenList.prototype.remove;
+DOMTokenList.prototype.add=function(){for(var i=0;i<arguments.length;i++)da.call(this,arguments[i])};
+DOMTokenList.prototype.remove=function(){for(var i=0;i<arguments.length;i++)dr.call(this,arguments[i])};
+}catch(e){}
+if(W.Set){try{if(new Set([1]).size!==1){var OS=W.Set;W.Set=function(a){var s=new OS();if(a)for(var i=0;i<a.length;i++)s.add(a[i]);return s};W.Set.prototype=OS.prototype}}catch(e){}}
+if(W.Map){try{if(new Map([[1,2]]).size!==1){var OM=W.Map;W.Map=function(a){var m=new OM();if(a)for(var i=0;i<a.length;i++)m.set(a[i][0],a[i][1]);return m};W.Map.prototype=OM.prototype}}catch(e){}}
+if(!W.IntersectionObserver)W.IntersectionObserver=function(cb){this.observe=function(el){cb([{target:el,isIntersecting:true,intersectionRatio:1}],this)};this.unobserve=function(){};this.disconnect=function(){}};
+if(!W.ResizeObserver)W.ResizeObserver=function(){this.observe=function(){};this.unobserve=function(){};this.disconnect=function(){}};
+if(!W.requestAnimationFrame)W.requestAnimationFrame=function(cb){return setTimeout(function(){cb(Date.now())},16)};
+if(!W.URLSearchParams)W.URLSearchParams=function(q){this._m={};var s=String(q||'').replace(/^\?/,'');if(s){var ps=s.split('&');for(var i=0;i<ps.length;i++){var kv=ps[i].split('=');this._m[decodeURIComponent(kv[0])]=decodeURIComponent(kv[1]||'')}}this.get=function(k){return k in this._m?this._m[k]:null};this.has=function(k){return k in this._m};this.set=function(k,v){this._m[k]=v};this.toString=function(){var o=[];for(var k in this._m)o.push(encodeURIComponent(k)+'='+encodeURIComponent(this._m[k]));return o.join('&')}};
+try{new W.CustomEvent('x')}catch(e){W.CustomEvent=function(type,opt){opt=opt||{};var ev=D.createEvent('CustomEvent');ev.initCustomEvent(type,!!opt.bubbles,!!opt.cancelable,opt.detail);return ev}}
+try{new W.Event('x')}catch(e){var OE=W.Event;W.Event=function(type,opt){opt=opt||{};var ev=D.createEvent('Event');ev.initEvent(type,!!opt.bubbles,!!opt.cancelable);return ev}}
+try{var c2=D.createElement('canvas').getContext('2d'),CP=Object.getPrototypeOf(c2);
+if(!CP.ellipse)CP.ellipse=function(x,y,rx,ry,rot,s,e,ccw){this.save();this.translate(x,y);this.rotate(rot||0);this.scale(rx,ry);this.arc(0,0,1,s,e,ccw);this.restore()};
+if(!CP.roundRect)CP.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+}catch(e){}
+if(W.HTMLCanvasElement&&!HTMLCanvasElement.prototype.toBlob)HTMLCanvasElement.prototype.toBlob=function(cb,type,q){var url=this.toDataURL(type,q),parts=url.split(','),mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/png',bin=atob(parts[1]),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);cb(new Blob([arr],{type:mime}))};
+if(!('isConnected' in (W.Node&&Node.prototype||{}))){try{Object.defineProperty(Node.prototype,'isConnected',{get:function(){var n=this;while(n){if(n===D)return true;n=n.parentNode}return false}})}catch(e){}}
+})();
+/* ie360-iterator: 无Symbol时给集合补@@iterator,展开写法不报错 */
+(function(){if(typeof Symbol!=='undefined'&&Symbol.iterator)return;
+function iter(){var a=this,i=0;return{next:function(){return i<a.length?{value:a[i++],done:false}:{value:undefined,done:true}}}}
+var protos=[window.NodeList&&NodeList.prototype,window.HTMLCollection&&HTMLCollection.prototype,String.prototype];
+for(var i=0;i<protos.length;i++)if(protos[i]&&!protos[i]['@@iterator'])protos[i]['@@iterator']=iter;
+if(window.Set&&!Set.prototype['@@iterator'])Set.prototype['@@iterator']=function(){var vals=[];this.forEach(function(v){vals.push(v)});return iter.call(vals)};
+if(window.Map&&!Map.prototype['@@iterator'])Map.prototype['@@iterator']=function(){var vals=[];this.forEach(function(v,k){vals.push([k,v])});return iter.call(vals)};
+})();
+</script><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="renderer" content="webkit"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="苏教版1-6年级口算生成器：上下册题型、A4打印、答案模式、批量生成，本地运行无广告。">
+<meta name="theme-color" content="#1d4ed8"><link rel="icon" href="data:,">
+<title>苏教版口算生成器</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#eef1f6;color:#17202e;font:15px/1.55 "PingFang SC","Microsoft YaHei",Arial,sans-serif}
+header{background:#1d4ed8;color:#fff;padding:14px 18px}header h1{margin:0;font-size:24px}header p{margin:2px 0 0;color:#dbeafe;font-size:14px}
+.wrap{max-width:1460px;margin:0 auto;padding:14px}
+.panel{background:#fff;border:1px solid #d7dde8;border-radius:14px;padding:14px;margin-bottom:14px}
+.layout:after{content:"";display:block;clear:both}
+.left{float:left;width:360px}.right{margin-left:376px}
+@media(max-width:900px){.left{float:none;width:auto}.right{margin-left:0}}
+h2{font-size:17px;margin:4px 0 10px}h3{font-size:15px;margin:14px 0 6px;color:#1d4ed8}
+label{display:inline-block;margin:3px 8px 3px 0}select,input[type=text],input[type=number]{font-size:15px;padding:7px 8px;border:1px solid #b9c3d4;border-radius:8px;background:#fff}
+input[type=number]{width:76px}input[type=text]{width:150px}
+button{font-size:15px;padding:9px 14px;border:1px solid #b9c3d4;border-radius:9px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:700}
+button.warn{background:#fff1f2;border-color:#fda4af;color:#be123c}
+button:disabled{opacity:.45;cursor:default}
+.grades button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:700}
+.types label{display:block;background:#f6f8fc;border:1px solid #e1e7f0;border-radius:8px;padding:6px 9px;margin:5px 0}
+.types label.off{opacity:.45}
+.row{margin:7px 0}.small{color:#64748b;font-size:13px}.msg{color:#b45309;min-height:22px;font-weight:600}
+progress{width:100%;height:18px}
+.previewBox{overflow:auto;background:#d9dee8;border-radius:12px;padding:16px;text-align:center}
+.scaleWrap{margin:0 auto;position:relative}
+.sheet{background:#fff;color:#111;margin:0 auto 16px;box-shadow:0 3px 16px rgba(15,23,42,.25);text-align:left;position:relative;overflow:hidden;transform-origin:top left}
+.sheet .title{text-align:center;font-weight:800}
+.sheet .meta{text-align:center;color:#333}
+.qgrid:after{content:"";display:block;clear:both}
+.q{float:left;white-space:nowrap;overflow:hidden}
+.q .no{color:#666}.q .write{display:inline-block;width:15mm;border-bottom:1px dotted #bbb;margin-left:1mm;height:1em;vertical-align:baseline}.q .inlineAns{color:#d92d20;font-weight:800;margin-left:2mm}
+.ansBox{border-top:1px dashed #999;margin-top:4mm;padding-top:2mm}
+.ansBox .at{font-weight:700}
+.ansGrid:after{content:"";display:block;clear:both}
+.ans{float:left;white-space:nowrap;overflow:hidden}
+#printArea{display:none}
+@media print{body{background:#fff}header,.wrap,.tool-home-btn{display:none!important}#printArea{display:block}.sheet{box-shadow:none;margin:0;page-break-after:always;transform:none!important}}
+</style><style id="ie360-compat">/*360兼容模式(IE内核)兜底:新标签强制块级;仅IE生效,不覆盖现代浏览器grid/flex*/@media all and (-ms-high-contrast:none),(-ms-high-contrast:active){main,header,section,nav,article,aside,footer,figure,figcaption{display:block}}img{max-width:100%}</style><style id="site-polish">
+/* 全站精致化：选中色/滚动条/键盘焦点光圈，纯样式不改布局，老内核自动忽略不支持部分 */
+::selection{background:#ffd9b8;color:#5b2d12}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c7beb4;border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#a89a8c;background-clip:padding-box}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){button{transition:box-shadow .18s ease}}
+@media print{::-webkit-scrollbar{display:none}}
+</style></head><body>
+<header><h1>苏教版 1–6 年级口算生成器</h1><p>本地生成 · 无广告 · A4 预览打印 · 寒暑假每日一张批量生成</p></header>
+<div class="wrap"><div class="layout">
+<div class="left"><div class="panel">
+<h2>出题设置</h2>
+<div class="grades" id="grades"></div>
+<div class="row"><label>学期 <select id="semester"><option value="1">上册</option><option value="2">下册</option></select></label>
+<label>每页题量 <input type="number" id="count" min="10" max="120" value="50"></label></div>
+<h3>题型（可勾选）</h3><div class="types" id="types"></div>
+<div class="row"><label>随机种子 <input type="text" id="seed" placeholder="留空随机"></label>
+<button id="newSeed" type="button">一键换题</button></div>
+<div class="small">相同种子＋相同参数，生成完全一样的一套题，方便核对。</div>
+<div class="row"><label><input type="checkbox" id="allowNeg"> 允许负数结果</label>
+<label><input type="checkbox" id="allowRem" checked> 保留余数</label>
+<label>小数位 <select id="decPlaces"><option value="1">1位</option><option value="2">2位</option></select></label></div>
+<h3>答案</h3>
+<div class="row"><label><input type="radio" name="ansMode" value="none"> 不带答案</label>
+<label><input type="radio" name="ansMode" value="bottom" checked> 答案在本页底部</label>
+<label><input type="radio" name="ansMode" value="separate"> 答案单独一页</label>
+<label><input type="radio" name="ansMode" value="inline"> 答案跟在题目后面</label></div>
+<div class="small">“答案跟在题目后面”适合家长批改/老师版；给孩子做选“不带答案”或“答案单独一页”。</div>
+<h3>A4 排版</h3>
+<div class="row"><label>方向 <select id="orient"><option value="portrait">纵向 A4</option><option value="landscape">横向 A4</option></select></label>
+<label>列数 <select id="cols"><option value="0">自动</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>书写间距 <select id="spacing"><option value="loose" selected>宽松（好书写）</option><option value="mid">适中</option><option value="tight">紧凑（题多）</option></select></label></div>
+<div class="small">宽松：自动少一列、每题后面留书写横线，孩子写得下；题量大写不下时自动提醒。</div>
+<div class="row"><label><input type="checkbox" id="showTitle" checked> 显示标题栏</label>
+<label>字号 <input type="range" id="fontSize" min="12" max="24" value="16"> <span id="fontVal">16</span></label></div>
+<div class="row">页边距 mm
+<label>上<input type="number" id="mTop" min="5" max="30" value="14"></label>
+<label>下<input type="number" id="mBottom" min="5" max="30" value="12"></label>
+<label>左<input type="number" id="mLeft" min="5" max="30" value="14"></label>
+<label>右<input type="number" id="mRight" min="5" max="30" value="14"></label></div>
+<div class="row"><button class="primary" id="regen" type="button">重新生成</button>
+<button id="printOne" type="button">打印本页</button></div>
+<div class="row"><label>图片格式 <select id="imgFmt"><option value="png">PNG</option><option value="jpeg">JPG</option></select></label>
+<label>画质 <select id="imgQ"><option value="0.92">高</option><option value="0.8">中</option></select></label>
+<button id="saveImg" type="button">保存本页图片</button></div>
+<h3>批量生成（寒暑假）</h3>
+<div class="row"><label>份数 <input type="number" id="batchN" min="1" max="100" value="30"></label>
+<button type="button" class="preset" data-n="50">50 张</button><button type="button" class="preset" data-n="100">100 张</button></div>
+<div class="row"><button class="primary" id="batchPdf" type="button">批量导出 PDF（推荐）</button>
+<button id="batchZip" type="button">批量导出图片 ZIP</button>
+<button id="batchPrint" type="button">批量打印</button>
+<button class="warn" id="batchCancel" type="button" disabled>取消</button></div>
+<progress id="prog" value="0" max="100" style="display:none"></progress>
+<div class="msg" id="msg"></div>
+<div class="small">批量每一份种子不同、题目都不一样（第01天、第02天…）。50 天建议导出一个 PDF（50 页一个文件），打开一次就能全部打印，不用一页页打印；ZIP 是图片包。浏览器保存到默认下载文件夹。全部本地运算，不上传。</div>
+</div></div>
+<div class="right"><div class="panel">
+<h2>预览 <span class="small">（所见即打印效果）</span>
+<label style="float:right;font-size:14px">缩放 <input type="range" id="zoom" min="35" max="130" value="72"> <span id="zoomVal">72%</span></label></h2>
+<div class="previewBox" id="previewBox"><div class="scaleWrap" id="scaleWrap"></div></div>
+</div></div>
+</div></div>
+<div id="printArea"></div>
+<a class="tool-home-btn" href="../" title="返回工具首页" aria-label="返回工具首页"><span class="th-ico">&#8962;</span><span class="th-txt">返回首页</span></a>
+<style id="tool-home-float-style">.tool-home-btn{position:fixed!important;right:16px!important;bottom:16px!important;z-index:2147483000!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;height:48px!important;padding:0 18px!important;border:2px solid #fff!important;border-radius:999px!important;background:linear-gradient(135deg,#ff7a00,#ff3d00)!important;color:#fff!important;font-weight:800!important;font-size:16px!important;text-decoration:none!important;box-shadow:0 6px 20px rgba(255,61,0,.45)!important}@media(max-width:640px){.tool-home-btn{right:12px!important;bottom:12px!important;height:46px!important;padding:0 15px!important;font-size:15px!important}}@media print{.tool-home-btn{display:none!important}}</style>
+<script>
+(function () {
+  "use strict";
+
+  var $ = function $(id) {
+    return document.getElementById(id);
+  };
+  var GRADE_NAMES = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
+  var TYPES = {
+    1: [["g1a", "10 以内加减法", 1], ["g1t", "整十数加减", 1], ["g1b", "20 以内进位加法、退位减法", 2], ["g1c", "连加、连减", 2], ["g1m", "加减混合", 2]],
+    2: [["g2m", "表内乘法", 1], ["g2d", "表内除法", 1], ["g2a", "两位数加减（口算）", 1], ["g2x", "乘加、乘减", 2], ["g2r", "有余数除法", 2]],
+    3: [["g3m", "多位数乘一位数", 1], ["g3t", "整十、整百数乘除", 1], ["g3d", "两位数除以一位数", 2], ["g3f", "简单分数口算", 2]],
+    4: [["g4m", "三位数乘、除一位数", 1], ["g4x", "四则混合运算（口算）", 1], ["g4s", "简便口算", 2], ["g4d", "小数初步口算", 2]],
+    5: [["g5d", "小数加减乘除", 1], ["g5f", "分数加减", 2], ["g5t", "通分、约分口算", 2], ["g5x", "简易混合口算", 2]],
+    6: [["g6c", "小数与分数互化", 1], ["g6f", "分数乘除", 1], ["g6p", "百分数口算", 2], ["g6r", "比的口算（化简比）", 2]]
+  };
+  var state = {
+    grade: 2,
+    questions: [],
+    seedUsed: "",
+    cancel: false,
+    busy: false
+  };
+  function hashSeed(s) {
+    var h = 2166136261,
+      i;
+    for (i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = h * 16777619 >>> 0;
+    }
+    return h >>> 0;
+  }
+  function rngFrom(seedStr) {
+    var a = hashSeed(String(seedStr)) || 123456789;
+    return function () {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function ri(r, a, b) {
+    return a + Math.floor(r() * (b - a + 1));
+  }
+  function pick(r, arr) {
+    return arr[Math.floor(r() * arr.length)];
+  }
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) {
+      var t = a % b;
+      a = b;
+      b = t;
+    }
+    return a || 1;
+  }
+  function frac(n, d) {
+    if (d < 0) {
+      n = -n;
+      d = -d;
+    }
+    var g = gcd(n, d);
+    n /= g;
+    d /= g;
+    if (d === 1) return String(n);
+    return n + "/" + d;
+  }
+  function dec(v, p) {
+    var s = v.toFixed(p);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s;
+  }
+  function subQ(r, a, b, neg) {
+    if (!neg && b > a) {
+      var t = a;
+      a = b;
+      b = t;
+    }
+    return {
+      q: a + "－" + b + "＝",
+      a: String(a - b)
+    };
+  }
+  var GEN = {
+    g1a: function g1a(r, o) {
+      var a = ri(r, 0, 10),
+        b = ri(r, 0, 10);
+      return r() < 0.5 ? {
+        q: a + "＋" + b + "＝",
+        a: String(a + b)
+      } : subQ(r, a, b, o.neg);
+    },
+    g1t: function g1t(r, o) {
+      var a = ri(r, 1, 9) * 10,
+        b = ri(r, 1, 9) * 10;
+      if (r() < 0.5) {
+        if (a + b > 100) b = 100 - a;
+        return {
+          q: a + "＋" + b + "＝",
+          a: String(a + b)
+        };
+      }
+      ;
+      return subQ(r, a, b, o.neg);
+    },
+    g1b: function g1b(r, o) {
+      if (r() < 0.5) {
+        var a = ri(r, 6, 9),
+          b = ri(r, 11 - a, 9);
+        return {
+          q: a + "＋" + b + "＝",
+          a: String(a + b)
+        };
+      }
+      var c = ri(r, 11, 18),
+        d = ri(r, c - 9, 9);
+      return {
+        q: c + "－" + d + "＝",
+        a: String(c - d)
+      };
+    },
+    g1c: function g1c(r, o) {
+      var a = ri(r, 1, 8),
+        b = ri(r, 1, 8),
+        c = ri(r, 1, 8);
+      if (r() < 0.5) return {
+        q: a + "＋" + b + "＋" + c + "＝",
+        a: String(a + b + c)
+      };
+      var s = a + b + c;
+      return {
+        q: s + "－" + a + "－" + b + "＝",
+        a: String(c)
+      };
+    },
+    g1m: function g1m(r, o) {
+      var a = ri(r, 3, 15),
+        b = ri(r, 1, 9),
+        c = ri(r, 1, 9);
+      if (r() < 0.5) {
+        if (!o.neg && a - b + c < 0) c = b;
+        return {
+          q: a + "－" + b + "＋" + c + "＝",
+          a: String(a - b + c)
+        };
+      }
+      if (!o.neg && a + b - c < 0) c = a + b;
+      return {
+        q: a + "＋" + b + "－" + c + "＝",
+        a: String(a + b - c)
+      };
+    },
+    g2m: function g2m(r) {
+      var a = ri(r, 2, 9),
+        b = ri(r, 2, 9);
+      return {
+        q: a + "×" + b + "＝",
+        a: String(a * b)
+      };
+    },
+    g2d: function g2d(r) {
+      var a = ri(r, 2, 9),
+        b = ri(r, 2, 9);
+      return {
+        q: a * b + "÷" + a + "＝",
+        a: String(b)
+      };
+    },
+    g2a: function g2a(r, o) {
+      var a = ri(r, 15, 89),
+        b = ri(r, 11, 89);
+      if (r() < 0.5) {
+        if (a + b > 100) b = 100 - a;
+        return {
+          q: a + "＋" + b + "＝",
+          a: String(a + b)
+        };
+      }
+      ;
+      return subQ(r, a, b, o.neg);
+    },
+    g2x: function g2x(r, o) {
+      var a = ri(r, 2, 9),
+        b = ri(r, 2, 9),
+        c = ri(r, 1, 20);
+      if (r() < 0.5) return {
+        q: a + "×" + b + "＋" + c + "＝",
+        a: String(a * b + c)
+      };
+      if (!o.neg && a * b < c) c = ri(r, 1, a * b);
+      return {
+        q: a + "×" + b + "－" + c + "＝",
+        a: String(a * b - c)
+      };
+    },
+    g2r: function g2r(r, o) {
+      var d = ri(r, 2, 9),
+        q = ri(r, 2, 9),
+        rem = ri(r, 1, d - 1);
+      if (!o.rem) return {
+        q: d * q + "÷" + d + "＝",
+        a: String(q)
+      };
+      return {
+        q: d * q + rem + "÷" + d + "＝",
+        a: q + "……" + rem
+      };
+    },
+    g3m: function g3m(r) {
+      var a = pick(r, [ri(r, 12, 99), ri(r, 102, 499)]),
+        b = ri(r, 2, 9);
+      return {
+        q: a + "×" + b + "＝",
+        a: String(a * b)
+      };
+    },
+    g3t: function g3t(r) {
+      var a = pick(r, [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 800]),
+        b = ri(r, 2, 9);
+      if (r() < 0.5) return {
+        q: a + "×" + b + "＝",
+        a: String(a * b)
+      };
+      return {
+        q: a * b + "÷" + b + "＝",
+        a: String(a)
+      };
+    },
+    g3d: function g3d(r, o) {
+      var d = ri(r, 2, 9),
+        q = ri(r, 12, 49),
+        rem = o.rem ? ri(r, 0, d - 1) : 0;
+      var n = d * q + rem;
+      return {
+        q: n + "÷" + d + "＝",
+        a: rem ? q + "……" + rem : String(q)
+      };
+    },
+    g3f: function g3f(r) {
+      var d = pick(r, [2, 3, 4, 5, 6, 8, 10]),
+        a = ri(r, 1, d - 1),
+        b = ri(r, 1, d - 1);
+      if (r() < 0.5) return {
+        q: a + "/" + d + "＋" + b + "/" + d + "＝",
+        a: frac(a + b, d)
+      };
+      if (b > a) {
+        var t = a;
+        a = b;
+        b = t;
+      }
+      return {
+        q: a + "/" + d + "－" + b + "/" + d + "＝",
+        a: frac(a - b, d)
+      };
+    },
+    g4m: function g4m(r, o) {
+      if (r() < 0.5) {
+        var a = ri(r, 102, 498),
+          b = ri(r, 2, 9);
+        return {
+          q: a + "×" + b + "＝",
+          a: String(a * b)
+        };
+      }
+      var d = ri(r, 2, 9),
+        q = ri(r, 102, 298),
+        rem = o.rem ? ri(r, 0, d - 1) : 0;
+      return {
+        q: d * q + rem + "÷" + d + "＝",
+        a: rem ? q + "……" + rem : String(q)
+      };
+    },
+    g4x: function g4x(r) {
+      var a = ri(r, 3, 25),
+        b = ri(r, 2, 9),
+        c = ri(r, 2, 9),
+        kind = ri(r, 1, 3);
+      if (kind === 1) return {
+        q: a + "＋" + b + "×" + c + "＝",
+        a: String(a + b * c)
+      };
+      if (kind === 2) return {
+        q: "(" + a + "＋" + b + ")×" + c + "＝",
+        a: String((a + b) * c)
+      };
+      var d = ri(r, 2, 9);
+      return {
+        q: b * c * d + "÷" + b + "－" + a + "＝",
+        a: String(c * d - a)
+      };
+    },
+    g4s: function g4s(r) {
+      var kind = ri(r, 1, 3);
+      if (kind === 1) {
+        var a = ri(r, 11, 89),
+          b = 100 - a,
+          c = ri(r, 5, 60);
+        return {
+          q: c + "＋" + a + "＋" + b + "＝",
+          a: String(c + 100)
+        };
+      }
+      if (kind === 2) {
+        var x = pick(r, [25, 125, 50]),
+          y = x === 25 ? 4 : x === 125 ? 8 : 2,
+          z = ri(r, 2, 9);
+        return {
+          q: x + "×" + z + "×" + y + "＝",
+          a: String(x * y * z)
+        };
+      }
+      var m = ri(r, 12, 60);
+      return {
+        q: m + "×99＋" + m + "＝",
+        a: String(m * 100)
+      };
+    },
+    g4d: function g4d(r, o) {
+      var p = o.dp,
+        a = ri(r, 11, 99) / 10,
+        b = ri(r, 11, 99) / 10;
+      if (p === 2) {
+        a = ri(r, 101, 999) / 100;
+        b = ri(r, 101, 999) / 100;
+      }
+      if (r() < 0.5) return {
+        q: dec(a, p) + "＋" + dec(b, p) + "＝",
+        a: dec(a + b, p)
+      };
+      if (!o.neg && b > a) {
+        var t = a;
+        a = b;
+        b = t;
+      }
+      return {
+        q: dec(a, p) + "－" + dec(b, p) + "＝",
+        a: dec(a - b, p)
+      };
+    },
+    g5d: function g5d(r, o) {
+      var p = o.dp,
+        kind = ri(r, 1, 4),
+        a,
+        b;
+      if (kind <= 2) {
+        a = ri(r, 11, 299) / Math.pow(10, p);
+        b = ri(r, 11, 299) / Math.pow(10, p);
+        if (kind === 1) return {
+          q: dec(a, p) + "＋" + dec(b, p) + "＝",
+          a: dec(a + b, p)
+        };
+        if (!o.neg && b > a) {
+          var t = a;
+          a = b;
+          b = t;
+        }
+        return {
+          q: dec(a, p) + "－" + dec(b, p) + "＝",
+          a: dec(a - b, p)
+        };
+      }
+      if (kind === 3) {
+        a = ri(r, 11, 99) / 10;
+        b = ri(r, 2, 9);
+        return {
+          q: dec(a, 1) + "×" + b + "＝",
+          a: dec(a * b, 2)
+        };
+      }
+      b = ri(r, 2, 9);
+      var q = ri(r, 11, 99) / 10;
+      return {
+        q: dec(q * b, 2) + "÷" + b + "＝",
+        a: dec(q, 1)
+      };
+    },
+    g5f: function g5f(r) {
+      var d1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12]),
+        d2 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12]),
+        a = ri(r, 1, d1 - 1),
+        b = ri(r, 1, d2 - 1);
+      if (r() < 0.5) return {
+        q: a + "/" + d1 + "＋" + b + "/" + d2 + "＝",
+        a: frac(a * d2 + b * d1, d1 * d2)
+      };
+      if (a * d2 < b * d1) {
+        var t = a;
+        a = b;
+        b = t;
+        t = d1;
+        d1 = d2;
+        d2 = t;
+      }
+      return {
+        q: a + "/" + d1 + "－" + b + "/" + d2 + "＝",
+        a: frac(a * d2 - b * d1, d1 * d2)
+      };
+    },
+    g5t: function g5t(r) {
+      if (r() < 0.5) {
+        var d = pick(r, [6, 8, 9, 10, 12, 15, 16, 18, 20, 24]),
+          g = pick(r, [2, 3, 4]);
+        if (d % g !== 0) g = 2;
+        var n = ri(r, 1, d / g - 1) * g;
+        return {
+          q: "约分 " + n + "/" + d + "＝",
+          a: frac(n, d)
+        };
+      }
+      var d1 = pick(r, [2, 3, 4, 5, 6]),
+        k = ri(r, 2, 4),
+        a = ri(r, 1, d1 - 1);
+      if (gcd(a, d1) > 1) a = 1;
+      return {
+        q: "通分 " + a + "/" + d1 + "＝ ?/" + d1 * k,
+        a: String(a * k)
+      };
+    },
+    g5x: function g5x(r, o) {
+      var a = ri(r, 11, 99) / 10,
+        b = ri(r, 2, 9),
+        c = ri(r, 1, 20);
+      if (r() < 0.5) return {
+        q: dec(a, 1) + "×" + b + "＋" + c + "＝",
+        a: dec(a * b + c, 2)
+      };
+      var d = pick(r, [2, 4, 5, 10]);
+      return {
+        q: "1/" + d + "＋" + dec(a, 1) + "＝",
+        a: dec(1 / d + a, 3)
+      };
+    },
+    g6f: function g6f(r) {
+      var d1 = pick(r, [2, 3, 4, 5, 6, 8, 9, 10, 12]),
+        d2 = pick(r, [2, 3, 4, 5, 6, 8, 9, 10, 12]),
+        a = ri(r, 1, 11),
+        b = ri(r, 1, 11);
+      if (r() < 0.5) return {
+        q: a + "/" + d1 + "×" + b + "/" + d2 + "＝",
+        a: frac(a * b, d1 * d2)
+      };
+      return {
+        q: a + "/" + d1 + "÷" + b + "/" + d2 + "＝",
+        a: frac(a * d2, d1 * b)
+      };
+    },
+    g6p: function g6p(r) {
+      var p = pick(r, [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90]),
+        n = pick(r, [20, 40, 50, 60, 80, 100, 120, 150, 200, 240, 300, 400, 500]);
+      if (r() < 0.6) return {
+        q: n + "的" + p + "%＝",
+        a: dec(n * p / 100, 2)
+      };
+      var part = n * p / 100;
+      return {
+        q: dec(part, 2) + "÷" + p + "%＝",
+        a: String(n)
+      };
+    },
+    g6r: function g6r(r) {
+      var a = ri(r, 1, 12),
+        b = ri(r, 1, 12),
+        k = ri(r, 2, 9);
+      return {
+        q: "化简比 " + a * k + ":" + b * k + "＝",
+        a: frac(a, b).indexOf("/") >= 0 ? frac(a, b).replace("/", ":") : frac(a, b) + ":1"
+      };
+    },
+    g6c: function g6c(r) {
+      var pairs = [[0.5, "1/2"], [0.25, "1/4"], [0.75, "3/4"], [0.2, "1/5"], [0.4, "2/5"], [0.6, "3/5"], [0.8, "4/5"], [0.125, "1/8"], [0.375, "3/8"], [0.625, "5/8"], [0.875, "7/8"], [0.1, "1/10"], [0.3, "3/10"], [0.7, "7/10"], [0.9, "9/10"], [0.05, "1/20"], [0.15, "3/20"], [1.5, "3/2"], [2.5, "5/2"]];
+      var it = pick(r, pairs);
+      return r() < 0.5 ? {
+        q: it[0] + "＝（分数）",
+        a: it[1]
+      } : {
+        q: it[1] + "＝（小数）",
+        a: String(it[0])
+      };
+    }
+  };
+  function opts() {
+    return {
+      neg: $("allowNeg").checked,
+      rem: $("allowRem").checked,
+      dp: parseInt($("decPlaces").value, 10)
+    };
+  }
+  function selectedTypes() {
+    var out = [],
+      boxes = document.querySelectorAll("#types input[type=checkbox]"),
+      i;
+    for (i = 0; i < boxes.length; i++) if (boxes[i].checked && !boxes[i].disabled) out.push(boxes[i].value);
+    return out;
+  }
+  function generate(seedStr, count) {
+    var types = selectedTypes();
+    if (!types.length) types = [TYPES[state.grade][0][0]];
+    var r = rngFrom(seedStr),
+      o = opts(),
+      seen = {},
+      out = [],
+      guard = 0;
+    while (out.length < count && guard < count * 80) {
+      guard++;
+      var t = types[out.length % types.length];
+      if (guard > count * 3) t = pick(r, types);
+      var item = GEN[t](r, o);
+      if (seen[item.q]) continue;
+      seen[item.q] = 1;
+      out.push(item);
+    }
+    while (out.length < count) {
+      var t2 = pick(r, types);
+      out.push(GEN[t2](r, o));
+    }
+    return out;
+  }
+  function params() {
+    return {
+      grade: state.grade,
+      semester: $("semester").value,
+      count: $("count").value,
+      seed: $("seed").value,
+      neg: $("allowNeg").checked,
+      rem: $("allowRem").checked,
+      dp: $("decPlaces").value,
+      ans: document.querySelector("input[name=ansMode]:checked").value,
+      orient: $("orient").value,
+      cols: $("cols").value,
+      title: $("showTitle").checked,
+      font: $("fontSize").value,
+      mTop: $("mTop").value,
+      mBottom: $("mBottom").value,
+      mLeft: $("mLeft").value,
+      mRight: $("mRight").value,
+      batchN: $("batchN").value,
+      spacing: $("spacing").value,
+      types: selectedTypes()
+    };
+  }
+  function saveParams() {
+    try {
+      localStorage.setItem("kousuan-params-v1", JSON.stringify(params()));
+    } catch (e) {}
+  }
+  function loadParams() {
+    try {
+      var p = JSON.parse(localStorage.getItem("kousuan-params-v1") || "null");
+      if (!p) return null;
+      return p;
+    } catch (e) {
+      return null;
+    }
+  }
+  function msg(t) {
+    $("msg").textContent = t || "";
+  }
+  function clampInt(v, a, b, def) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) return def;
+    return Math.max(a, Math.min(b, v));
+  }
+  function layout() {
+    var land = $("orient").value === "landscape";
+    var W = land ? 297 : 210,
+      H = land ? 210 : 297;
+    var m = {
+      t: clampInt($("mTop").value, 5, 30, 14),
+      b: clampInt($("mBottom").value, 5, 30, 12),
+      l: clampInt($("mLeft").value, 5, 30, 14),
+      r: clampInt($("mRight").value, 5, 30, 14)
+    };
+    var cols = parseInt($("cols").value, 10);
+    var spacing = $("spacing").value || "loose";
+    if (!cols) {
+      cols = land ? state.grade >= 5 ? 4 : 5 : state.grade >= 5 ? 3 : 4;
+      if (spacing === "loose") cols = Math.max(2, cols - 1);
+      if (spacing === "tight") cols = Math.min(6, cols + 1);
+    }
+    var ans = document.querySelector("input[name=ansMode]:checked").value;
+    return {
+      W: W,
+      H: H,
+      m: m,
+      cols: cols,
+      spacing: spacing,
+      ans: ans,
+      title: $("showTitle").checked,
+      font: parseInt($("fontSize").value, 10)
+    };
+  }
+  function titleText(dayLabel) {
+    var sem = $("semester").value === "1" ? "上册" : "下册";
+    return "苏教版 " + GRADE_NAMES[state.grade - 1] + sem + " 口算练习" + (dayLabel ? "（" + dayLabel + "）" : "");
+  }
+  function sheetHTML(questions, dayLabel, isAnswer) {
+    var L = layout(),
+      rows = Math.ceil(questions.length / L.cols);
+    var titleH = L.title ? 20 : 4,
+      ansRows = Math.ceil(questions.length / 5),
+      ansH = !isAnswer && L.ans === "bottom" ? ansRows * 5.2 + 9 : 0;
+    var avail = L.H - L.m.t - L.m.b - titleH - ansH;
+    var rowH = avail / rows;
+    var h = '<div class="sheet" style="width:' + L.W + 'mm;height:' + L.H + 'mm;padding:' + L.m.t + 'mm ' + L.m.r + 'mm ' + L.m.b + 'mm ' + L.m.l + 'mm">';
+    if (L.title) {
+      h += '<div class="title" style="font-size:' + (L.font + 7) + 'pt">' + titleText(dayLabel) + (isAnswer ? " · 答案" : "") + '</div>';
+      h += '<div class="meta" style="font-size:' + Math.max(11, L.font - 3) + 'pt;margin:2mm 0 4mm">姓名：________　日期：____年__月__日　用时：____分钟　得分：____</div>';
+    }
+    if (isAnswer) {
+      var ac = 5,
+        ar = Math.ceil(questions.length / ac),
+        ah = (L.H - L.m.t - L.m.b - titleH) / ar;
+      h += '<div class="ansGrid">';
+      for (var i = 0; i < questions.length; i++) h += '<div class="ans" style="width:' + 100 / ac + '%;height:' + ah + 'mm;font-size:' + L.font + 'pt"><span class="no">' + (i + 1) + '.</span> ' + questions[i].a + '</div>';
+      h += '</div>';
+    } else {
+      h += '<div class="qgrid">';
+      for (var j = 0; j < questions.length; j++) {
+        var tail = L.ans === "inline" ? '<span class="inlineAns">' + questions[j].a + '</span>' : (L.spacing === "tight" ? "" : '<span class="write"></span>');
+        h += '<div class="q" style="width:' + 100 / L.cols + '%;height:' + rowH + 'mm;font-size:' + L.font + 'pt;padding-right:4mm"><span class="no">' + (j + 1) + '.</span> ' + questions[j].q + tail + '</div>';
+      }
+      h += '</div>';
+      if (L.ans === "bottom") {
+        h += '<div class="ansBox"><span class="at">答案：</span><div class="ansGrid">';
+        for (var k = 0; k < questions.length; k++) h += '<div class="ans" style="width:20%;height:5.2mm;font-size:9.5pt">' + (k + 1) + '.' + questions[k].a + '</div>';
+        h += '</div></div>';
+      }
+    }
+    return h + '</div>';
+  }
+  function renderPreview() {
+    var L = layout();
+    var html = sheetHTML(state.questions, "", false);
+    if (L.ans === "separate") html += sheetHTML(state.questions, "", true);
+    var wrap = $("scaleWrap");
+    wrap.innerHTML = html;
+    var zoom = parseInt($("zoom").value, 10) / 100;
+    $("zoomVal").textContent = $("zoom").value + "%";
+    var sheets = wrap.querySelectorAll(".sheet"),
+      totalH = 0,
+      i;
+    for (i = 0; i < sheets.length; i++) {
+      sheets[i].style.transform = "scale(" + zoom + ")";
+      totalH += sheets[i].offsetHeight * zoom + 16;
+    }
+    wrap.style.width = L.W * 3.7795 * zoom + "px";
+    wrap.style.height = totalH + "px";
+    for (i = 0; i < sheets.length; i++) {
+      sheets[i].style.position = "absolute";
+      sheets[i].style.left = "0";
+      sheets[i].style.top = i * (L.H * 3.7795 * zoom + 16) + "px";
+    }
+  }
+  function refresh(useSeed) {
+    var count = clampInt($("count").value, 10, 120, 50);
+    $("count").value = count;
+    var seed = $("seed").value.replace(/^\s+|\s+$/g, "");
+    if (!seed || useSeed === "new") {
+      seed = String(Math.floor(Math.random() * 900000) + 100000);
+      $("seed").value = seed;
+    }
+    state.seedUsed = seed;
+    state.questions = generate(seed, count);
+    renderPreview();
+    var LL = layout(),
+      rowsNow = Math.ceil(count / LL.cols),
+      rowMm = (LL.H - LL.m.t - LL.m.b - (LL.title ? 20 : 4)) / rowsNow;
+    if (rowMm < 9) msg("提醒：每页 " + count + " 题有点挤，孩子书写空间小，建议减少题量或选横向 A4");
+    saveParams();
+  }
+  function buildTypes(saved) {
+    var sem = parseInt($("semester").value, 10),
+      box = $("types");
+    box.innerHTML = "";
+    TYPES[state.grade].forEach(function (t) {
+      var dis = t[2] > sem;
+      var checked = saved ? saved.indexOf(t[0]) >= 0 : !dis;
+      var lab = document.createElement("label");
+      if (dis) lab.className = "off";
+      lab.innerHTML = '<input type="checkbox" value="' + t[0] + '"' + (checked && !dis ? " checked" : "") + (dis ? " disabled" : "") + '> ' + t[1] + (dis ? ' <span class="small">（下册）</span>' : "");
+      box.appendChild(lab);
+    });
+    var boxes = box.querySelectorAll("input"),
+      i;
+    for (i = 0; i < boxes.length; i++) boxes[i].onchange = function () {
+      if (!selectedTypes().length) {
+        msg("至少勾选一种题型");
+        this.checked = true;
+        return;
+      }
+      refresh();
+    };
+  }
+  function buildGrades() {
+    var box = $("grades");
+    box.innerHTML = "";
+    GRADE_NAMES.forEach(function (n, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = n;
+      if (i + 1 === state.grade) b.className = "on";
+      b.onclick = function () {
+        state.grade = i + 1;
+        buildGrades();
+        buildTypes(null);
+        refresh();
+      };
+      box.appendChild(b);
+    });
+  }
+  function printSheets(list) {
+    var L = layout();
+    var st = document.getElementById("pageStyle");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "pageStyle";
+      document.head.appendChild(st);
+    }
+    st.textContent = "@page{size:A4 " + (L.W > L.H ? "landscape" : "portrait") + ";margin:0}";
+    $("printArea").innerHTML = list.join("");
+    setTimeout(function () {
+      window.print();
+    }, 60);
+  }
+  function drawSheet(canvas, questions, dayLabel, isAnswer, dpiVal) {
+    var L = layout(),
+      dpi = (dpiVal || 300) / 25.4;
+    canvas.width = Math.round(L.W * dpi);
+    canvas.height = Math.round(L.H * dpi);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111";
+    ctx.textBaseline = "top";
+    var mm = function mm(v) {
+        return v * dpi;
+      },
+      pt = function pt(v) {
+        return v * (dpiVal || 300) / 72;
+      };
+    var x0 = mm(L.m.l),
+      y = mm(L.m.t),
+      innerW = mm(L.W - L.m.l - L.m.r);
+    if (L.title) {
+      ctx.font = "800 " + pt(L.font + 7) + "px 'Microsoft YaHei',sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(titleText(dayLabel) + (isAnswer ? " · 答案" : ""), canvas.width / 2, y);
+      y += pt(L.font + 7) + mm(2);
+      ctx.font = pt(Math.max(11, L.font - 3)) + "px 'Microsoft YaHei',sans-serif";
+      ctx.fillText("姓名：________  日期：____年__月__日  用时：____分钟  得分：____", canvas.width / 2, y);
+      y += pt(Math.max(11, L.font - 3)) + mm(5);
+    }
+    ctx.textAlign = "left";
+    var bottom = mm(L.H - L.m.b);
+    if (isAnswer) {
+      var ac = 5,
+        rows = Math.ceil(questions.length / ac),
+        rh = (bottom - y) / rows;
+      ctx.font = pt(L.font) + "px 'Microsoft YaHei',sans-serif";
+      questions.forEach(function (q, i) {
+        ctx.fillText(i + 1 + ". " + q.a, x0 + i % ac * (innerW / ac), y + Math.floor(i / ac) * rh);
+      });
+      return;
+    }
+    var ansRows = Math.ceil(questions.length / 5),
+      ansH = L.ans === "bottom" ? mm(ansRows * 5.2 + 9) : 0;
+    var rows2 = Math.ceil(questions.length / L.cols),
+      rh2 = (bottom - y - ansH) / rows2;
+    ctx.font = pt(L.font) + "px 'Microsoft YaHei',sans-serif";
+    questions.forEach(function (q, i) {
+      var qx = x0 + i % L.cols * (innerW / L.cols),
+        qy = y + Math.floor(i / L.cols) * rh2,
+        qtext = i + 1 + ". " + q.q;
+      ctx.fillStyle = "#111";
+      ctx.fillText(qtext, qx, qy);
+      var tw = ctx.measureText(qtext).width;
+      if (L.ans === "inline") {
+        ctx.fillStyle = "#d92d20";
+        ctx.font = "800 " + pt(L.font) + "px 'Microsoft YaHei',sans-serif";
+        ctx.fillText(q.a, qx + tw + mm(2), qy);
+        ctx.font = pt(L.font) + "px 'Microsoft YaHei',sans-serif";
+        ctx.fillStyle = "#111";
+      } else if (L.spacing !== "tight") {
+        ctx.strokeStyle = "#bbb";
+        ctx.lineWidth = Math.max(1, mm(0.25));
+        ctx.setLineDash([mm(1.2), mm(1.2)]);
+        ctx.beginPath();
+        ctx.moveTo(qx + tw + mm(1), qy + pt(L.font) * 1.05);
+        ctx.lineTo(Math.min(qx + innerW / L.cols - mm(4), qx + tw + mm(16)), qy + pt(L.font) * 1.05);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+    if (L.ans === "bottom") {
+      var ay = bottom - ansH + mm(3);
+      ctx.strokeStyle = "#999";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x0, ay - mm(2));
+      ctx.lineTo(x0 + innerW, ay - mm(2));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = "700 " + pt(11) + "px 'Microsoft YaHei',sans-serif";
+      ctx.fillText("答案：", x0, ay);
+      ay += mm(6);
+      ctx.font = pt(10) + "px 'Microsoft YaHei',sans-serif";
+      questions.forEach(function (q, i) {
+        ctx.fillText(i + 1 + "." + q.a, x0 + i % 5 * (innerW / 5), ay + Math.floor(i / 5) * mm(5.2));
+      });
+    }
+  }
+  function canvasBlob(canvas, fmt, q, cb) {
+    if (canvas.toBlob) canvas.toBlob(cb, "image/" + fmt, q);else {
+      var s = canvas.toDataURL("image/" + fmt, q),
+        bin = atob(s.split(",")[1]),
+        arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      cb(new Blob([arr], {
+        type: "image/" + fmt
+      }));
+    }
+  }
+  function download(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 800);
+  }
+  function loadZip(cb) {
+    if (window.JSZip) return cb();
+    var s = document.createElement("script");
+    s.src = "../pdf/assets/jszip.min.js";
+    s.onload = cb;
+    s.onerror = function () {
+      msg("打包组件加载失败，请检查网络后重试");
+    };
+    document.head.appendChild(s);
+  }
+  function ext() {
+    return $("imgFmt").value === "jpeg" ? "jpg" : "png";
+  }
+  function saveImage() {
+    var L = layout(),
+      fmt = $("imgFmt").value,
+      q = parseFloat($("imgQ").value);
+    if (L.ans !== "separate") {
+      var c = document.createElement("canvas");
+      drawSheet(c, state.questions, "", false);
+      canvasBlob(c, fmt, q, function (b) {
+        download(b, "口算练习." + ext());
+        msg("已保存图片");
+      });
+      return;
+    }
+    loadZip(function () {
+      var zip = new JSZip(),
+        c1 = document.createElement("canvas"),
+        c2 = document.createElement("canvas");
+      drawSheet(c1, state.questions, "", false);
+      drawSheet(c2, state.questions, "", true);
+      canvasBlob(c1, fmt, q, function (b1) {
+        zip.file("口算练习." + ext(), b1);
+        canvasBlob(c2, fmt, q, function (b2) {
+          zip.file("口算练习-答案." + ext(), b2);
+          zip.generateAsync({
+            type: "blob"
+          }).then(function (z) {
+            download(z, "口算练习.zip");
+            msg("题目和答案已打包保存");
+          });
+        });
+      });
+    });
+  }
+  function setBusy(b) {
+    state.busy = b;
+    $("batchCancel").disabled = !b;
+    $("batchZip").disabled = b;
+    $("batchPdf").disabled = b;
+    $("batchPrint").disabled = b;
+    $("prog").style.display = b ? "block" : "none";
+  }
+  function batchQuestions(i) {
+    var count = clampInt($("count").value, 10, 120, 50);
+    var base = $("seed").value.replace(/^\s+|\s+$/g, "") || state.seedUsed || "100000";
+    return generate(base + "-day" + (i + 1), count);
+  }
+  function batchZip() {
+    var n = clampInt($("batchN").value, 1, 100, 30);
+    $("batchN").value = n;
+    state.cancel = false;
+    setBusy(true);
+    msg("正在生成 " + n + " 份…");
+    loadZip(function () {
+      var zip = new JSZip(),
+        fmt = $("imgFmt").value,
+        q = parseFloat($("imgQ").value),
+        L = layout(),
+        i = 0;
+      function step() {
+        if (state.cancel) {
+          setBusy(false);
+          msg("已取消，临时文件已清理");
+          return;
+        }
+        if (i >= n) {
+          zip.generateAsync({
+            type: "blob"
+          }, function (m) {
+            $("prog").value = 90 + m.percent / 10;
+          }).then(function (z) {
+            download(z, "口算练习" + n + "份.zip");
+            setBusy(false);
+            msg("完成：" + n + " 份已打包下载");
+          });
+          return;
+        }
+        var qs = batchQuestions(i),
+          label = "第" + (i + 1 < 10 ? "0" : "") + (i + 1) + "天",
+          c = document.createElement("canvas");
+        drawSheet(c, qs, label, false);
+        canvasBlob(c, fmt, q, function (b) {
+          zip.file(label + "." + ext(), b);
+          function next() {
+            i++;
+            $("prog").value = Math.round(i / n * 90);
+            setTimeout(step, 0);
+          }
+          if (L.ans === "separate") {
+            var c2 = document.createElement("canvas");
+            drawSheet(c2, qs, label, true);
+            canvasBlob(c2, fmt, q, function (b2) {
+              zip.file(label + "-答案." + ext(), b2);
+              next();
+            });
+          } else next();
+        });
+      }
+      step();
+    });
+  }
+  function loadPdfLib(cb) {
+    if (window.PDFLib) return cb();
+    var s = document.createElement("script");
+    s.src = "../pdf/assets/pdf-lib.min.js";
+    s.onload = cb;
+    s.onerror = function () {
+      setBusy(false);
+      msg("PDF 组件加载失败，请检查网络后重试，或改用批量打印");
+    };
+    document.head.appendChild(s);
+  }
+  function batchPdf() {
+    var n = clampInt($("batchN").value, 1, 100, 30);
+    $("batchN").value = n;
+    state.cancel = false;
+    setBusy(true);
+    msg("正在生成 " + n + " 份 PDF（每份题目不一样）…");
+    loadPdfLib(function () {
+      var L = layout(),
+        i = 0;
+      window.PDFLib.PDFDocument.create().then(function (doc) {
+        var pw = L.W > L.H ? 841.89 : 595.28,
+          ph = L.W > L.H ? 595.28 : 841.89;
+        function addPage(qs, label, isAnswer, done) {
+          var c = document.createElement("canvas");
+          drawSheet(c, qs, label, isAnswer, 200);
+          canvasBlob(c, "jpeg", 0.88, function (b) {
+            c.width = 0;
+            c.height = 0;
+            if (!b || !b.arrayBuffer) {
+              var fr = new FileReader();
+              fr.onload = function () {
+                embed(fr.result);
+              };
+              fr.readAsArrayBuffer(b);
+              return;
+            }
+            b.arrayBuffer().then(embed);
+            function embed(buf) {
+              doc.embedJpg(new Uint8Array(buf)).then(function (img) {
+                var page = doc.addPage([pw, ph]);
+                page.drawImage(img, {
+                  x: 0,
+                  y: 0,
+                  width: pw,
+                  height: ph
+                });
+                done();
+              });
+            }
+          });
+        }
+        function step() {
+          if (state.cancel) {
+            setBusy(false);
+            msg("已取消，临时文件已清理");
+            return;
+          }
+          if (i >= n) {
+            $("prog").value = 95;
+            doc.save().then(function (bytes) {
+              download(new Blob([bytes], {
+                type: "application/pdf"
+              }), "口算练习" + n + "份.pdf");
+              setBusy(false);
+              $("prog").value = 100;
+              msg("完成：一个 PDF 共 " + (L.ans === "separate" ? n * 2 : n) + " 页，打开一次全部打印");
+            });
+            return;
+          }
+          var qs = batchQuestions(i),
+            label = "第" + (i + 1 < 10 ? "0" : "") + (i + 1) + "天";
+          addPage(qs, label, false, function () {
+            function next() {
+              i++;
+              $("prog").value = Math.round(i / n * 95);
+              setTimeout(step, 0);
+            }
+            if (L.ans === "separate") addPage(qs, label, true, next);else next();
+          });
+        }
+        step();
+      });
+    });
+  }
+  function batchPrint() {
+    var n = clampInt($("batchN").value, 1, 100, 30);
+    $("batchN").value = n;
+    state.cancel = false;
+    setBusy(true);
+    msg("正在排版 " + n + " 份，稍候打开打印…");
+    var sheets = [],
+      L = layout(),
+      i = 0;
+    function step() {
+      if (state.cancel) {
+        setBusy(false);
+        msg("已取消");
+        return;
+      }
+      var end = Math.min(n, i + 10);
+      for (; i < end; i++) {
+        var qs = batchQuestions(i),
+          label = "第" + (i + 1) + "天";
+        sheets.push(sheetHTML(qs, label, false));
+        if (L.ans === "separate") sheets.push(sheetHTML(qs, label, true));
+      }
+      $("prog").value = Math.round(i / n * 100);
+      if (i < n) {
+        setTimeout(step, 0);
+        return;
+      }
+      setBusy(false);
+      msg("排版完成，打印窗口里确认份数和打印机");
+      printSheets(sheets);
+    }
+    step();
+  }
+  var saved = loadParams();
+  if (saved) {
+    state.grade = clampInt(saved.grade, 1, 6, 2);
+    $("semester").value = saved.semester || "2";
+    $("count").value = saved.count || 50;
+    $("seed").value = saved.seed || "";
+    $("allowNeg").checked = !!saved.neg;
+    $("allowRem").checked = saved.rem !== false;
+    $("decPlaces").value = saved.dp || "1";
+    var radios = document.querySelectorAll("input[name=ansMode]");
+    radios.forEach(function (r) {
+      r.checked = r.value === (saved.ans || "bottom");
+    });
+    $("orient").value = saved.orient || "portrait";
+    $("cols").value = saved.cols || "0";
+    $("showTitle").checked = saved.title !== false;
+    $("fontSize").value = saved.font || 16;
+    $("mTop").value = saved.mTop || 14;
+    $("mBottom").value = saved.mBottom || 12;
+    $("mLeft").value = saved.mLeft || 14;
+    $("mRight").value = saved.mRight || 14;
+    $("batchN").value = saved.batchN || 30;
+    $("spacing").value = saved.spacing || "loose";
+  } else {
+    $("semester").value = "2";
+  }
+  buildGrades();
+  buildTypes(saved ? saved.types : null);
+  $("fontVal").textContent = $("fontSize").value;
+  refresh();
+  $("semester").onchange = function () {
+    buildTypes(null);
+    refresh();
+  };
+  ["count", "allowNeg", "allowRem", "decPlaces", "orient", "cols", "spacing", "showTitle", "mTop", "mBottom", "mLeft", "mRight"].forEach(function (id) {
+    $(id).onchange = refresh;
+  });
+  document.querySelectorAll("input[name=ansMode]").forEach(function (r) {
+    r.onchange = function () {
+      renderPreview();
+      saveParams();
+    };
+  });
+  $("fontSize").oninput = function () {
+    $("fontVal").textContent = this.value;
+    renderPreview();
+    saveParams();
+  };
+  $("zoom").oninput = renderPreview;
+  $("seed").onchange = function () {
+    refresh();
+  };
+  $("regen").onclick = function () {
+    refresh();
+  };
+  $("newSeed").onclick = function () {
+    refresh("new");
+    msg("已换一版新题，种子 " + state.seedUsed);
+  };
+  $("printOne").onclick = function () {
+    var L = layout(),
+      list = [sheetHTML(state.questions, "", false)];
+    if (L.ans === "separate") list.push(sheetHTML(state.questions, "", true));
+    printSheets(list);
+  };
+  $("saveImg").onclick = saveImage;
+  $("batchZip").onclick = batchZip;
+  $("batchPdf").onclick = batchPdf;
+  $("batchPrint").onclick = batchPrint;
+  $("batchCancel").onclick = function () {
+    state.cancel = true;
+  };
+  document.querySelectorAll(".preset").forEach(function (b) {
+    b.onclick = function () {
+      $("batchN").value = b.getAttribute("data-n");
+      saveParams();
+    };
+  });
+  window.addEventListener("resize", renderPreview);
+})();
+</script>
+<style id="tool-home-ie-fallback">.tool-home-btn{display:block!important;text-align:center!important;line-height:48px!important;background:#ff5a00!important}.tool-home-circle{display:block!important}</style><script src="/stats.js" defer></script><style id="tool-home-unify">.tool-home-btn{position:fixed!important;right:16px!important;bottom:16px!important;left:auto!important;top:auto!important;width:auto!important;height:44px!important;min-height:44px!important;padding:0 16px 0 6px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.75)!important;background:#ff5a1f!important;background:linear-gradient(135deg,#ff8a3d 0%,#ff4d2e 100%)!important;color:#fff!important;font-size:15px!important;font-weight:700!important;letter-spacing:1px!important;line-height:1!important;text-decoration:none!important;white-space:nowrap!important;z-index:2147483000!important;box-shadow:0 6px 18px rgba(255,77,46,.38),0 2px 6px rgba(0,0,0,.18)!important;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease!important}.tool-home-btn:before{content:none!important;display:none!important}.tool-home-btn .th-ico{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;background:rgba(255,255,255,.95);color:#ff4d2e;border-radius:50%;font-size:17px;font-weight:700;margin-right:8px;flex:0 0 auto}.tool-home-btn .th-txt{display:inline-block}.tool-home-btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 10px 22px rgba(255,77,46,.42),0 3px 8px rgba(0,0,0,.18)!important}.tool-home-btn:active{transform:translateY(0) scale(.97)}.tool-home-btn:focus{outline:3px solid rgba(255,138,61,.55);outline-offset:2px}@media(max-width:640px){.tool-home-btn{right:12px!important;bottom:12px!important;height:42px!important;padding:0 14px 0 6px!important;font-size:14px!important}.th-ico{width:28px!important;height:28px!important;line-height:28px!important;font-size:16px!important}}@media print{.tool-home-btn{display:none!important}}</style>
+<script>/*ie360-all-20261226*/
+(function(){if(!document.documentMode)return;document.documentElement.className+=' ie360';
+var css='*{box-sizing:border-box}img{max-width:100%}input[type=range]{width:90px!important;height:20px!important}button{white-space:nowrap}';
+var st=document.createElement('style');st.type='text/css';st.styleSheet.cssText=css;
+document.getElementsByTagName('head')[0].appendChild(st);})();
+</script>
+</body></html>

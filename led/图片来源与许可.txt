@@ -1,0 +1,56 @@
+FANXSTAR 官网场景图片来源与许可
+下载日期：2026-12-25
+说明：以下图片均下载到本地 images 文件夹使用，官网不热链外部图片。
+这些是应用场景示意图，并非方昕（深圳）新能源技术有限公司实拍产品/工厂照片；
+正式宣传时建议在后台换成公司自己的产品实拍图。
+Pexels 许可要点：可免费用于商业用途，通常不要求署名；不得把未修改图片单独出售，
+不得暗示图片中的人物/品牌为本公司背书。本包仍保留作者与来源备查。
+
+1. images/hero-warehouse.jpg（首页大图：现代仓库工业照明）
+   作者：Pixabay（Pexels）
+   来源：https://www.pexels.com/photo/interior-of-empty-parking-lot-257636/
+   许可：Pexels License（页面标注 Free）
+
+2. images/about-factory.jpg（关于：工厂车间）
+   作者：Mazhar Ulazhar（Pexels）
+   来源：https://www.pexels.com/photo/industrial-factory-floor-with-machinery-31352672/
+   许可：Pexels License（页面标注 Free）
+
+3. images/product-triproof.jpg（三防灯卡片：停车场照明场景）
+   作者：Josh Sorenson（Pexels）
+   来源：https://www.pexels.com/photo/lighted-ceiling-lamp-103605/
+   许可：Pexels License（页面标注 Free）
+
+4. images/product-linear.jpg（线性灯卡片：线性天花灯）
+   作者：Oktay Köseoğlu（Pexels）
+   来源：https://www.pexels.com/photo/elegant-ceiling-lights-with-warm-glow-30644177/
+   许可：Pexels License（页面标注 Free）
+
+5. images/product-highbay.jpg（工矿灯卡片：工业射灯）
+   作者：ClickerHappy（Pexels）
+   来源：https://www.pexels.com/photo/black-and-brown-spot-lights-675968/
+   许可：Pexels License（页面标注 Free）
+
+6. images/product-custom.jpg（定制方案卡片：仓库天花钢结构）
+   作者：Francesco Paggiaro（Pexels）
+   来源：https://www.pexels.com/photo/hanging-fluorescent-light-1530989/
+   许可：Pexels License（页面标注 Free）
+
+7. images/app-warehouse.jpg（应用场景：仓储）
+   作者：Wenxin Dong（Pexels）
+   来源：https://www.pexels.com/photo/interior-of-an-empty-warehouse-16924265/
+   许可：Pexels License（页面标注 Free）
+
+8. images/app-linear-ceiling.jpg（应用场景：线性照明天花）
+   作者：İrfan Simsar（Pexels）
+   来源：https://www.pexels.com/photo/modern-industrial-ceiling-with-minimalist-lighting-31602660/
+   许可：Pexels License（页面标注 Free）
+
+9. images/product-electronics-hardware.webp（电子产品与塑胶五金卡片：电路板焊接制造）
+   作者：Maikol Herrera（Pexels）
+   来源：https://www.pexels.com/photo/technician-soldering-circuit-board-in-lab-37426135/
+   许可：Pexels License（页面标注 Free）
+
+换图方法：把自己的照片拷进 images 文件夹（建议 jpg、宽度 1200 左右、单张小于 500KB），
+到后台 admin.html 对应图片框填 images/文件名.jpg，保存后刷新官网。
+不要随便从网上复制图片：没授权的图片商用有侵权风险；不要填外部图片链接热链。

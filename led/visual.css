@@ -1,0 +1,58 @@
+/* FANXSTAR 可视化编辑模式样式：只在 ?edit=1 且验证通过后由 visual.js 注入，普通访客看不到。
+   老浏览器兼容：浮动布局，不用 grid/flex gap/变量，360 兼容模式、谷歌、手机同一套。 */
+.ve-bar{position:fixed;top:0;left:0;right:0;z-index:100000;background:#0b2a1e;background:rgba(8,42,30,.97);color:#eafff5;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.45);padding:7px 12px;overflow:hidden}
+.ve-bar .ve-title{float:left;font-weight:800;font-size:16px;padding:6px 10px 6px 0}
+.ve-bar .ve-title small{display:block;font-weight:400;font-size:12px;color:#a9e8cf}
+.ve-bar .ve-btns{float:right;text-align:right}
+.ve-bar button,.ve-panel button,.ve-pop button,.ve-gate button{background:#12a150;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;margin:2px 0 2px 8px;font-family:inherit}
+.ve-bar button:hover,.ve-panel button:hover,.ve-pop button:hover{background:#0d8a43}
+.ve-bar button.ve-gray,.ve-pop button.ve-gray{background:#33506a}
+.ve-bar button.ve-gray:hover,.ve-pop button.ve-gray:hover{background:#27405a}
+.ve-bar .ve-state{float:right;color:#a9e8cf;font-size:13px;padding:9px 4px 0 0}
+.ve-bar .ve-state.ve-err{color:#ffb3a7;font-weight:700}
+@media(max-width:760px){.ve-bar .ve-title small{display:none}.ve-bar button{padding:7px 11px;font-size:13px;margin-left:5px}.ve-bar .ve-state{display:none}}
+body.ve-on #header{top:54px}
+.ve-text{cursor:text}
+.ve-text:hover{outline:2px dashed #12a150;outline-offset:2px;background:rgba(18,161,80,.12)}
+.ve-editing{outline:2px solid #12a150!important;outline-offset:2px;background:rgba(18,161,80,.16);min-width:40px}
+.ve-empty{opacity:.65;font-style:normal}
+.ve-img{cursor:pointer}
+.ve-img:hover{outline:3px dashed #12a150;outline-offset:-3px}
+.ve-sec{position:relative}
+.ve-chip{position:absolute;top:10px;left:10px;z-index:9000;background:#0b2a1e;background:rgba(8,42,30,.92);color:#eafff5;border-radius:999px;padding:4px 6px 4px 14px;font-size:13px;font-weight:700;font-family:"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);opacity:.35}
+.ve-sec:hover .ve-chip,.ve-chip:hover{opacity:1}
+.ve-chip button{background:#b42318;color:#fff;border:0;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px;font-family:inherit}
+.ve-chip button.ve-chip-add{background:#12a150}
+.ve-card{position:relative}
+.ve-tools{position:absolute;top:8px;right:8px;z-index:9001;display:none;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.ve-card:hover .ve-tools,.ve-card.ve-selected .ve-tools{display:block}
+.ve-tools button{background:#0b2a1e;background:rgba(8,42,30,.94);color:#eafff5;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;cursor:pointer;margin-left:5px;font-family:inherit}
+.ve-tools button.ve-del{background:#b42318}
+.ve-add{float:left;width:31.8%;margin:0 .75% 22px;min-height:90px;border:2px dashed #12a150;border-radius:18px;color:#12a150;background:rgba(18,161,80,.08);font-size:17px;font-weight:800;text-align:center;cursor:pointer;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:26px 6px;box-sizing:border-box}
+.ve-add:hover{background:rgba(18,161,80,.18)}
+.ve-add.ve-add-wide{float:none;width:auto;margin:10px 0;min-height:0;padding:13px 6px}
+.ve-add.ve-add-small{float:none;display:inline-block;width:auto;min-height:0;padding:7px 18px;margin:6px 6px 6px 0;font-size:14px;border-radius:999px}
+@media(max-width:760px){.ve-add{width:98.4%}}
+.ve-panel{position:fixed;top:60px;right:10px;z-index:100001;width:360px;max-width:94%;max-height:82%;overflow:auto;background:#fff;color:#16324a;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:16px 18px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;display:none}
+.ve-panel h3{margin:4px 0 8px;font-size:17px}
+.ve-panel h4{margin:16px 0 6px;font-size:14px;color:#0d8a43}
+.ve-panel label{display:block;padding:5px 0;cursor:pointer}
+.ve-panel input[type=checkbox]{width:19px;height:19px;vertical-align:-4px;margin-right:8px;cursor:pointer}
+.ve-panel input[type=text]{width:96%;padding:9px 10px;border:1px solid #b9c9da;border-radius:9px;font-size:14px;font-family:inherit}
+.ve-panel .ve-note{color:#5a7186;font-size:12px;line-height:1.6}
+.ve-pop{position:fixed;z-index:100002;width:440px;max-width:94%;background:#fff;color:#16324a;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:16px 18px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;display:none}
+.ve-pop h3{margin:0 0 10px;font-size:16px}
+.ve-pop textarea{width:96%;min-height:110px;padding:10px;border:1px solid #b9c9da;border-radius:10px;font-size:15px;line-height:1.6;font-family:inherit}
+.ve-pop .ve-pop-btns{text-align:right;margin-top:10px}
+.ve-toast{position:fixed;left:50%;bottom:30px;margin-left:-170px;width:340px;max-width:92%;z-index:100003;background:#0b2a1e;background:rgba(8,42,30,.96);color:#eafff5;text-align:center;border-radius:999px;padding:12px 10px;font-size:15px;font-weight:700;font-family:"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
+.ve-gate{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100004;background:#04101d;background:rgba(4,16,29,.96);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.ve-gate-box{width:360px;max-width:92%;margin:110px auto 0;background:#fff;color:#16324a;border-radius:18px;padding:26px 28px;box-sizing:border-box}
+.ve-gate-box h2{margin:0 0 8px;font-size:21px}
+.ve-gate-box p{color:#5a7186;font-size:14px;line-height:1.6}
+.ve-gate-box input{width:96%;padding:11px;border:1px solid #b9c9da;border-radius:10px;font-size:16px;font-family:inherit;margin:8px 0}
+.ve-gate-box button{width:100%;margin:8px 0 0;padding:12px}
+.ve-gate-box .ve-gate-err{color:#b42318;font-weight:700;min-height:20px}
+.ve-inline-bar{position:absolute;z-index:100002;background:#0b2a1e;background:rgba(8,42,30,.96);border-radius:999px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-family:"PingFang SC","Microsoft YaHei",sans-serif;display:none}
+.ve-inline-bar button{background:#12a150;color:#fff;border:0;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:800;cursor:pointer;margin:0 2px;font-family:inherit}
+.ve-inline-bar button.ve-gray{background:#33506a}
+@media(hover:none){.ve-chip{opacity:.92}.ve-card .ve-tools{display:block}}

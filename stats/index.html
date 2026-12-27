@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="renderer" content="webkit"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>工具站访客统计（老板专用）</title>
+<style>body{font-family:"Microsoft YaHei",sans-serif;background:#f4f6fb;color:#111;margin:0;padding:18px}
+.card{max-width:1240px;margin:0 auto;background:#fff;border-radius:12px;padding:20px}
+button{background:#f97316;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer}
+input,select{padding:9px;font-size:16px}h3{margin:18px 0 6px}</style></head><body>
+<div class="card"><h1>📊 工具站访客统计</h1>
+<p>只统计工具页面（不含 LED 官网，LED 在它自己后台看）。自己服务器统计，不依赖第三方。实时概况、趋势、来源、地域、运营商、终端占比、访客明细都在下面。</p>
+<label>老板密码 <input id="pw" type="password"></label>
+<label>最近 <select id="days"><option value="1">今天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select></label>
+<button id="go" type="button">查看统计</button>
+<div id="box" style="margin-top:14px"></div></div>
+<script src="/led/stats.js?v=20261226z1"></script>
+<script>
+try{var spw=sessionStorage.getItem("stats_pw");if(spw)document.getElementById("pw").value=spw;}catch(e){}
+document.getElementById("go").onclick=function(){
+ var pw=document.getElementById("pw").value;
+ try{sessionStorage.setItem("stats_pw",pw);}catch(e){}
+ loadStats(document.getElementById("box"),"tools",pw,parseInt(document.getElementById("days").value,10)||7);};
+</script>
+<script>/*ie360-all-20261226*/
+(function(){if(!document.documentMode)return;document.documentElement.className+=' ie360';
+var css='*{box-sizing:border-box}img{max-width:100%}input[type=range]{width:90px!important;height:20px!important}button{white-space:nowrap}';
+var st=document.createElement('style');st.type='text/css';st.styleSheet.cssText=css;
+document.getElementsByTagName('head')[0].appendChild(st);})();
+</script>
+</body></html>

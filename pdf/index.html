@@ -1,0 +1,3478 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><script>/* ie360-polyfill: 360兼容模式(IE11)缺失接口垫片,现代浏览器全部跳过 */
+(function(){var W=window,D=document;
+if(!W.Promise){var P=function(fn){this._s=0;this._v=null;this._h=[];var self=this;function res(v){if(self._s)return;if(v&&typeof v.then==='function'){v.then(res,rej);return}self._s=1;self._v=v;flush()}function rej(e){if(self._s)return;self._s=2;self._v=e;flush()}function flush(){var h=self._h;self._h=[];for(var i=0;i<h.length;i++)run(h[i])}function run(h){setTimeout(function(){var cb=self._s===1?h[0]:h[1];if(typeof cb!=='function'){(self._s===1?h[2]:h[3])(self._v);return}try{h[2](cb(self._v))}catch(e){h[3](e)}},0)}this._run=run;try{fn(res,rej)}catch(e){rej(e)}};
+P.prototype.then=function(a,b){var self=this;return new P(function(res,rej){var h=[a,b,res,rej];if(self._s)self._run(h);else self._h.push(h)})};
+P.prototype['catch']=function(b){return this.then(null,b)};
+P.prototype['finally']=function(cb){return this.then(function(v){cb&&cb();return v},function(e){cb&&cb();throw e})};
+P.resolve=function(v){return new P(function(r){r(v)})};P.reject=function(e){return new P(function(r,j){j(e)})};
+P.all=function(arr){return new P(function(res,rej){var out=[],left=arr.length;if(!left)res(out);for(var i=0;i<arr.length;i++)(function(i){P.resolve(arr[i]).then(function(v){out[i]=v;if(--left===0)res(out)},rej)})(i)})};
+P.race=function(arr){return new P(function(res,rej){for(var i=0;i<arr.length;i++)P.resolve(arr[i]).then(res,rej)})};
+W.Promise=P}
+if(!W.fetch){W.fetch=function(url,opt){opt=opt||{};return new W.Promise(function(res,rej){var x=new XMLHttpRequest();x.open(opt.method||'GET',url,true);var hd=opt.headers||{};for(var k in hd)try{x.setRequestHeader(k,hd[k])}catch(e){}
+x.onload=function(){var txt=x.responseText;res({ok:x.status>=200&&x.status<300,status:x.status,statusText:x.statusText,headers:{get:function(n){return x.getResponseHeader(n)}},text:function(){return W.Promise.resolve(txt)},json:function(){return W.Promise.resolve(JSON.parse(txt))},blob:function(){return W.Promise.resolve(new Blob([txt]))},arrayBuffer:function(){return W.Promise.resolve(new ArrayBuffer(0))}})};
+x.onerror=function(){rej(new Error('网络请求失败'))};x.send(opt.body||null)})}}
+if(!Object.assign)Object.assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k))t[k]=s[k]}return t};
+if(!Array.from)Array.from=function(a,fn){var out=[];if(a==null)return out;var len=a.length>>>0;for(var i=0;i<len;i++)out.push(fn?fn(a[i],i):a[i]);return out};
+if(!Array.of)Array.of=function(){return Array.prototype.slice.call(arguments)};
+var AP=Array.prototype,SP=String.prototype;
+if(!AP.includes)AP.includes=function(v){return this.indexOf(v)>-1};
+if(!AP.find)AP.find=function(fn){for(var i=0;i<this.length;i++)if(fn(this[i],i,this))return this[i]};
+if(!AP.findIndex)AP.findIndex=function(fn){for(var i=0;i<this.length;i++)if(fn(this[i],i,this))return i;return -1};
+if(!AP.fill)AP.fill=function(v,s,e){s=s||0;e=e===undefined?this.length:e;for(var i=s;i<e;i++)this[i]=v;return this};
+if(!SP.includes)SP.includes=function(v){return this.indexOf(v)>-1};
+if(!SP.startsWith)SP.startsWith=function(v){return this.indexOf(v)===0};
+if(!SP.endsWith)SP.endsWith=function(v){return this.slice(-v.length)===v};
+if(!SP.repeat)SP.repeat=function(n){var s='';for(var i=0;i<n;i++)s+=this;return s};
+if(!SP.padStart)SP.padStart=function(n,c){var s=String(this);c=c||' ';while(s.length<n)s=c+s;return s};
+if(!SP.padEnd)SP.padEnd=function(n,c){var s=String(this);c=c||' ';while(s.length<n)s+=c;return s};
+if(!SP.replaceAll)SP.replaceAll=function(a,b){return this.split(a).join(b)};
+if(!Number.isNaN)Number.isNaN=function(v){return v!==v};
+if(!Number.isFinite)Number.isFinite=function(v){return typeof v==='number'&&isFinite(v)};
+if(!Math.trunc)Math.trunc=function(v){return v<0?Math.ceil(v):Math.floor(v)};
+if(!Math.sign)Math.sign=function(v){return v>0?1:v<0?-1:0};
+var EP=W.Element&&Element.prototype;
+if(EP){
+if(!EP.matches)EP.matches=EP.msMatchesSelector||function(s){var all=(this.ownerDocument||D).querySelectorAll(s);for(var i=0;i<all.length;i++)if(all[i]===this)return true;return false};
+if(!EP.closest)EP.closest=function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentElement}return null};
+if(!EP.append)EP.append=function(){for(var i=0;i<arguments.length;i++){var n=arguments[i];this.appendChild(typeof n==='string'?D.createTextNode(n):n)}};
+if(!EP.prepend)EP.prepend=function(){var f=this.firstChild;for(var i=0;i<arguments.length;i++){var n=arguments[i];this.insertBefore(typeof n==='string'?D.createTextNode(n):n,f)}};
+if(!EP.remove)EP.remove=function(){if(this.parentNode)this.parentNode.removeChild(this)};
+if(!EP.after)EP.after=function(){var p=this.parentNode;if(p)for(var i=0;i<arguments.length;i++){var n=arguments[i];p.insertBefore(typeof n==='string'?D.createTextNode(n):n,this.nextSibling)}};
+if(!EP.before)EP.before=function(){var p=this.parentNode;if(p)for(var i=0;i<arguments.length;i++){var n=arguments[i];p.insertBefore(typeof n==='string'?D.createTextNode(n):n,this)}};
+if(!EP.replaceWith)EP.replaceWith=function(){var p=this.parentNode;if(p){for(var i=0;i<arguments.length;i++){var n=arguments[i];p.insertBefore(typeof n==='string'?D.createTextNode(n):n,this)}p.removeChild(this)}};
+}
+function eachPoly(proto){if(proto&&!proto.forEach)proto.forEach=function(fn,t){for(var i=0;i<this.length;i++)fn.call(t,this[i],i,this)}}
+eachPoly(W.NodeList&&NodeList.prototype);eachPoly(W.HTMLCollection&&HTMLCollection.prototype);
+try{var dt=DOMTokenList.prototype.toggle,probe=D.createElement('div');probe.classList.toggle('x',true);probe.classList.toggle('x',true);
+if(probe.classList.contains('x')===false){DOMTokenList.prototype.toggle=function(c,force){var has=this.contains(c);if(force===undefined)return dt.call(this,c);if(force&&!has)this.add(c);if(!force&&has)this.remove(c);return !!force}}
+var da=DOMTokenList.prototype.add,dr=DOMTokenList.prototype.remove;
+DOMTokenList.prototype.add=function(){for(var i=0;i<arguments.length;i++)da.call(this,arguments[i])};
+DOMTokenList.prototype.remove=function(){for(var i=0;i<arguments.length;i++)dr.call(this,arguments[i])};
+}catch(e){}
+if(W.Set){try{if(new Set([1]).size!==1){var OS=W.Set;W.Set=function(a){var s=new OS();if(a)for(var i=0;i<a.length;i++)s.add(a[i]);return s};W.Set.prototype=OS.prototype}}catch(e){}}
+if(W.Map){try{if(new Map([[1,2]]).size!==1){var OM=W.Map;W.Map=function(a){var m=new OM();if(a)for(var i=0;i<a.length;i++)m.set(a[i][0],a[i][1]);return m};W.Map.prototype=OM.prototype}}catch(e){}}
+if(!W.IntersectionObserver)W.IntersectionObserver=function(cb){this.observe=function(el){cb([{target:el,isIntersecting:true,intersectionRatio:1}],this)};this.unobserve=function(){};this.disconnect=function(){}};
+if(!W.ResizeObserver)W.ResizeObserver=function(){this.observe=function(){};this.unobserve=function(){};this.disconnect=function(){}};
+if(!W.requestAnimationFrame)W.requestAnimationFrame=function(cb){return setTimeout(function(){cb(Date.now())},16)};
+if(!W.URLSearchParams)W.URLSearchParams=function(q){this._m={};var s=String(q||'').replace(/^\?/,'');if(s){var ps=s.split('&');for(var i=0;i<ps.length;i++){var kv=ps[i].split('=');this._m[decodeURIComponent(kv[0])]=decodeURIComponent(kv[1]||'')}}this.get=function(k){return k in this._m?this._m[k]:null};this.has=function(k){return k in this._m};this.set=function(k,v){this._m[k]=v};this.toString=function(){var o=[];for(var k in this._m)o.push(encodeURIComponent(k)+'='+encodeURIComponent(this._m[k]));return o.join('&')}};
+try{new W.CustomEvent('x')}catch(e){W.CustomEvent=function(type,opt){opt=opt||{};var ev=D.createEvent('CustomEvent');ev.initCustomEvent(type,!!opt.bubbles,!!opt.cancelable,opt.detail);return ev}}
+try{new W.Event('x')}catch(e){var OE=W.Event;W.Event=function(type,opt){opt=opt||{};var ev=D.createEvent('Event');ev.initEvent(type,!!opt.bubbles,!!opt.cancelable);return ev}}
+try{var c2=D.createElement('canvas').getContext('2d'),CP=Object.getPrototypeOf(c2);
+if(!CP.ellipse)CP.ellipse=function(x,y,rx,ry,rot,s,e,ccw){this.save();this.translate(x,y);this.rotate(rot||0);this.scale(rx,ry);this.arc(0,0,1,s,e,ccw);this.restore()};
+if(!CP.roundRect)CP.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+}catch(e){}
+if(W.HTMLCanvasElement&&!HTMLCanvasElement.prototype.toBlob)HTMLCanvasElement.prototype.toBlob=function(cb,type,q){var url=this.toDataURL(type,q),parts=url.split(','),mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/png',bin=atob(parts[1]),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);cb(new Blob([arr],{type:mime}))};
+if(W.Blob&&!Blob.prototype.arrayBuffer)Blob.prototype.arrayBuffer=function(){var self=this;return new W.Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error||new Error('文件读取失败'))};r.readAsArrayBuffer(self)})};
+if(W.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var self=this;return new W.Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error||new Error('文件读取失败'))};r.readAsText(self)})};
+if(!W.createImageBitmap)W.createImageBitmap=function(blob){return new W.Promise(function(res,rej){var url=URL.createObjectURL(blob),img=new Image();img.onload=function(){img.width=img.naturalWidth;img.height=img.naturalHeight;res(img)};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('图片读取失败'))};img.src=url})};
+if(!('isConnected' in (W.Node&&Node.prototype||{}))){try{Object.defineProperty(Node.prototype,'isConnected',{get:function(){var n=this;while(n){if(n===D)return true;n=n.parentNode}return false}})}catch(e){}}
+})();
+/* ie360-iterator: 无Symbol时给集合补@@iterator,展开写法不报错 */
+(function(){if(typeof Symbol!=='undefined'&&Symbol.iterator)return;
+function iter(){var a=this,i=0;return{next:function(){return i<a.length?{value:a[i++],done:false}:{value:undefined,done:true}}}}
+var protos=[window.NodeList&&NodeList.prototype,window.HTMLCollection&&HTMLCollection.prototype,String.prototype];
+for(var i=0;i<protos.length;i++)if(protos[i]&&!protos[i]['@@iterator'])protos[i]['@@iterator']=iter;
+if(window.Set&&!Set.prototype['@@iterator'])Set.prototype['@@iterator']=function(){var vals=[];this.forEach(function(v){vals.push(v)});return iter.call(vals)};
+if(window.Map&&!Map.prototype['@@iterator'])Map.prototype['@@iterator']=function(){var vals=[];this.forEach(function(v,k){vals.push([k,v])});return iter.call(vals)};
+})();
+</script><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<script id="old-api-polyfill">
+/*老浏览器API垫片:find/includes/append/closest/Promise等缺了自动补*/(function () {
+  function def(o, k, v) {
+    try {
+      if (!o[k]) o[k] = v;
+    } catch (e) {}
+  }
+  def(Array.prototype, 'find', function (f) {
+    for (var i = 0; i < this.length; i++) {
+      if (f(this[i], i, this)) return this[i];
+    }
+    return undefined;
+  });
+  def(Array.prototype, 'findIndex', function (f) {
+    for (var i = 0; i < this.length; i++) {
+      if (f(this[i], i, this)) return i;
+    }
+    return -1;
+  });
+  def(Array.prototype, 'includes', function (x) {
+    return this.indexOf(x) > -1;
+  });
+  def(Array.prototype, 'flat', function (d) {
+    d = d === undefined ? 1 : d;
+    var r = [];
+    for (var i = 0; i < this.length; i++) {
+      var v = this[i];
+      if (Array.isArray(v) && d > 0) {
+        var f = v.flat(d - 1);
+        for (var j = 0; j < f.length; j++) r.push(f[j]);
+      } else r.push(v);
+    }
+    return r;
+  });
+  def(Array.prototype, 'flatMap', function (f) {
+    var r = [];
+    for (var i = 0; i < this.length; i++) {
+      var v = f(this[i], i, this);
+      if (Array.isArray(v)) {
+        for (var j = 0; j < v.length; j++) r.push(v[j]);
+      } else r.push(v);
+    }
+    return r;
+  });
+  def(Array.prototype, 'at', function (i) {
+    return this[i < 0 ? this.length + i : i];
+  });
+  def(String.prototype, 'includes', function (x) {
+    return this.indexOf(x) > -1;
+  });
+  def(String.prototype, 'startsWith', function (x) {
+    return this.indexOf(x) === 0;
+  });
+  def(String.prototype, 'endsWith', function (x) {
+    return this.slice(this.length - x.length) === x;
+  });
+  def(String.prototype, 'padStart', function (n, c) {
+    c = c || ' ';
+    var s = String(this);
+    while (s.length < n) s = c + s;
+    return s.slice(s.length - Math.max(n, s.length));
+  });
+  def(String.prototype, 'padEnd', function (n, c) {
+    c = c || ' ';
+    var s = String(this);
+    while (s.length < n) s = s + c;
+    return s.slice(0, Math.max(n, s.length));
+  });
+  def(String.prototype, 'repeat', function (n) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += this;
+    return s;
+  });
+  def(String.prototype, 'replaceAll', function (a, b) {
+    return this.split(a).join(b);
+  });
+  def(Object, 'assign', function (t) {
+    for (var i = 1; i < arguments.length; i++) {
+      var s = arguments[i];
+      if (s) for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) t[k] = s[k];
+    }
+    return t;
+  });
+  def(Object, 'values', function (o) {
+    var r = [];
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r.push(o[k]);
+    return r;
+  });
+  def(Object, 'entries', function (o) {
+    var r = [];
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r.push([k, o[k]]);
+    return r;
+  });
+  def(Object, 'fromEntries', function (es) {
+    var o = {};
+    for (var i = 0; i < es.length; i++) o[es[i][0]] = es[i][1];
+    return o;
+  });
+  def(Object, 'hasOwn', function (o, k) {
+    return Object.prototype.hasOwnProperty.call(o, k);
+  });
+  def(Number, 'isFinite', function (x) {
+    return typeof x === 'number' && isFinite(x);
+  });
+  def(Number, 'isInteger', function (x) {
+    return typeof x === 'number' && isFinite(x) && Math.floor(x) === x;
+  });
+  def(Number, 'isNaN', function (x) {
+    return x !== x;
+  });
+  if (!window.globalThis) window.globalThis = window;
+  if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = function (f) {
+    for (var i = 0; i < this.length; i++) f(this[i], i, this);
+  };
+  if (window.HTMLCollection && !HTMLCollection.prototype.forEach) HTMLCollection.prototype.forEach = function (f) {
+    for (var i = 0; i < this.length; i++) f(this[i], i, this);
+  };
+  var EP = window.Element && Element.prototype;
+  if (EP) {
+    def(EP, 'matches', EP.webkitMatchesSelector || EP.msMatchesSelector || function (s) {
+      var n = this.parentNode ? this.parentNode.querySelectorAll(s) : [];
+      for (var i = 0; i < n.length; i++) if (n[i] === this) return true;
+      return false;
+    });
+    def(EP, 'closest', function (s) {
+      var e = this;
+      while (e && e.nodeType === 1) {
+        if (e.matches(s)) return e;
+        e = e.parentElement || e.parentNode;
+      }
+      return null;
+    });
+    def(EP, 'remove', function () {
+      if (this.parentNode) this.parentNode.removeChild(this);
+    });
+    def(EP, 'append', function () {
+      for (var i = 0; i < arguments.length; i++) {
+        var a = arguments[i];
+        this.appendChild(typeof a === 'string' ? document.createTextNode(a) : a);
+      }
+    });
+    def(EP, 'prepend', function () {
+      for (var i = arguments.length - 1; i >= 0; i--) {
+        var a = arguments[i];
+        this.insertBefore(typeof a === 'string' ? document.createTextNode(a) : a, this.firstChild);
+      }
+    });
+    def(EP, 'replaceChildren', function () {
+      while (this.firstChild) this.removeChild(this.firstChild);
+      for (var i = 0; i < arguments.length; i++) {
+        var a = arguments[i];
+        this.appendChild(typeof a === 'string' ? document.createTextNode(a) : a);
+      }
+    });
+    def(EP, 'before', function () {
+      if (!this.parentNode) return;
+      for (var i = 0; i < arguments.length; i++) {
+        var a = arguments[i];
+        this.parentNode.insertBefore(typeof a === 'string' ? document.createTextNode(a) : a, this);
+      }
+    });
+    def(EP, 'after', function () {
+      if (!this.parentNode) return;
+      var ref = this.nextSibling;
+      for (var i = 0; i < arguments.length; i++) {
+        var a = arguments[i];
+        this.parentNode.insertBefore(typeof a === 'string' ? document.createTextNode(a) : a, ref);
+      }
+    });
+  }
+  if (window.CanvasRenderingContext2D && !HTMLCanvasElement.prototype.toBlob) {
+    HTMLCanvasElement.prototype.toBlob = function (cb, type, q) {
+      var d = this.toDataURL(type, q);
+      var p = d.split(',');
+      var b = atob(p[1]);
+      var a = new Uint8Array(b.length);
+      for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+      cb(new Blob([a], {
+        type: (p[0].match(/:(.*?);/) || [])[1] || 'image/png'
+      }));
+    };
+  }
+  if (!window.requestAnimationFrame) {
+    window.requestAnimationFrame = function (cb) {
+      return setTimeout(function () {
+        cb(Date.now());
+      }, 16);
+    };
+    window.cancelAnimationFrame = function (id) {
+      clearTimeout(id);
+    };
+  }
+  if (!window.Promise) {
+    function P(fn) {
+      this._s = 0;
+      this._v = null;
+      this._c = [];
+      var self = this;
+      function res(v) {
+        if (self._s) return;
+        if (v && typeof v.then === 'function') {
+          v.then(res, rej);
+          return;
+        }
+        self._s = 1;
+        self._v = v;
+        self._flush();
+      }
+      function rej(e) {
+        if (self._s) return;
+        self._s = 2;
+        self._v = e;
+        self._flush();
+      }
+      try {
+        fn(res, rej);
+      } catch (e) {
+        rej(e);
+      }
+    }
+    P.prototype._flush = function () {
+      var c = this._c;
+      this._c = [];
+      for (var i = 0; i < c.length; i++) this._run(c[i]);
+    };
+    P.prototype._run = function (h) {
+      var self = this;
+      setTimeout(function () {
+        var f = self._s === 1 ? h.onF : h.onR;
+        if (typeof f !== 'function') {
+          if (self._s === 1) h.res(self._v);else h.rej(self._v);
+          return;
+        }
+        try {
+          h.res(f(self._v));
+        } catch (e) {
+          h.rej(e);
+        }
+      }, 0);
+    };
+    P.prototype.then = function (onF, onR) {
+      var self = this;
+      return new P(function (res, rej) {
+        var h = {
+          onF: onF,
+          onR: onR,
+          res: res,
+          rej: rej
+        };
+        if (self._s) self._run(h);else self._c.push(h);
+      });
+    };
+    P.prototype.catch = function (onR) {
+      return this.then(null, onR);
+    };
+    P.resolve = function (v) {
+      return new P(function (r) {
+        r(v);
+      });
+    };
+    P.reject = function (e) {
+      return new P(function (r, j) {
+        j(e);
+      });
+    };
+    P.all = function (ps) {
+      return new P(function (res, rej) {
+        var out = [],
+          n = ps.length;
+        if (!n) res(out);
+        for (var i = 0; i < ps.length; i++) (function (i) {
+          P.resolve(ps[i]).then(function (v) {
+            out[i] = v;
+            if (--n === 0) res(out);
+          }, rej);
+        })(i);
+      });
+    };
+    window.Promise = P;
+  }
+  if (window.Promise && !Promise.allSettled) Promise.allSettled = function (ps) {
+    return Promise.all(Array.prototype.map.call(ps, function (p) {
+      return Promise.resolve(p).then(function (v) {
+        return {
+          status: 'fulfilled',
+          value: v
+        };
+      }, function (e) {
+        return {
+          status: 'rejected',
+          reason: e
+        };
+      });
+    }));
+  };
+  if (window.Promise && !Promise.prototype.finally) Promise.prototype.finally = function (cb) {
+    return this.then(function (v) {
+      cb();
+      return v;
+    }, function (e) {
+      cb();
+      throw e;
+    });
+  };
+  if (!window.ResizeObserver) window.ResizeObserver = function () {
+    this.observe = function () {};
+    this.unobserve = function () {};
+    this.disconnect = function () {};
+  };
+  if (!window.IntersectionObserver) window.IntersectionObserver = function (cb) {
+    this.observe = function (el) {
+      try {
+        cb([{
+          target: el,
+          isIntersecting: true,
+          intersectionRatio: 1
+        }]);
+      } catch (e) {}
+    };
+    this.unobserve = function () {};
+    this.disconnect = function () {};
+  };
+})();
+</script>
+<meta name="renderer" content="webkit"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="图片合并PDF、PDF指定页转图片、图片与PDF加水印小样、PDF编辑删二维码水印、服务器免费AI OCR与定位。">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="data:,">
+<title>PDF 工具</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#14161b;color:#f2f3f7;min-height:100dvh}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;background:#1d2027;border-bottom:1px solid #333845;position:sticky;top:0;z-index:30}
+.tool-home-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#ff7a00,#ff3d00);color:#fff;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 4px 14px rgba(255,61,0,.4);white-space:nowrap}
+h1{font-size:22px;margin:0}.sub{color:#9aa1b1;font-size:14px}
+main{width:min(1240px,100%);margin:0 auto;padding:18px 16px 48px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1;min-width:170px;height:52px;border-radius:14px;border:1px solid #333845;background:#1d2027;color:#f2f3f7;font-size:17px;font-weight:800;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,#ff7a00,#ff3d00);border-color:#fff}
+.panel{background:#1d2027;border:1px solid #333845;border-radius:16px;padding:18px}
+.drop{border:2px dashed #4a5164;border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:#ff7a00;background:#232733}.drop b{font-size:19px}.drop p{color:#9aa1b1;margin:6px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+label{color:#c8cdd9}select,input[type=text],input[type=number],textarea{border-radius:10px;border:1px solid #4a5164;background:#14161b;color:#f2f3f7;padding:0 10px;font-size:16px}
+select,input[type=text],input[type=number]{height:42px}textarea{padding:10px;width:100%;min-height:110px;resize:vertical}
+input[type=color]{width:46px;height:42px;border:1px solid #4a5164;border-radius:10px;background:#14161b;padding:3px}
+.btn{min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid #4a5164;background:#262b36;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,#ff7a00,#ff3d00);border-color:#fff}.btn.ai{background:linear-gradient(135deg,#6d28d9,#db2777);border-color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.small{min-height:38px;padding:5px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.card{background:#14161b;border:1px solid #333845;border-radius:12px;padding:8px;text-align:center}
+.card img,.card canvas{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px}
+.card .name{font-size:13px;color:#c8cdd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:6px 0}
+.card .ops{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.card .ops button{height:34px;min-width:38px;border-radius:8px;border:1px solid #4a5164;background:#262b36;color:#fff;cursor:pointer}
+.card.sel{border-color:#ff7a00;box-shadow:0 0 0 2px rgba(255,122,0,.5)}.card[draggable=true]{cursor:grab}
+.pick{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;margin:6px 0}.pick input{width:20px;height:20px;accent-color:#ff6a00}
+#status{margin:12px 0;color:#ffb03a;min-height:24px;font-weight:700}.hidden{display:none!important}.hint{color:#9aa1b1;font-size:14px}
+.progressWrap{display:none;align-items:center;gap:10px;margin:10px 0}.progressWrap.on{display:flex}.progressTrack{flex:1;height:12px;background:#262b36;border-radius:99px;overflow:hidden}.progressBar{height:100%;width:0;background:linear-gradient(90deg,#ff7a00,#ffb03a);transition:width .2s}
+.editLayout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
+.editThumbs{display:flex;flex-direction:column;gap:10px;max-height:78dvh;overflow:auto;padding-right:4px}
+.editThumb{background:#14161b;border:2px solid #333845;border-radius:12px;padding:7px;text-align:center;cursor:pointer}
+.editThumb.current{border-color:#ff7a00}.editThumb canvas{width:100%;height:auto;max-height:190px;object-fit:contain;background:#fff;border-radius:8px}
+.editThumb .pick{margin:4px 0}.editThumb .ops{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.editThumb .ops button{min-width:32px;height:32px;border-radius:8px;border:1px solid #4a5164;background:#262b36;color:#fff;cursor:pointer}
+.stageShell{background:#101218;border:1px solid #333845;border-radius:14px;padding:14px;overflow:auto;text-align:center}
+.stage{position:relative;display:inline-block;max-width:100%;line-height:0;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.stage canvas{display:block;max-width:100%;max-height:78dvh;width:auto;height:auto;margin:0 auto}.stage #editOverlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.toolGrid{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbtn{min-height:42px;padding:7px 13px;border-radius:11px;border:1px solid #4a5164;background:#262b36;color:#fff;font-weight:700;cursor:pointer}.toolbtn.on{background:#ff6a00;border-color:#fff}
+.aiBox{border:1px solid #6d28d9;background:linear-gradient(180deg,rgba(109,40,217,.16),rgba(219,39,119,.08));border-radius:14px;padding:14px;margin-top:16px}
+.annList{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.annList span{display:inline-flex;gap:6px;align-items:center;background:#262b36;border:1px solid #4a5164;border-radius:99px;padding:5px 8px 5px 12px;font-size:14px}.annList button{border:0;background:#3a4152;color:#fff;border-radius:99px;width:24px;height:24px;cursor:pointer}
+.check{display:inline-flex;gap:7px;align-items:center}.check input{width:20px;height:20px;accent-color:#ff6a00}
+@media(max-width:760px){.tool-home-btn{height:42px;padding:0 13px;font-size:15px}h1{font-size:19px}.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.panel{padding:14px}.editLayout{grid-template-columns:1fr}.editThumbs{flex-direction:row;max-height:none;overflow-x:auto;padding-bottom:6px}.editThumb{flex:0 0 132px}.editThumb canvas{height:120px}.tabs button{min-width:140px;font-size:15px}}
+@media print{header,.tabs,#status,.progressWrap{display:none!important}}
+</style><style id="pdf-theme-style">body{background:#f5f7fb!important;color:#17202b!important}body header{background:#ffffff!important;border-bottom-color:#d7dee8!important}body .sub,body .hint,body .drop p{color:#5d6b7d!important}body .tabs button,body .panel{background:#ffffff!important;border-color:#d7dee8!important;color:#17202b!important}body .tabs button.on{color:#fff!important}body .drop{border-color:#d7dee8!important}body .drop:hover,body .drop.over{background:#eef2f7!important;border-color:#ff6a00!important}body label{color:#17202b!important}body select,body input[type=text],body input[type=number],body textarea,body input[type=color]{background:#ffffff!important;color:#17202b!important;border-color:#d7dee8!important}body .btn,body .toolbtn,body .card .ops button,body .editThumb .ops button{background:#eef2f7!important;color:#17202b!important;border-color:#d7dee8!important}body .btn.primary,body .btn.ai,body .toolbtn.on{color:#fff!important}body .card,body .editThumb{background:#eef2f7!important;border-color:#d7dee8!important;color:#17202b!important}body .card .name{color:#5d6b7d!important}body .card.sel,body .editThumb.current{border-color:#ff6a00!important}body .stageShell{background:#e8edf3!important;border-color:#d7dee8!important}body .progressTrack{background:#eef2f7!important}body .annList span{background:#eef2f7!important;color:#17202b!important;border-color:#d7dee8!important}body .annList button{background:#ffffff!important;color:#17202b!important}body[data-theme="black"]{background:#14161b!important;color:#f2f3f7!important}body[data-theme="black"] header{background:#1d2027!important;border-bottom-color:#333845!important}body[data-theme="black"] .sub,body[data-theme="black"] .hint,body[data-theme="black"] .drop p{color:#9aa1b1!important}body[data-theme="black"] .tabs button,body[data-theme="black"] .panel{background:#1d2027!important;border-color:#333845!important;color:#f2f3f7!important}body[data-theme="black"] .tabs button.on{color:#fff!important}body[data-theme="black"] .drop{border-color:#333845!important}body[data-theme="black"] .drop:hover,body[data-theme="black"] .drop.over{background:#262b36!important;border-color:#ff6a00!important}body[data-theme="black"] label{color:#f2f3f7!important}body[data-theme="black"] select,body[data-theme="black"] input[type=text],body[data-theme="black"] input[type=number],body[data-theme="black"] textarea,body[data-theme="black"] input[type=color]{background:#14161b!important;color:#f2f3f7!important;border-color:#333845!important}body[data-theme="black"] .btn,body[data-theme="black"] .toolbtn,body[data-theme="black"] .card .ops button,body[data-theme="black"] .editThumb .ops button{background:#262b36!important;color:#ffffff!important;border-color:#333845!important}body[data-theme="black"] .btn.primary,body[data-theme="black"] .btn.ai,body[data-theme="black"] .toolbtn.on{color:#fff!important}body[data-theme="black"] .card,body[data-theme="black"] .editThumb{background:#262b36!important;border-color:#333845!important;color:#f2f3f7!important}body[data-theme="black"] .card .name{color:#9aa1b1!important}body[data-theme="black"] .card.sel,body[data-theme="black"] .editThumb.current{border-color:#ff6a00!important}body[data-theme="black"] .stageShell{background:#101218!important;border-color:#333845!important}body[data-theme="black"] .progressTrack{background:#262b36!important}body[data-theme="black"] .annList span{background:#262b36!important;color:#ffffff!important;border-color:#333845!important}body[data-theme="black"] .annList button{background:#1d2027!important;color:#f2f3f7!important}body[data-theme="blue"]{background:#eaf3ff!important;color:#102a4c!important}body[data-theme="blue"] header{background:#ffffff!important;border-bottom-color:#b9d2f2!important}body[data-theme="blue"] .sub,body[data-theme="blue"] .hint,body[data-theme="blue"] .drop p{color:#52709a!important}body[data-theme="blue"] .tabs button,body[data-theme="blue"] .panel{background:#ffffff!important;border-color:#b9d2f2!important;color:#102a4c!important}body[data-theme="blue"] .tabs button.on{color:#fff!important}body[data-theme="blue"] .drop{border-color:#b9d2f2!important}body[data-theme="blue"] .drop:hover,body[data-theme="blue"] .drop.over{background:#dceaff!important;border-color:#1677ff!important}body[data-theme="blue"] label{color:#102a4c!important}body[data-theme="blue"] select,body[data-theme="blue"] input[type=text],body[data-theme="blue"] input[type=number],body[data-theme="blue"] textarea,body[data-theme="blue"] input[type=color]{background:#ffffff!important;color:#102a4c!important;border-color:#b9d2f2!important}body[data-theme="blue"] .btn,body[data-theme="blue"] .toolbtn,body[data-theme="blue"] .card .ops button,body[data-theme="blue"] .editThumb .ops button{background:#e3efff!important;color:#102a4c!important;border-color:#b9d2f2!important}body[data-theme="blue"] .btn.primary,body[data-theme="blue"] .btn.ai,body[data-theme="blue"] .toolbtn.on{color:#fff!important}body[data-theme="blue"] .card,body[data-theme="blue"] .editThumb{background:#dceaff!important;border-color:#b9d2f2!important;color:#102a4c!important}body[data-theme="blue"] .card .name{color:#52709a!important}body[data-theme="blue"] .card.sel,body[data-theme="blue"] .editThumb.current{border-color:#1677ff!important}body[data-theme="blue"] .stageShell{background:#d7e7fb!important;border-color:#b9d2f2!important}body[data-theme="blue"] .progressTrack{background:#dceaff!important}body[data-theme="blue"] .annList span{background:#e3efff!important;color:#102a4c!important;border-color:#b9d2f2!important}body[data-theme="blue"] .annList button{background:#ffffff!important;color:#102a4c!important}body[data-theme="green"]{background:#eaf7ef!important;color:#123524!important}body[data-theme="green"] header{background:#ffffff!important;border-bottom-color:#bfe3cd!important}body[data-theme="green"] .sub,body[data-theme="green"] .hint,body[data-theme="green"] .drop p{color:#527a63!important}body[data-theme="green"] .tabs button,body[data-theme="green"] .panel{background:#ffffff!important;border-color:#bfe3cd!important;color:#123524!important}body[data-theme="green"] .tabs button.on{color:#fff!important}body[data-theme="green"] .drop{border-color:#bfe3cd!important}body[data-theme="green"] .drop:hover,body[data-theme="green"] .drop.over{background:#dcf2e4!important;border-color:#159947!important}body[data-theme="green"] label{color:#123524!important}body[data-theme="green"] select,body[data-theme="green"] input[type=text],body[data-theme="green"] input[type=number],body[data-theme="green"] textarea,body[data-theme="green"] input[type=color]{background:#ffffff!important;color:#123524!important;border-color:#bfe3cd!important}body[data-theme="green"] .btn,body[data-theme="green"] .toolbtn,body[data-theme="green"] .card .ops button,body[data-theme="green"] .editThumb .ops button{background:#e2f4e9!important;color:#123524!important;border-color:#bfe3cd!important}body[data-theme="green"] .btn.primary,body[data-theme="green"] .btn.ai,body[data-theme="green"] .toolbtn.on{color:#fff!important}body[data-theme="green"] .card,body[data-theme="green"] .editThumb{background:#dcf2e4!important;border-color:#bfe3cd!important;color:#123524!important}body[data-theme="green"] .card .name{color:#527a63!important}body[data-theme="green"] .card.sel,body[data-theme="green"] .editThumb.current{border-color:#159947!important}body[data-theme="green"] .stageShell{background:#d9eddf!important;border-color:#bfe3cd!important}body[data-theme="green"] .progressTrack{background:#dcf2e4!important}body[data-theme="green"] .annList span{background:#e2f4e9!important;color:#123524!important;border-color:#bfe3cd!important}body[data-theme="green"] .annList button{background:#ffffff!important;color:#123524!important}body[data-theme="purple"]{background:#f3edff!important;color:#2c174d!important}body[data-theme="purple"] header{background:#ffffff!important;border-bottom-color:#d5c3f5!important}body[data-theme="purple"] .sub,body[data-theme="purple"] .hint,body[data-theme="purple"] .drop p{color:#705a96!important}body[data-theme="purple"] .tabs button,body[data-theme="purple"] .panel{background:#ffffff!important;border-color:#d5c3f5!important;color:#2c174d!important}body[data-theme="purple"] .tabs button.on{color:#fff!important}body[data-theme="purple"] .drop{border-color:#d5c3f5!important}body[data-theme="purple"] .drop:hover,body[data-theme="purple"] .drop.over{background:#e9ddff!important;border-color:#7c3aed!important}body[data-theme="purple"] label{color:#2c174d!important}body[data-theme="purple"] select,body[data-theme="purple"] input[type=text],body[data-theme="purple"] input[type=number],body[data-theme="purple"] textarea,body[data-theme="purple"] input[type=color]{background:#ffffff!important;color:#2c174d!important;border-color:#d5c3f5!important}body[data-theme="purple"] .btn,body[data-theme="purple"] .toolbtn,body[data-theme="purple"] .card .ops button,body[data-theme="purple"] .editThumb .ops button{background:#eee5ff!important;color:#2c174d!important;border-color:#d5c3f5!important}body[data-theme="purple"] .btn.primary,body[data-theme="purple"] .btn.ai,body[data-theme="purple"] .toolbtn.on{color:#fff!important}body[data-theme="purple"] .card,body[data-theme="purple"] .editThumb{background:#e9ddff!important;border-color:#d5c3f5!important;color:#2c174d!important}body[data-theme="purple"] .card .name{color:#705a96!important}body[data-theme="purple"] .card.sel,body[data-theme="purple"] .editThumb.current{border-color:#7c3aed!important}body[data-theme="purple"] .stageShell{background:#e4d8fb!important;border-color:#d5c3f5!important}body[data-theme="purple"] .progressTrack{background:#e9ddff!important}body[data-theme="purple"] .annList span{background:#eee5ff!important;color:#2c174d!important;border-color:#d5c3f5!important}body[data-theme="purple"] .annList button{background:#ffffff!important;color:#2c174d!important}body[data-theme="pink"]{background:#fff0f5!important;color:#4a1730!important}body[data-theme="pink"] header{background:#ffffff!important;border-bottom-color:#f3bfd3!important}body[data-theme="pink"] .sub,body[data-theme="pink"] .hint,body[data-theme="pink"] .drop p{color:#96617a!important}body[data-theme="pink"] .tabs button,body[data-theme="pink"] .panel{background:#ffffff!important;border-color:#f3bfd3!important;color:#4a1730!important}body[data-theme="pink"] .tabs button.on{color:#fff!important}body[data-theme="pink"] .drop{border-color:#f3bfd3!important}body[data-theme="pink"] .drop:hover,body[data-theme="pink"] .drop.over{background:#ffe0eb!important;border-color:#e84393!important}body[data-theme="pink"] label{color:#4a1730!important}body[data-theme="pink"] select,body[data-theme="pink"] input[type=text],body[data-theme="pink"] input[type=number],body[data-theme="pink"] textarea,body[data-theme="pink"] input[type=color]{background:#ffffff!important;color:#4a1730!important;border-color:#f3bfd3!important}body[data-theme="pink"] .btn,body[data-theme="pink"] .toolbtn,body[data-theme="pink"] .card .ops button,body[data-theme="pink"] .editThumb .ops button{background:#ffe7f0!important;color:#4a1730!important;border-color:#f3bfd3!important}body[data-theme="pink"] .btn.primary,body[data-theme="pink"] .btn.ai,body[data-theme="pink"] .toolbtn.on{color:#fff!important}body[data-theme="pink"] .card,body[data-theme="pink"] .editThumb{background:#ffe0eb!important;border-color:#f3bfd3!important;color:#4a1730!important}body[data-theme="pink"] .card .name{color:#96617a!important}body[data-theme="pink"] .card.sel,body[data-theme="pink"] .editThumb.current{border-color:#e84393!important}body[data-theme="pink"] .stageShell{background:#f9dbe7!important;border-color:#f3bfd3!important}body[data-theme="pink"] .progressTrack{background:#ffe0eb!important}body[data-theme="pink"] .annList span{background:#ffe7f0!important;color:#4a1730!important;border-color:#f3bfd3!important}body[data-theme="pink"] .annList button{background:#ffffff!important;color:#4a1730!important}body[data-theme="warm"]{background:#fbf4e8!important;color:#3d2b12!important}body[data-theme="warm"] header{background:#fffdf8!important;border-bottom-color:#e6d3ae!important}body[data-theme="warm"] .sub,body[data-theme="warm"] .hint,body[data-theme="warm"] .drop p{color:#827052!important}body[data-theme="warm"] .tabs button,body[data-theme="warm"] .panel{background:#fffdf8!important;border-color:#e6d3ae!important;color:#3d2b12!important}body[data-theme="warm"] .tabs button.on{color:#fff!important}body[data-theme="warm"] .drop{border-color:#e6d3ae!important}body[data-theme="warm"] .drop:hover,body[data-theme="warm"] .drop.over{background:#f4e8d2!important;border-color:#d97706!important}body[data-theme="warm"] label{color:#3d2b12!important}body[data-theme="warm"] select,body[data-theme="warm"] input[type=text],body[data-theme="warm"] input[type=number],body[data-theme="warm"] textarea,body[data-theme="warm"] input[type=color]{background:#fffdf8!important;color:#3d2b12!important;border-color:#e6d3ae!important}body[data-theme="warm"] .btn,body[data-theme="warm"] .toolbtn,body[data-theme="warm"] .card .ops button,body[data-theme="warm"] .editThumb .ops button{background:#f6ead3!important;color:#3d2b12!important;border-color:#e6d3ae!important}body[data-theme="warm"] .btn.primary,body[data-theme="warm"] .btn.ai,body[data-theme="warm"] .toolbtn.on{color:#fff!important}body[data-theme="warm"] .card,body[data-theme="warm"] .editThumb{background:#f4e8d2!important;border-color:#e6d3ae!important;color:#3d2b12!important}body[data-theme="warm"] .card .name{color:#827052!important}body[data-theme="warm"] .card.sel,body[data-theme="warm"] .editThumb.current{border-color:#d97706!important}body[data-theme="warm"] .stageShell{background:#efe0c4!important;border-color:#e6d3ae!important}body[data-theme="warm"] .progressTrack{background:#f4e8d2!important}body[data-theme="warm"] .annList span{background:#f6ead3!important;color:#3d2b12!important;border-color:#e6d3ae!important}body[data-theme="warm"] .annList button{background:#fffdf8!important;color:#3d2b12!important}.tabs button.on{background:linear-gradient(135deg,#ff7a00,#ff3d00)!important;color:#fff!important;border-color:#fff!important}.btn.primary{background:linear-gradient(135deg,#ff7a00,#ff3d00)!important;color:#fff!important}.btn.ai{background:linear-gradient(135deg,#6d28d9,#db2777)!important;color:#fff!important}.toolbtn.on{background:#ff6a00!important;color:#fff!important}.themePick{margin-left:auto;font-weight:800}.themePick select{height:42px;border-radius:999px;padding:0 12px;font-weight:700;cursor:pointer}main{width:100%;max-width:1240px}.grid{display:block}.grid:after{content:'';display:block;clear:both}.grid .card{float:left;width:158px;margin:0 12px 12px 0}.editLayout{display:block}.editThumbs{float:left;width:190px;margin-right:16px}.stageShell{overflow:auto}body{min-height:100vh}.editThumbs{max-height:78vh}.stage canvas{max-height:78vh}@media(max-width:760px){.editThumbs{float:none;width:auto;margin:0 0 12px}.grid .card{width:46%;margin-right:3%}}</style><style id="theme-dots-style">
+.themePick{margin-left:auto;white-space:nowrap}
+.themePickLab{font-weight:800;font-size:15px;vertical-align:middle;margin-right:8px}
+.themeDot{display:inline-block;vertical-align:middle;width:26px;height:26px;padding:0;margin:0 3px;border-radius:50%;border:2px solid #c9d2de;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.themeDot:hover{border-color:#ff6a00}
+.themeDot.on{border-color:#ff6a00;box-shadow:0 0 0 2px #ffffff,0 0 0 4px #ff6a00}
+.themePickName{display:inline-block;vertical-align:middle;font-weight:700;font-size:14px;margin-left:6px;min-width:32px}
+@media(max-width:640px){.themeDot{width:24px;height:24px;margin:0 2px}.themePickName{display:none}}
+</style><style id="ie360-compat">/*360兼容模式(IE内核)兜底:新标签强制块级;仅IE生效,不覆盖现代浏览器grid/flex*/@media all and (-ms-high-contrast:none),(-ms-high-contrast:active){main,header,section,nav,article,aside,footer,figure,figcaption{display:block}}img{max-width:100%}</style><style id="pdf-360-center">main{display:block;width:100%;max-width:1240px;margin:0 auto;padding:18px 16px 48px}header>*{margin-right:14px}header .themePick{margin-left:auto;margin-right:0}.tabs button{margin:0 10px 10px 0}.tabs button:last-child{margin-right:0}.row>*{margin:0 10px 6px 0}.toolGrid>*{margin:0 8px 8px 0}.card .ops button,.editThumb .ops button{margin:0 4px 4px 0}.annList span{margin:0 8px 8px 0}.stage #editOverlay{top:0;right:0;bottom:0;left:0}.editThumbs{max-height:78vh}.stage canvas{max-height:78vh}body{min-height:100vh}</style><style id="pdf-header-float">header{overflow:hidden}header>div{float:left}.themePick{float:right;margin-left:0;margin-top:8px}</style><style id="site-polish">
+/* 全站精致化：选中色/滚动条/键盘焦点光圈，纯样式不改布局，老内核自动忽略不支持部分 */
+::selection{background:#ffd9b8;color:#5b2d12}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c7beb4;border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#a89a8c;background-clip:padding-box}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){button{transition:box-shadow .18s ease}}
+@media print{::-webkit-scrollbar{display:none}}
+</style></head><body data-theme="white">
+<header><a class="tool-home-btn" href="../" title="返回工具首页" aria-label="返回工具首页"><span class="th-ico">&#8962;</span><span class="th-txt">返回首页</span></a><div><h1>PDF 工具</h1><div class="sub">图片合并 · 指定页转图片 · 加水印小样 · 编辑删水印 · 服务器免费 AI</div></div><span class="themePick"><span class="themePickLab">主题</span><button type="button" class="themeDot" data-theme-val="white" title="白色主题" aria-label="白色主题" style="background:#ffffff;border-color:#c9d2de"></button><button type="button" class="themeDot" data-theme-val="black" title="黑色主题" aria-label="黑色主题" style="background:#1d2027;border-color:#1d2027"></button><button type="button" class="themeDot" data-theme-val="blue" title="蓝色主题" aria-label="蓝色主题" style="background:#3b82f6;border-color:#3b82f6"></button><button type="button" class="themeDot" data-theme-val="green" title="绿色主题" aria-label="绿色主题" style="background:#22c55e;border-color:#22c55e"></button><button type="button" class="themeDot" data-theme-val="purple" title="紫色主题" aria-label="紫色主题" style="background:#8b5cf6;border-color:#8b5cf6"></button><button type="button" class="themeDot" data-theme-val="pink" title="粉色主题" aria-label="粉色主题" style="background:#ec4899;border-color:#ec4899"></button><button type="button" class="themeDot" data-theme-val="warm" title="暖黄主题" aria-label="暖黄主题" style="background:#f59e0b;border-color:#f59e0b"></button><span class="themePickName" id="pdfThemeName">白色</span><select id="pdfTheme" aria-label="PDF工具主题" style="display:none"><option value="white">白色</option><option value="black">黑色</option><option value="blue">蓝色</option><option value="green">绿色</option><option value="purple">紫色</option><option value="pink">粉色</option><option value="warm">暖黄</option></select></span></header>
+<main>
+<div class="tabs">
+<button data-tab="Img" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>图片合并 PDF</button>
+<button data-tab="Pdf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>PDF 转图片</button>
+<button data-tab="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/><path d="M8.12 8.12L12 12"/></svg>PDF 编辑 / 删水印</button>
+<button data-tab="Wm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z"/><path d="M9 12l2 2 4-4"/></svg>加水印小样</button>
+</div>
+<div id="status"></div>
+<div class="progressWrap" id="progressWrap"><div class="progressTrack"><div class="progressBar" id="progressBar"></div></div><span id="progressText"></span><button class="btn small" id="cancelTask">取消</button></div>
+
+<section id="panelImg" class="panel">
+<div class="drop" id="dropImg"><b>点这里选图片</b><p>可多选、拖进来、粘贴（Ctrl+V）。JPG / PNG / WebP 等都行，缩略图可拖拽排序。</p></div>
+<input type="file" id="fileImg" accept="image/*" multiple hidden>
+<div class="row">
+<label>页面 <select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option><option value="orig">跟图片一样大</option></select></label>
+<label>方向 <select id="orient"><option value="auto">自动</option><option value="portrait">竖版</option><option value="landscape">横版</option></select></label>
+<label>边距(pt) <input type="number" id="margin" value="36" min="0" max="200" style="width:82px"></label>
+<label>排版 <select id="fit"><option value="contain">保持比例整张放入</option><option value="fill">铺满裁边</option><option value="stretch">铺满拉伸</option></select></label>
+<label class="check"><input type="checkbox" id="savePicker"> 保存时选位置</label>
+</div>
+<div class="row"><button class="btn" id="clearImg">清空</button><button class="btn primary" id="makePdf" disabled>生成 PDF 并下载</button><span class="hint" id="imgCount">还没选图片</span></div>
+<div class="grid" id="imgGrid"></div>
+</section>
+
+<section id="panelPdf" class="panel hidden">
+<div class="drop" id="dropPdf"><b>点这里选 PDF</b><p>也可拖进来。扫描件、图片型 PDF、老照片 / 遗像 / 修复文件 PDF 都可转换；加密 PDF 会提示输入打开密码，知道密码可点下方「去密码保存」另存无密码版。</p></div>
+<input type="file" id="filePdf" accept="application/pdf,.pdf" hidden>
+<div class="hint" style="line-height:1.75;margin:12px 0">
+📌 输入规则：①单页直接输数字，如【6】；②连续区间输【起始-结束】，如【4-8】；③零散多页用英文逗号分隔，如【2,5,7,10】；也可混写【2,4-8,10】。<br>
+📌 普通转换在本机浏览器运行，PDF 文件不会上传服务器；只有主动点“服务器 AI”时，才会上传当前页图片识别。<br>
+📌 勾选下方“加水印小样”，转换后的图片可直接发客户看样；不勾选下载的就是原图。
+</div>
+<div class="row">
+<label>格式 <select id="outFmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></label>
+<label>清晰度 <select id="outScale"><option value="1">普通</option><option value="2" selected>清晰（2倍）</option><option value="3">高清（3倍）</option><option value="4">超清（4倍）</option></select></label>
+<label>画质 <select id="outQuality"><option value="0.82">省空间</option><option value="0.92" selected>高质量</option><option value="0.98">最高</option></select></label>
+<label>指定页 <input type="text" id="pageRange" placeholder="6 或 4-8 或 2,5,7,10" size="20"></label>
+<button class="btn" id="applyRange">按指定页勾选</button>
+<button class="btn primary" id="dlRange">按指定页直接下载</button>
+</div>
+<div class="row">
+<label class="check"><input type="checkbox" id="imgWatermark"> 转换图片加水印小样</label>
+<label>水印文字 <input type="text" id="imgWatermarkText" value="小样" placeholder="如 小样 / 样稿 / 店名" size="16" maxlength="30"></label>
+<label>水印样式 <select id="imgWatermarkStyle"><option value="tile" selected>斜向平铺</option><option value="center">居中大字</option><option value="corner">右下角</option></select></label>
+<span class="hint">接单发样时勾选；正式交付时取消勾选，重新下载原图。</span><button class="btn small" id="goWm" type="button">打开加水印工具（可调透明度/大小/角度/Logo）</button>
+</div>
+<div class="row"><button class="btn" id="selAll">全选</button><button class="btn" id="selNone">全不选</button><button class="btn" id="selInv">反选</button>
+<button class="btn primary" id="dlPages" disabled>下载选中页</button><button class="btn" id="unlockPdf" disabled title="输入正确打开密码打开后，另存一份不用密码的 PDF">去密码保存</button><span class="hint" id="pdfInfo">还没选 PDF</span></div>
+<div class="grid" id="pdfGrid"></div>
+</section>
+
+<section id="panelEdit" class="panel hidden">
+<div class="drop" id="dropEdit"><b>点这里选 PDF 编辑</b><p>可多选合并；之后还能追加合并。框选二维码 / 水印删除，可同位置批量删多页。</p></div>
+<input type="file" id="fileEdit" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fileAppendPdf" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fileStamp" accept="image/*" hidden>
+<div class="row">
+<button class="btn" id="appendPdf" disabled>追加合并 PDF</button>
+<button class="btn" id="undoEdit" disabled title="撤销上一步 (Ctrl+Z)">↩ 撤销</button>
+<button class="btn" id="redoEdit" disabled title="重做 (Ctrl+Y)">↪ 重做</button>
+<button class="btn" id="prevEditPage" disabled>上一页</button>
+<button class="btn" id="nextEditPage" disabled>下一页</button>
+<button class="btn" id="backEditTop" title="回到编辑区顶部">返回顶部</button>
+<button class="btn" id="exportEdit" disabled>导出编辑后 PDF</button>
+<button class="btn" id="exportSelectedPdf" disabled>选中页拆成 PDF</button>
+<label>导出方式 <select id="editExportMode"><option value="vector">保留原页（清晰）</option><option value="compress">压缩成图片页</option></select></label>
+<label>压缩档 <select id="compressLevel"><option value="small">更小</option><option value="mid" selected>均衡</option><option value="high">更清晰</option></select></label>
+<span class="hint" id="editInfo">还没选 PDF</span>
+</div>
+<div class="editLayout">
+<div class="editThumbs" id="editThumbs"></div>
+<div>
+<div class="toolGrid" id="toolGrid">
+<button class="toolbtn on" data-tool="erase">⬜ 框选删除</button>
+<button class="toolbtn" data-tool="text">T 加文字</button>
+<button class="toolbtn" data-tool="pen">&#9998; 涂鸦</button>
+<button class="toolbtn" data-tool="highlight">&#9646; 高亮</button>
+<button class="toolbtn" data-tool="rect">▭ 画框</button>
+<button class="toolbtn" data-tool="stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>图片章</button>
+</div>
+<div class="row">
+<label>删除范围 <select id="eraseScope"><option value="current">只删当前页</option><option value="selected">删勾选页同位置</option><option value="all">删全部页同位置</option></select></label>
+<label>补色 <select id="eraseFillMode"><option value="auto">自动取周围纸色</option><option value="white">纯白</option><option value="custom">自选颜色</option></select></label>
+<input type="color" id="editColor" value="#e11d48" title="文字/涂鸦/自选补色">
+<label>文字 <input type="text" id="editText" placeholder="点页面放置" size="14"></label>
+<label>字号 <input type="number" id="editFontSize" value="28" min="10" max="120" style="width:76px"></label>
+<button class="btn small" id="chooseStamp">选图片章</button>
+<button class="btn small" id="clearAnns">清当前页编辑</button>
+</div>
+<div class="stageShell"><div class="stage" id="editStage"><canvas id="editBase"></canvas><canvas id="editOverlay"></canvas></div><div class="hint" id="stageHint">打开 PDF 后，在页面上拖框删除二维码 / 水印。</div></div>
+<div class="annList" id="annList"></div>
+<div class="row">
+<label class="check"><input type="checkbox" id="addPageNumbers"> 导出加页码</label>
+<label>页脚文字 <input type="text" id="footerText" placeholder="可留空" size="14"></label>
+<label>水印文字 <input type="text" id="watermarkText" placeholder="如 内部资料" size="14"></label>
+</div>
+<div class="aiBox">
+<b>服务器免费 AI</b>
+<div class="hint">模型在 Cloudflare 服务器运行，不用填 key。点 AI 时当前页图片会上传到服务器识别；普通编辑不上传。直接使用，不用密码。</div>
+<div class="row">
+<button class="btn ai" id="aiLocate" disabled>AI 找二维码 / 水印</button>
+<button class="btn ai" id="aiOcr" disabled>AI OCR 当前页</button>
+<button class="btn ai" id="aiOcrSelected" disabled>AI OCR 勾选页</button>
+<button class="btn" id="applyAiBoxes" disabled>按 AI 框删除</button>
+<button class="btn" id="clearAiBoxes" disabled>清 AI 框</button>
+</div>
+<div class="row"><label style="flex:1">问这一页 <input type="text" id="aiQuestion" placeholder="如：总结这一页，列出关键数字" style="width:min(520px,100%)"></label><button class="btn ai" id="aiAsk" disabled>AI 回答</button></div>
+<textarea id="aiResult" placeholder="AI OCR / 回答结果会出现在这里，可复制或下载 TXT"></textarea>
+<div class="row"><button class="btn small" id="copyAi">复制结果</button><button class="btn small" id="downloadAi">下载 TXT</button><span class="hint">免费额度用完会明确提示，不扣费。</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="panelWm" class="panel hidden">
+<div class="drop" id="dropWm"><b>点这里选图片或 PDF 加水印</b><p>可多选、拖进来、粘贴图片（Ctrl+V）。转换后的图片、老照片 / 遗像 / 修复图、PDF 指定页都可批量生成小样；原文件不会被改动。</p></div>
+<input type="file" id="fileWm" accept="image/*,application/pdf,.pdf" multiple hidden>
+<input type="file" id="fileWmLogo" accept="image/*" hidden>
+<div class="hint" style="line-height:1.75;margin:12px 0">
+📌 PDF 指定页规则：①单页直接输数字，如【6】；②连续区间输【起始-结束】，如【4-8】；③零散多页用英文逗号分隔，如【2,5,7,10】；也可混写【2,4-8,10】；留空 = 全部页。<br>
+📌 先调好文字/样式看右边实时预览，再批量下载；正式交付时下载不带水印的原图即可。
+</div>
+<div class="wmLayout">
+<div class="wmControls">
+<div class="row">
+<label>水印内容 <select id="wmMode"><option value="text">文字</option><option value="logo">Logo 图片</option><option value="both">文字 + Logo</option></select></label>
+<label>文字 <input type="text" id="wmText" value="小样" placeholder="如 小样 / 样稿 / 店名 / 电话" size="18" maxlength="60"></label>
+<button class="btn small wmPreset" type="button" data-t="小样">小样</button>
+<button class="btn small wmPreset" type="button" data-t="样稿">样稿</button>
+<button class="btn small wmPreset" type="button" data-t="预览图">预览图</button>
+<button class="btn small wmPreset" type="button" data-t="请勿转发">请勿转发</button>
+</div>
+<div class="row wmIdBox">
+<div style="margin-bottom:8px"><b>身份证 / 证件水印预设</b> <span class="hint">点一下自动改成斜向平铺、浅灰半透明，覆盖证件照和号码区域，防盗用；文字还能在上面改。</span></div>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="仅供办理银行业务使用，其他用途无效">仅供银行业务</button>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="仅供办理社保业务使用，其他用途无效">仅供社保业务</button>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="仅供入职使用，其他用途无效">仅供入职</button>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="仅供租房使用，其他用途无效">仅供租房</button>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="仅供实名认证使用，其他用途无效">仅供实名认证</button>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="复印件无效">复印件无效</button>
+<button class="btn small wmPreset wmIdPreset" type="button" data-t="仅供本次使用，其他用途无效">仅供本次使用</button>
+<div style="margin-top:10px">
+<label>自定义用途 <input type="text" id="wmIdPurpose" placeholder="如 银行开户 / 办理宽带 / 公司入职" size="24" maxlength="24"></label>
+<label class="check"><input type="checkbox" id="wmIdDate" checked> 带今天日期</label>
+<button class="btn small primary" id="wmIdMake" type="button">生成身份证水印</button>
+<span class="hint">生成如：仅供办理银行开户使用（2026-12-26）其他用途无效</span>
+</div>
+<div class="hint" style="margin-top:8px">建议：透明度 20%–30%、大小 80%–100%，水印要压住照片和身份证号码；发给对方前先看预览，号码仍要能核对。原件照片不要直接发。</div>
+</div>
+<div class="row">
+<button class="btn small" id="wmChooseLogo" type="button">选 Logo 图片（透明 PNG 最好）</button>
+<button class="btn small" id="wmClearLogo" type="button" disabled>去掉 Logo</button>
+<span class="hint" id="wmLogoInfo">还没选 Logo</span>
+</div>
+<div class="row">
+<label>样式 <select id="wmStyle"><option value="tile" selected>斜向平铺（防盗图）</option><option value="center">单个大字</option><option value="corner">角落小标</option><option value="strip">底部横条</option></select></label>
+<label>位置 <select id="wmPos"><option value="br" selected>右下角</option><option value="bl">左下角</option><option value="tr">右上角</option><option value="tl">左上角</option><option value="center">正中间</option><option value="bottom">底部居中</option></select></label>
+<label>颜色 <input type="color" id="wmColor" value="#555555"></label>
+<label class="check"><input type="checkbox" id="wmOutline" checked> 白色描边（深浅图都看得清）</label>
+</div>
+<div class="row wmSliders">
+<label>透明度 <input type="range" id="wmOpacity" min="5" max="85" value="28"><span class="wmVal" id="wmOpacityVal">28%</span></label>
+<label>大小 <input type="range" id="wmSize" min="40" max="220" value="100"><span class="wmVal" id="wmSizeVal">100%</span></label>
+<label>角度 <input type="range" id="wmAngle" min="-60" max="60" value="-24"><span class="wmVal" id="wmAngleVal">-24°</span></label>
+<label>平铺间距 <input type="range" id="wmGap" min="60" max="220" value="100"><span class="wmVal" id="wmGapVal">100%</span></label>
+</div>
+<div class="row">
+<label>PDF 指定页 <input type="text" id="wmRange" placeholder="留空全部；6 或 4-8 或 2,5,7,10" size="24"></label>
+<label>PDF 清晰度 <select id="wmScale"><option value="1">普通</option><option value="2" selected>清晰（2倍）</option><option value="3">高清（3倍）</option><option value="4">超清（4倍）</option></select></label>
+<label>图片格式 <select id="wmFmt"><option value="jpg" selected>JPG（发客户小）</option><option value="png">PNG（最清晰）</option><option value="webp">WebP</option></select></label>
+<label>画质 <select id="wmQuality"><option value="0.82">省空间</option><option value="0.92" selected>高质量</option><option value="0.98">最高</option></select></label>
+</div>
+<div class="row">
+<button class="btn primary" id="wmDownload" disabled>下载加水印图片</button>
+<button class="btn" id="wmDownloadPdf" disabled>另存加水印 PDF</button>
+<button class="btn" id="wmClear" disabled>清空文件</button>
+<span class="hint" id="wmInfo">还没选文件</span>
+</div>
+<div class="grid" id="wmGrid"></div>
+</div>
+<div class="wmPreviewBox">
+<div class="hint" style="margin-bottom:8px"><b>实时预览</b>（点左侧文件切换预览，调参数立即变化）</div>
+<div class="stageShell"><canvas id="wmPreview" width="640" height="440" style="max-width:100%;height:auto;background:#fff;border-radius:8px"></canvas><div class="hint" id="wmPreviewHint">选图片或 PDF 后这里显示加水印效果</div></div>
+</div>
+</div>
+</section>
+<p class="hint">说明：图片合并、加水印小样、、PDF 转图片和普通 PDF 编辑都在本机浏览器处理，文件不上传服务器；只有主动点“服务器 AI”按钮时，当前页图片才发送到服务器模型。扫描件、图片型 PDF、老照片 / 遗像 / 修复文件 PDF 都可转换；加密文件需知道打开密码，损坏或特殊字体可能有显示差异。删除框是覆盖补色，适合二维码、水印、页眉页脚；重要文件请保留原件。</p>
+</main>
+<script>
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _createForOfIteratorHelper(e, t) { var _n = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n) { if (Array.isArray(e) || (_n = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n && (e = _n); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n = _n.call(e); }, n: function n() { u = !0; var r = _n.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u) { var r = _n.return; if (null != r && (r = r.call(_n), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
+function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(_typeof(e) + " is not iterable"); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
+function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == _typeof(o) ? o : o + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+var $ = function $(id) {
+    return document.getElementById(id);
+  },
+  setStatus = function setStatus(t) {
+    return $('status').textContent = t;
+  };
+var taskState = null;
+function beginTask(label) {
+  taskState = {
+    cancelled: false
+  };
+  $('progressWrap').classList.add('on');
+  setProgress(0, label);
+}
+function setProgress(pct, label) {
+  $('progressBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  $('progressText').textContent = label || '';
+}
+function endTask() {
+  $('progressWrap').classList.remove('on');
+  taskState = null;
+}
+function checkCancel() {
+  if (taskState && taskState.cancelled) throw new Error('已取消');
+}
+$('cancelTask').onclick = function () {
+  if (taskState) taskState.cancelled = true;
+  setStatus('正在取消…');
+};
+function loadScript(src) {
+  return new Promise(function (res, rej) {
+    if (document.querySelector('script[src="' + src + '"]')) return res();
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = res;
+    s.onerror = function () {
+      return rej(new Error('组件加载失败，检查网络后重试'));
+    };
+    document.head.appendChild(s);
+  });
+}
+function saveBlob(_x, _x2) {
+  return _saveBlob.apply(this, arguments);
+}
+function _saveBlob() {
+  _saveBlob = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee11(blob, name) {
+    var ext, handle, w, a, _t0;
+    return _regenerator().w(function (_context11) {
+      while (1) switch (_context11.p = _context11.n) {
+        case 0:
+          if (!($('savePicker') && $('savePicker').checked && window.showSaveFilePicker)) {
+            _context11.n = 7;
+            break;
+          }
+          _context11.p = 1;
+          ext = (name.split('.').pop() || 'bin').toLowerCase();
+          _context11.n = 2;
+          return showSaveFilePicker({
+            suggestedName: name,
+            types: [{
+              description: '文件',
+              accept: _defineProperty({}, blob.type || 'application/octet-stream', ['.' + ext])
+            }]
+          });
+        case 2:
+          handle = _context11.v;
+          _context11.n = 3;
+          return handle.createWritable();
+        case 3:
+          w = _context11.v;
+          _context11.n = 4;
+          return w.write(blob);
+        case 4:
+          _context11.n = 5;
+          return w.close();
+        case 5:
+          return _context11.a(2);
+        case 6:
+          _context11.p = 6;
+          _t0 = _context11.v;
+          if (!(_t0 && _t0.name === 'AbortError')) {
+            _context11.n = 7;
+            break;
+          }
+          throw new Error('已取消保存');
+        case 7:
+          if (navigator.msSaveBlob) { navigator.msSaveBlob(blob, name); _context11.n = 8; break; }
+          a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            URL.revokeObjectURL(a.href);
+            a.remove();
+          }, 2000);
+        case 8:
+          return _context11.a(2);
+      }
+    }, _callee11, null, [[1, 6]]);
+  }));
+  return _saveBlob.apply(this, arguments);
+}
+function friendlyPdfError(e) {
+  var m = String(e && e.message || e || '');
+  if (/password|encrypted/i.test(m)) return 'PDF 已加密或密码不对';
+  if (/invalid|corrupt|missing|format/i.test(m)) return 'PDF 文件损坏或格式不对';
+  if (/memory|allocation/i.test(m)) return '文件太大，内存不足，请分批处理';
+  return m || '处理失败';
+}
+document.querySelectorAll('[data-tab]').forEach(function (b) {
+  return b.onclick = function () {
+    document.querySelectorAll('[data-tab]').forEach(function (x) {
+      return x.classList.toggle('on', x === b);
+    });
+    ['Img', 'Pdf', 'Edit', 'Wm'].forEach(function (k) {
+      return $('panel' + k).classList.toggle('hidden', k !== b.dataset.tab);
+    });
+  };
+});
+
+/* ---------- 图片合并 PDF ---------- */
+var images = [];
+function renderImages() {
+  var g = $('imgGrid');
+  g.innerHTML = '';
+  images.forEach(function (im, i) {
+    var d = document.createElement('div');
+    d.className = 'card';
+    d.draggable = true;
+    d.innerHTML = '<img alt=""><div class="name"></div><div class="ops"><button data-a="up">←</button><button data-a="down">→</button><button data-a="del">删除</button></div>';
+    d.querySelector('img').src = im.url;
+    d.querySelector('.name').textContent = i + 1 + '. ' + im.file.name;
+    d.ondragstart = function (e) {
+      return e.dataTransfer.setData('text/plain', String(i));
+    };
+    d.ondragover = function (e) {
+      return e.preventDefault();
+    };
+    d.ondrop = function (e) {
+      e.preventDefault();
+      var from = +e.dataTransfer.getData('text/plain');
+      if (Number.isInteger(from) && from !== i) {
+        var _images$splice = images.splice(from, 1),
+          _images$splice2 = _slicedToArray(_images$splice, 1),
+          it = _images$splice2[0];
+        images.splice(i, 0, it);
+        renderImages();
+      }
+    };
+    d.querySelectorAll('button').forEach(function (b) {
+      return b.onclick = function () {
+        if (b.dataset.a === 'del') {
+          URL.revokeObjectURL(im.url);
+          images.splice(i, 1);
+        }
+        if (b.dataset.a === 'up' && i > 0) {
+          var _ref = [images[i], images[i - 1]];
+          images[i - 1] = _ref[0];
+          images[i] = _ref[1];
+        }
+        if (b.dataset.a === 'down' && i < images.length - 1) {
+          var _ref2 = [images[i], images[i + 1]];
+          images[i + 1] = _ref2[0];
+          images[i] = _ref2[1];
+        }
+        renderImages();
+      };
+    });
+    g.appendChild(d);
+  });
+  $('imgCount').textContent = images.length ? '共 ' + images.length + ' 张，顺序就是 PDF 页序，可拖拽排序' : '还没选图片';
+  $('makePdf').disabled = !images.length;
+}
+function addImages(files) {
+  var added = 0,
+    dup = 0,
+    invalid = 0;
+  _toConsumableArray(files).forEach(function (f) {
+    if (!f.type.startsWith('image/') || !f.size) {
+      invalid++;
+      return;
+    }
+    if (images.some(function (x) {
+      return x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified;
+    })) {
+      dup++;
+      return;
+    }
+    images.push({
+      file: f,
+      url: URL.createObjectURL(f)
+    });
+    added++;
+  });
+  renderImages();
+  setStatus('已添加 ' + added + ' 张' + (dup ? '，重复跳过 ' + dup + ' 张' : '') + (invalid ? '，无效跳过 ' + invalid + ' 个' : ''));
+}
+$('dropImg').onclick = function () {
+  return $('fileImg').click();
+};
+$('fileImg').onchange = function (e) {
+  return addImages(e.target.files);
+};
+$('clearImg').onclick = function () {
+  images.forEach(function (i) {
+    return URL.revokeObjectURL(i.url);
+  });
+  images = [];
+  renderImages();
+  setStatus('');
+};
+document.addEventListener('paste', function (e) {
+  if (!$('panelImg').classList.contains('hidden')) addImages(e.clipboardData.files);
+});
+function imageBytes(_x3) {
+  return _imageBytes.apply(this, arguments);
+}
+function _imageBytes() {
+  _imageBytes = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee12(file) {
+    var bmp, c, x, blob, _t1, _t10, _t11;
+    return _regenerator().w(function (_context12) {
+      while (1) switch (_context12.n) {
+        case 0:
+          if (!(file.type === 'image/jpeg' || file.type === 'image/png')) {
+            _context12.n = 2;
+            break;
+          }
+          _context12.n = 1;
+          return file.arrayBuffer();
+        case 1:
+          _t1 = _context12.v;
+          _t10 = file.type;
+          return _context12.a(2, {
+            bytes: _t1,
+            type: _t10
+          });
+        case 2:
+          _context12.n = 3;
+          return createImageBitmap(file);
+        case 3:
+          bmp = _context12.v;
+          c = document.createElement('canvas');
+          c.width = bmp.width;
+          c.height = bmp.height;
+          x = c.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(bmp, 0, 0);
+          _context12.n = 4;
+          return new Promise(function (r) {
+            return c.toBlob(r, 'image/jpeg', .92);
+          });
+        case 4:
+          blob = _context12.v;
+          _context12.n = 5;
+          return blob.arrayBuffer();
+        case 5:
+          _t11 = _context12.v;
+          return _context12.a(2, {
+            bytes: _t11,
+            type: 'image/jpeg'
+          });
+      }
+    }, _callee12);
+  }));
+  return _imageBytes.apply(this, arguments);
+}
+$('makePdf').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+  var doc, sizes, margin, i, _yield$imageBytes, bytes, type, img, pw, ph, _sizes$$$value, land, _ref4, page, aw, ah, w, h, s, _t, _t2, _t3, _t4, _t5, _t6, _t7;
+  return _regenerator().w(function (_context) {
+    while (1) switch (_context.p = _context.n) {
+      case 0:
+        _context.p = 0;
+        $('makePdf').disabled = true;
+        beginTask('正在生成 PDF…');
+        _context.n = 1;
+        return loadScript('assets/pdf-lib.min.js');
+      case 1:
+        _context.n = 2;
+        return window.PDFLib.PDFDocument.create();
+      case 2:
+        doc = _context.v;
+        sizes = {
+          a4: [595.28, 841.89],
+          letter: [612, 792]
+        }, margin = Math.max(0, Math.min(200, +$('margin').value || 0));
+        i = 0;
+      case 3:
+        if (!(i < images.length)) {
+          _context.n = 10;
+          break;
+        }
+        checkCancel();
+        setProgress(i / images.length * 100, '处理第 ' + (i + 1) + ' / ' + images.length + ' 张');
+        _context.n = 4;
+        return imageBytes(images[i].file);
+      case 4:
+        _yield$imageBytes = _context.v;
+        bytes = _yield$imageBytes.bytes;
+        type = _yield$imageBytes.type;
+        if (!(type === 'image/png')) {
+          _context.n = 6;
+          break;
+        }
+        _context.n = 5;
+        return doc.embedPng(bytes);
+      case 5:
+        _t = _context.v;
+        _context.n = 8;
+        break;
+      case 6:
+        _context.n = 7;
+        return doc.embedJpg(bytes);
+      case 7:
+        _t = _context.v;
+      case 8:
+        img = _t;
+        pw = void 0, ph = void 0;
+        if ($('pageSize').value === 'orig') {
+          pw = img.width;
+          ph = img.height;
+        } else {
+          _sizes$$$value = _slicedToArray(sizes[$('pageSize').value], 2);
+          pw = _sizes$$$value[0];
+          ph = _sizes$$$value[1];
+          land = $('orient').value === 'landscape' || $('orient').value === 'auto' && img.width > img.height;
+          if (land) {
+            _ref4 = [ph, pw];
+            pw = _ref4[0];
+            ph = _ref4[1];
+          }
+        }
+        page = doc.addPage([pw, ph]), aw = Math.max(10, pw - margin * 2), ah = Math.max(10, ph - margin * 2);
+        w = void 0, h = void 0;
+        if ($('fit').value === 'stretch') {
+          w = aw;
+          h = ah;
+        } else {
+          s = $('fit').value === 'fill' ? Math.max(aw / img.width, ah / img.height) : Math.min(aw / img.width, ah / img.height);
+          w = img.width * s;
+          h = img.height * s;
+        }
+        page.drawImage(img, {
+          x: (pw - w) / 2,
+          y: (ph - h) / 2,
+          width: w,
+          height: h
+        });
+      case 9:
+        i++;
+        _context.n = 3;
+        break;
+      case 10:
+        setProgress(100, '保存中');
+        _t2 = saveBlob;
+        _t3 = Blob;
+        _context.n = 11;
+        return doc.save();
+      case 11:
+        _t4 = _context.v;
+        _t5 = [_t4];
+        _t6 = {
+          type: 'application/pdf'
+        };
+        _context.n = 12;
+        return _t2(new _t3(_t5, _t6), '图片合并.pdf');
+      case 12:
+        setStatus('✅ PDF 已生成，共 ' + images.length + ' 页');
+        _context.n = 14;
+        break;
+      case 13:
+        _context.p = 13;
+        _t7 = _context.v;
+        setStatus('❌ ' + _t7.message);
+      case 14:
+        _context.p = 14;
+        endTask();
+        $('makePdf').disabled = !images.length;
+        return _context.f(14);
+      case 15:
+        return _context.a(2);
+    }
+  }, _callee, null, [[0, 13, 14, 15]]);
+}));
+
+/* ---------- PDF 转图片 ---------- */
+var pdfDoc = null,
+  pdfName = 'PDF',
+  pdfBytes = null,
+  pageCount = 0;
+function loadPdfJs() {
+  return _loadPdfJs.apply(this, arguments);
+}
+function _loadPdfJs() {
+  _loadPdfJs = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee13() {
+    return _regenerator().w(function (_context13) {
+      while (1) switch (_context13.n) {
+        case 0:
+          _context13.n = 1;
+          return loadScript('assets/pdf.min.js');
+        case 1:
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.min.js';
+        case 2:
+          return _context13.a(2);
+      }
+    }, _callee13);
+  }));
+  return _loadPdfJs.apply(this, arguments);
+}
+function openPdfJs(_x4) {
+  return _openPdfJs.apply(this, arguments);
+}
+function _openPdfJs() {
+  _openPdfJs = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee14(bytes) {
+    var task;
+    return _regenerator().w(function (_context14) {
+      while (1) switch (_context14.n) {
+        case 0:
+          _context14.n = 1;
+          return loadPdfJs();
+        case 1:
+          task = window.pdfjsLib.getDocument({
+            data: bytes.slice(0)
+          });
+          var pwUsed = '';
+          task.onPassword = function (updatePassword, reason) {
+            var pw = prompt(reason === 2 ? '密码不对，再输入 PDF 打开密码' : '这个 PDF 已加密，输入打开密码');
+            if (pw === null) task.destroy();else { pwUsed = pw; updatePassword(pw); }
+          };
+          return _context14.a(2, task.promise.then(function (doc) { doc._passwordUsed = !!pwUsed; return doc; }));
+      }
+    }, _callee14);
+  }));
+  return _openPdfJs.apply(this, arguments);
+}
+function selectedPages() {
+  return _toConsumableArray(document.querySelectorAll('.pagePick:checked')).map(function (c) {
+    return +c.value;
+  });
+}
+function refreshPdfBtn() {
+  var n = selectedPages().length;
+  $('dlPages').disabled = !n;
+  $('dlPages').textContent = n ? '下载选中 ' + n + ' 页' : '下载选中页';
+  document.querySelectorAll('#pdfGrid .card').forEach(function (c) {
+    return c.classList.toggle('sel', c.querySelector('.pagePick').checked);
+  });
+}
+function renderThumb(_x5, _x6, _x7, _x8) {
+  return _renderThumb.apply(this, arguments);
+}
+function _renderThumb() {
+  _renderThumb = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee15(doc, p, canvas, scale) {
+    var page, vp, x;
+    return _regenerator().w(function (_context15) {
+      while (1) switch (_context15.n) {
+        case 0:
+          _context15.n = 1;
+          return doc.getPage(p);
+        case 1:
+          page = _context15.v;
+          vp = page.getViewport({
+            scale: scale || .35
+          });
+          canvas.width = Math.max(1, Math.round(vp.width));
+          canvas.height = Math.max(1, Math.round(vp.height));
+          x = canvas.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, canvas.width, canvas.height);
+          _context15.n = 2;
+          return page.render({
+            canvasContext: x,
+            viewport: vp
+          }).promise;
+        case 2:
+          return _context15.a(2);
+      }
+    }, _callee15);
+  }));
+  return _renderThumb.apply(this, arguments);
+}
+function openPdf(_x9) {
+  return _openPdf.apply(this, arguments);
+}
+function _openPdf() {
+  _openPdf = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee16(file) {
+    var g, observer, _loop, p, _t12, _t13;
+    return _regenerator().w(function (_context17) {
+      while (1) switch (_context17.p = _context17.n) {
+        case 0:
+          _context17.p = 0;
+          setStatus('正在打开 PDF…');
+          pdfName = file.name.replace(/\.pdf$/i, '') || 'PDF';
+          _t12 = openPdfJs;
+          $('unlockPdf').disabled = true;
+          _context17.n = 1;
+          return file.arrayBuffer();
+        case 1:
+          pdfBytes = _context17.v;
+          _context17.n = 2;
+          return _t12(pdfBytes);
+        case 2:
+          pdfDoc = _context17.v;
+          pageCount = pdfDoc.numPages;
+          g = $('pdfGrid');
+          g.innerHTML = '';
+          $('pdfInfo').textContent = file.name + '，共 ' + pageCount + ' 页，勾选要下载的页';
+          observer = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                observer.unobserve(en.target);
+                renderThumb(pdfDoc, +en.target.dataset.page, en.target.querySelector('canvas')).catch(function () {});
+              }
+            });
+          }, {
+            rootMargin: '500px'
+          }) : null;
+          _loop = /*#__PURE__*/_regenerator().m(function _loop(p) {
+            var d;
+            return _regenerator().w(function (_context16) {
+              while (1) switch (_context16.n) {
+                case 0:
+                  d = document.createElement('div');
+                  d.className = 'card';
+                  d.dataset.page = p;
+                  d.innerHTML = '<canvas></canvas><label class="pick"><input type="checkbox" class="pagePick" value="' + p + '">第 ' + p + ' 页</label><div class="ops"><button>下载本页</button></div>';
+                  g.appendChild(d);
+                  d.querySelector('.pagePick').onchange = refreshPdfBtn;
+                  d.querySelector('button').onclick = function () {
+                    return downloadPages([p]);
+                  };
+                  if (!(p <= 24 || !observer)) {
+                    _context16.n = 2;
+                    break;
+                  }
+                  _context16.n = 1;
+                  return renderThumb(pdfDoc, p, d.querySelector('canvas'));
+                case 1:
+                  _context16.n = 3;
+                  break;
+                case 2:
+                  observer.observe(d);
+                case 3:
+                  return _context16.a(2);
+              }
+            }, _loop);
+          });
+          p = 1;
+        case 3:
+          if (!(p <= pageCount)) {
+            _context17.n = 5;
+            break;
+          }
+          return _context17.d(_regeneratorValues(_loop(p)), 4);
+        case 4:
+          p++;
+          _context17.n = 3;
+          break;
+        case 5:
+          $('unlockPdf').disabled = false;
+          setStatus(pdfDoc._passwordUsed ? '✅ 已用密码打开，可点「去密码保存」另存无密码版' : '✅ 预览已生成，勾选页面后点下载');
+          refreshPdfBtn();
+          _context17.n = 7;
+          break;
+        case 6:
+          _context17.p = 6;
+          _t13 = _context17.v;
+          setStatus('❌ 打开失败：' + friendlyPdfError(_t13));
+        case 7:
+          return _context17.a(2);
+      }
+    }, _callee16, null, [[0, 6]]);
+  }));
+  return _openPdf.apply(this, arguments);
+}
+
+function watermarkSuffix() {
+  var b = $('imgWatermark');
+  return b && b.checked ? '-水印小样' : '';
+}
+function drawImageWatermark(c) {
+  var box = $('imgWatermark');
+  if (!box || !box.checked) return false;
+  var text = String($('imgWatermarkText').value || '').replace(/^\s+|\s+$/g, '') || '小样';
+  var style = $('imgWatermarkStyle').value;
+  var x = c.getContext('2d');
+  var w = c.width, h = c.height;
+  var fontFamily = '"Microsoft YaHei","PingFang SC",sans-serif';
+  x.save();
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  if (style === 'center') {
+    var fs = Math.max(36, Math.round(Math.min(w, h) * 0.14));
+    x.globalAlpha = 0.30;
+    x.font = '700 ' + fs + 'px ' + fontFamily;
+    while (fs > 18 && x.measureText(text).width > Math.min(w, h) * 0.92) {
+      fs = Math.round(fs * 0.88);
+      x.font = '700 ' + fs + 'px ' + fontFamily;
+    }
+    x.translate(w / 2, h / 2);
+    x.rotate(-0.42);
+    x.lineWidth = Math.max(2, Math.round(fs / 28));
+    x.strokeStyle = 'rgba(255,255,255,0.75)';
+    x.fillStyle = '#555555';
+    x.strokeText(text, 0, 0);
+    x.fillText(text, 0, 0);
+  } else if (style === 'corner') {
+    var fs2 = Math.max(20, Math.round(Math.min(w, h) * 0.038));
+    x.font = '700 ' + fs2 + 'px ' + fontFamily;
+    while (fs2 > 12 && x.measureText(text).width > w * 0.82) {
+      fs2 = Math.round(fs2 * 0.88);
+      x.font = '700 ' + fs2 + 'px ' + fontFamily;
+    }
+    var tw = x.measureText(text).width;
+    var pad = Math.round(fs2 * 0.65);
+    var bw = tw + pad * 2;
+    var bh = fs2 + pad * 1.25;
+    var bx = w - bw - Math.round(fs2 * 0.7);
+    var by = h - bh - Math.round(fs2 * 0.7);
+    x.globalAlpha = 0.58;
+    x.fillStyle = '#000000';
+    x.fillRect(bx, by, bw, bh);
+    x.globalAlpha = 0.96;
+    x.fillStyle = '#ffffff';
+    x.fillText(text, bx + bw / 2, by + bh / 2 + 1);
+  } else {
+    var base = Math.max(24, Math.round(Math.min(w, h) * 0.055));
+    x.globalAlpha = 0.28;
+    x.font = '700 ' + base + 'px ' + fontFamily;
+    var tw2 = x.measureText(text).width;
+    var stepX = Math.max(tw2 + base * 2.2, base * 5);
+    var stepY = base * 3.4;
+    var diag = Math.sqrt(w * w + h * h);
+    x.translate(w / 2, h / 2);
+    x.rotate(-0.42);
+    x.lineWidth = Math.max(1, Math.round(base / 30));
+    x.strokeStyle = 'rgba(255,255,255,0.70)';
+    x.fillStyle = '#555555';
+    var row = 0;
+    for (var yy = -diag / 2; yy <= diag / 2; yy += stepY) {
+      var offset = row % 2 ? stepX / 2 : 0;
+      for (var xx = -diag / 2 - stepX; xx <= diag / 2 + stepX; xx += stepX) {
+        x.strokeText(text, xx + offset, yy);
+        x.fillText(text, xx + offset, yy);
+      }
+      row++;
+    }
+  }
+  x.restore();
+  return true;
+}
+function renderPageBlob(_x0) {
+  return _renderPageBlob.apply(this, arguments);
+}
+function _renderPageBlob() {
+  _renderPageBlob = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee17(p) {
+    var page, vp, c, x, fmt, mime, blob;
+    return _regenerator().w(function (_context18) {
+      while (1) switch (_context18.n) {
+        case 0:
+          _context18.n = 1;
+          return pdfDoc.getPage(p);
+        case 1:
+          page = _context18.v;
+          vp = page.getViewport({
+            scale: +$('outScale').value
+          });
+          c = document.createElement('canvas');
+          c.width = Math.round(vp.width);
+          c.height = Math.round(vp.height);
+          x = c.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, c.width, c.height);
+          _context18.n = 2;
+          return page.render({
+            canvasContext: x,
+            viewport: vp
+          }).promise;
+        case 2:
+          drawImageWatermark(c);
+          fmt = $('outFmt').value, mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
+          _context18.n = 3;
+          return new Promise(function (r) {
+            return c.toBlob(r, mime, +$('outQuality').value);
+          });
+        case 3:
+          blob = _context18.v;
+          if (blob) {
+            _context18.n = 4;
+            break;
+          }
+          throw new Error('浏览器不支持这个图片格式');
+        case 4:
+          return _context18.a(2, {
+            blob: blob,
+            ext: blob.type === 'image/webp' ? 'webp' : blob.type === 'image/jpeg' ? 'jpg' : 'png'
+          });
+      }
+    }, _callee17);
+  }));
+  return _renderPageBlob.apply(this, arguments);
+}
+function downloadPages(_x1) {
+  return _downloadPages.apply(this, arguments);
+}
+function _downloadPages() {
+  _downloadPages = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee18(pages) {
+    var _yield$renderPageBlob, blob, ext, zip, i, _yield$renderPageBlob2, _blob, _ext, _t14, _t15;
+    return _regenerator().w(function (_context19) {
+      while (1) switch (_context19.p = _context19.n) {
+        case 0:
+          if (pages.length) {
+            _context19.n = 1;
+            break;
+          }
+          return _context19.a(2);
+        case 1:
+          _context19.p = 1;
+          $('dlPages').disabled = true;
+          beginTask('正在导出…');
+          if (!(pages.length === 1)) {
+            _context19.n = 4;
+            break;
+          }
+          _context19.n = 2;
+          return renderPageBlob(pages[0]);
+        case 2:
+          _yield$renderPageBlob = _context19.v;
+          blob = _yield$renderPageBlob.blob;
+          ext = _yield$renderPageBlob.ext;
+          _context19.n = 3;
+          return saveBlob(blob, pdfName + '-第' + pages[0] + '页' + watermarkSuffix() + '.' + ext);
+        case 3:
+          setStatus('✅ 第 ' + pages[0] + ' 页已下载' + (watermarkSuffix() ? '（已加水印小样）' : ''));
+          _context19.n = 12;
+          break;
+        case 4:
+          _context19.n = 5;
+          return loadScript('assets/jszip.min.js');
+        case 5:
+          zip = new window.JSZip();
+          i = 0;
+        case 6:
+          if (!(i < pages.length)) {
+            _context19.n = 9;
+            break;
+          }
+          checkCancel();
+          setProgress(i / pages.length * 100, '导出 ' + (i + 1) + ' / ' + pages.length + ' 页');
+          _context19.n = 7;
+          return renderPageBlob(pages[i]);
+        case 7:
+          _yield$renderPageBlob2 = _context19.v;
+          _blob = _yield$renderPageBlob2.blob;
+          _ext = _yield$renderPageBlob2.ext;
+          zip.file(pdfName + '-第' + pages[i] + '页' + watermarkSuffix() + '.' + _ext, _blob);
+        case 8:
+          i++;
+          _context19.n = 6;
+          break;
+        case 9:
+          setProgress(100, '打包中');
+          _t14 = saveBlob;
+          _context19.n = 10;
+          return zip.generateAsync({
+            type: 'blob'
+          });
+        case 10:
+          _context19.n = 11;
+          return _t14(_context19.v, pdfName + '-选中页图片' + watermarkSuffix() + '.zip');
+        case 11:
+          setStatus('✅ ' + pages.length + ' 页已打包下载' + (watermarkSuffix() ? '（已加水印小样）' : ''));
+        case 12:
+          _context19.n = 14;
+          break;
+        case 13:
+          _context19.p = 13;
+          _t15 = _context19.v;
+          setStatus('❌ ' + _t15.message);
+        case 14:
+          _context19.p = 14;
+          endTask();
+          refreshPdfBtn();
+          return _context19.f(14);
+        case 15:
+          return _context19.a(2);
+      }
+    }, _callee18, null, [[1, 13, 14, 15]]);
+  }));
+  return _downloadPages.apply(this, arguments);
+}
+$('dlPages').onclick = function () {
+  return downloadPages(selectedPages());
+};
+$('selAll').onclick = function () {
+  document.querySelectorAll('.pagePick').forEach(function (c) {
+    return c.checked = true;
+  });
+  refreshPdfBtn();
+};
+$('selNone').onclick = function () {
+  document.querySelectorAll('.pagePick').forEach(function (c) {
+    return c.checked = false;
+  });
+  refreshPdfBtn();
+};
+$('selInv').onclick = function () {
+  document.querySelectorAll('.pagePick').forEach(function (c) {
+    return c.checked = !c.checked;
+  });
+  refreshPdfBtn();
+};
+function parsePageRange() {
+  var raw = String($('pageRange').value || '');
+  raw = raw.replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 65248); })
+           .replace(/[，、；;]/g, ',')
+           .replace(/[－—–~～至到]/g, '-');
+  var set = new Set();
+  var bad = [];
+  raw.split(/[\s,]+/).filter(Boolean).forEach(function (part) {
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      var a = +m[1], b = +m[2];
+      var lo = Math.min(a, b), hi = Math.max(a, b);
+      var added = 0;
+      for (var i = lo; i <= hi; i++) {
+        if (i >= 1 && i <= pageCount) { set.add(i); added++; }
+      }
+      if (!added || lo < 1 || hi > pageCount) bad.push(part);
+    } else if (/^\d+$/.test(part)) {
+      if (+part >= 1 && +part <= pageCount) set.add(+part);
+      else bad.push(part);
+    } else {
+      bad.push(part);
+    }
+  });
+  var pages = [];
+  set.forEach(function (n) { pages.push(n); });
+  pages.sort(function (a, b) { return a - b; });
+  return { pages: pages, bad: bad };
+}
+function rangeBadText(bad) {
+  return bad && bad.length ? '；这些没选上（格式不对或超出总页数）：' + bad.join('、') : '';
+}
+function applyPageRange() {
+  if (!pdfDoc || !pageCount) {
+    setStatus('❌ 先打开 PDF，再输入指定页。规则：单页【6】，区间【4-8】，多页【2,5,7,10】');
+    return null;
+  }
+  var r = parsePageRange();
+  if (!r.pages.length) {
+    setStatus('❌ 指定页没看懂，原勾选没动。规则：单页【6】，区间【4-8】，多页【2,5,7,10】，也可混写【2,4-8,10】' + rangeBadText(r.bad));
+    return null;
+  }
+  var set = new Set(r.pages);
+  document.querySelectorAll('.pagePick').forEach(function (c) {
+    return c.checked = set.has(+c.value);
+  });
+  refreshPdfBtn();
+  setStatus('已按指定页勾选 ' + r.pages.length + ' 页：第 ' + r.pages.join('、') + ' 页' + rangeBadText(r.bad));
+  return r;
+}
+$('applyRange').onclick = function () { applyPageRange(); };
+$('dlRange').onclick = function () {
+  var r = applyPageRange();
+  if (r && r.pages.length) downloadPages(r.pages);
+};
+$('pageRange').onkeydown = function (e) {
+  if (e.keyCode === 13) {
+    if (e.preventDefault) e.preventDefault();
+    applyPageRange();
+  }
+};
+
+/* ---------- 已知密码去密码保存（本地处理，不上传） ---------- */
+function canvasBlob(c, type, q) {
+  return new Promise(function (res) { c.toBlob(function (b) { res(b); }, type, q); });
+}
+$('unlockPdf').onclick = function () {
+  if (!pdfDoc || !pdfBytes) { setStatus('❌ 先打开 PDF'); return; }
+  var encrypted = !!pdfDoc._passwordUsed;
+  beginTask(encrypted ? '正在生成无密码版…' : '正在另存 PDF…');
+  loadScript('assets/pdf-lib.min.js').then(function () {
+    if (!encrypted) {
+      return window.PDFLib.PDFDocument.load(pdfBytes.slice(0)).then(function (src) {
+        return window.PDFLib.PDFDocument.create().then(function (out) {
+          var idx = [];
+          for (var i = 0; i < src.getPageCount(); i++) idx.push(i);
+          return out.copyPages(src, idx).then(function (pages) {
+            pages.forEach(function (pg) { out.addPage(pg); });
+            return out.save();
+          });
+        });
+      });
+    }
+    /* 加密文件：已用正确密码打开，逐页清晰渲染另存，生成真正无密码 PDF */
+    return window.PDFLib.PDFDocument.create().then(function (out) {
+      var total = pdfDoc.numPages;
+      function one(p) {
+        if (p > total) return Promise.resolve();
+        checkCancel();
+        setProgress((p - 1) / total * 100, '去密码保存第 ' + p + ' / ' + total + ' 页');
+        return pdfDoc.getPage(p).then(function (page) {
+          var vp1 = page.getViewport({ scale: 1 });
+          var scale = Math.min(2.5, 2200 / Math.max(vp1.width, vp1.height));
+          if (scale < 1.5) scale = 1.5;
+          var vp = page.getViewport({ scale: scale });
+          var c = document.createElement('canvas');
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          var x = c.getContext('2d');
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          return page.render({ canvasContext: x, viewport: vp }).promise.then(function () {
+            return canvasBlob(c, 'image/jpeg', 0.92);
+          }).then(function (blob) {
+            return blob.arrayBuffer();
+          }).then(function (buf) {
+            return out.embedJpg(buf);
+          }).then(function (img) {
+            var pg = out.addPage([vp1.width, vp1.height]);
+            pg.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+            return one(p + 1);
+          });
+        });
+      }
+      return one(1).then(function () { return out.save(); });
+    });
+  }).then(function (bytes) {
+    setProgress(100, '保存中');
+    return saveBlob(new Blob([bytes], { type: 'application/pdf' }), pdfName + '-去密码.pdf');
+  }).then(function () {
+    setStatus(encrypted ? '✅ 无密码版已保存（清晰图片版，打开不用密码）' : '✅ 已另存 PDF（原本无密码）');
+  }).catch(function (e) {
+    setStatus('❌ 去密码保存失败：' + friendlyPdfError(e));
+  }).then(function () { endTask(); });
+};
+$('dropPdf').onclick = function () {
+  return $('filePdf').click();
+};
+$('filePdf').onchange = function (e) {
+  if (e.target.files[0]) openPdf(e.target.files[0]);
+};
+
+/* ---------- PDF 编辑 ---------- */
+var editSources = [],
+  editPages = [],
+  currentEdit = 0,
+  selectedEdit = new Set(),
+  editTool = 'erase',
+  pendingAiBoxes = [],
+  stampImage = null,
+  editHistory = [],
+  editRedo = [];
+var nextPageId = 1;
+function editPage() {
+  return editPages[currentEdit] || null;
+}
+function pushHistory() {
+  editHistory.push(JSON.stringify(editPages));
+  if (editHistory.length > 50) editHistory.shift();
+  editRedo = [];
+  refreshEditButtons();
+}
+function refreshEditButtons() {
+  var has = editPages.length > 0;
+  ['appendPdf', 'exportEdit', 'exportSelectedPdf', 'aiLocate', 'aiOcr', 'aiOcrSelected', 'aiAsk'].forEach(function (id) {
+    return $(id).disabled = !has;
+  });
+  $('applyAiBoxes').disabled = !pendingAiBoxes.length;
+  $('clearAiBoxes').disabled = !pendingAiBoxes.length;
+  $('undoEdit').disabled = !editHistory.length;
+  $('redoEdit').disabled = !editRedo.length;
+  $('prevEditPage').disabled = !has || currentEdit <= 0;
+  $('nextEditPage').disabled = !has || currentEdit >= editPages.length - 1;
+  $('editInfo').textContent = has ? '共 ' + editPages.length + ' 页，当前第 ' + (currentEdit + 1) + ' 页，已勾选 ' + selectedEdit.size + ' 页' : '还没选 PDF';
+}
+function loadEditFiles(_x10, _x11) {
+  return _loadEditFiles.apply(this, arguments);
+}
+function _loadEditFiles() {
+  _loadEditFiles = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee19(files, append) {
+    var pdfs, fi, bytes, jsDoc, libDoc, srcIndex, p, _t16;
+    return _regenerator().w(function (_context20) {
+      while (1) switch (_context20.p = _context20.n) {
+        case 0:
+          pdfs = _toConsumableArray(files).filter(function (f) {
+            return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+          });
+          if (pdfs.length) {
+            _context20.n = 1;
+            break;
+          }
+          setStatus('❌ 请选择 PDF 文件');
+          return _context20.a(2);
+        case 1:
+          _context20.p = 1;
+          beginTask('正在打开 PDF…');
+          _context20.n = 2;
+          return loadScript('assets/pdf-lib.min.js');
+        case 2:
+          _context20.n = 3;
+          return loadPdfJs();
+        case 3:
+          if (!append) {
+            editSources = [];
+            editPages = [];
+            selectedEdit.clear();
+            pendingAiBoxes = [];
+            editHistory = [];
+            editRedo = [];
+            currentEdit = 0;
+          } else pushHistory();
+          fi = 0;
+        case 4:
+          if (!(fi < pdfs.length)) {
+            _context20.n = 9;
+            break;
+          }
+          checkCancel();
+          setProgress(fi / pdfs.length * 100, '打开 ' + pdfs[fi].name);
+          _context20.n = 5;
+          return pdfs[fi].arrayBuffer();
+        case 5:
+          bytes = _context20.v;
+          _context20.n = 6;
+          return openPdfJs(bytes);
+        case 6:
+          jsDoc = _context20.v;
+          _context20.n = 7;
+          return window.PDFLib.PDFDocument.load(bytes.slice(0), {
+            ignoreEncryption: true
+          });
+        case 7:
+          libDoc = _context20.v;
+          srcIndex = editSources.length;
+          editSources.push({
+            name: pdfs[fi].name.replace(/\.pdf$/i, '') || 'PDF',
+            bytes: bytes,
+            jsDoc: jsDoc,
+            libDoc: libDoc
+          });
+          for (p = 0; p < jsDoc.numPages; p++) editPages.push({
+            id: nextPageId++,
+            src: srcIndex,
+            pageIndex: p,
+            rotation: 0,
+            anns: []
+          });
+        case 8:
+          fi++;
+          _context20.n = 4;
+          break;
+        case 9:
+          if (currentEdit >= editPages.length) currentEdit = 0;
+          _context20.n = 10;
+          return renderEditThumbs();
+        case 10:
+          _context20.n = 11;
+          return renderCurrentEdit();
+        case 11:
+          setStatus('✅ 已打开，共 ' + editPages.length + ' 页。框选二维码 / 水印即可删除。');
+          _context20.n = 13;
+          break;
+        case 12:
+          _context20.p = 12;
+          _t16 = _context20.v;
+          setStatus('❌ 打开失败：' + friendlyPdfError(_t16));
+        case 13:
+          _context20.p = 13;
+          endTask();
+          refreshEditButtons();
+          return _context20.f(13);
+        case 14:
+          return _context20.a(2);
+      }
+    }, _callee19, null, [[1, 12, 13, 14]]);
+  }));
+  return _loadEditFiles.apply(this, arguments);
+}
+function pageViewport(_x12, _x13) {
+  return _pageViewport.apply(this, arguments);
+}
+function _pageViewport() {
+  _pageViewport = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee20(ep, scale) {
+    var src, page, rotation;
+    return _regenerator().w(function (_context21) {
+      while (1) switch (_context21.n) {
+        case 0:
+          src = editSources[ep.src];
+          _context21.n = 1;
+          return src.jsDoc.getPage(ep.pageIndex + 1);
+        case 1:
+          page = _context21.v;
+          rotation = ((page.rotate || 0) + (ep.rotation || 0)) % 360;
+          return _context21.a(2, {
+            page: page,
+            viewport: page.getViewport({
+              scale: scale || 1,
+              rotation: rotation
+            }),
+            rotation: rotation,
+            src: src
+          });
+      }
+    }, _callee20);
+  }));
+  return _pageViewport.apply(this, arguments);
+}
+function renderEditThumb(_x14, _x15) {
+  return _renderEditThumb.apply(this, arguments);
+}
+function _renderEditThumb() {
+  _renderEditThumb = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee21(ep, canvas) {
+    var _yield$pageViewport2, page, viewport, x;
+    return _regenerator().w(function (_context22) {
+      while (1) switch (_context22.n) {
+        case 0:
+          _context22.n = 1;
+          return pageViewport(ep, .28);
+        case 1:
+          _yield$pageViewport2 = _context22.v;
+          page = _yield$pageViewport2.page;
+          viewport = _yield$pageViewport2.viewport;
+          canvas.width = Math.max(1, Math.round(viewport.width));
+          canvas.height = Math.max(1, Math.round(viewport.height));
+          x = canvas.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, canvas.width, canvas.height);
+          _context22.n = 2;
+          return page.render({
+            canvasContext: x,
+            viewport: viewport
+          }).promise;
+        case 2:
+          drawAnnotations(x, canvas.width, canvas.height, ep.anns, 0, 0, {});
+        case 3:
+          return _context22.a(2);
+      }
+    }, _callee21);
+  }));
+  return _renderEditThumb.apply(this, arguments);
+}
+function renderEditThumbs() {
+  return _renderEditThumbs.apply(this, arguments);
+}
+function _renderEditThumbs() {
+  _renderEditThumbs = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee23() {
+    var g, observer;
+    return _regenerator().w(function (_context24) {
+      while (1) switch (_context24.n) {
+        case 0:
+          g = $('editThumbs');
+          g.innerHTML = '';
+          observer = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                observer.unobserve(en.target);
+                var ep = editPages[+en.target.dataset.i];
+                if (ep) renderEditThumb(ep, en.target.querySelector('canvas')).catch(function () {});
+              }
+            });
+          }, {
+            rootMargin: '400px'
+          }) : null;
+          editPages.forEach(function (ep, i) {
+            var d = document.createElement('div');
+            d.className = 'editThumb' + (i === currentEdit ? ' current' : '');
+            d.dataset.i = i;
+            d.innerHTML = '<canvas></canvas><label class="pick"><input type="checkbox" ' + (selectedEdit.has(ep.id) ? 'checked' : '') + '>第 ' + (i + 1) + ' 页</label><div class="ops"><button data-a="left">←</button><button data-a="right">→</button><button data-a="rot">旋转</button><button data-a="dup">复制</button><button data-a="del">删除</button></div>';
+            d.onclick = function (e) {
+              if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+                currentEdit = i;
+                pendingAiBoxes = [];
+                renderEditThumbs();
+                renderCurrentEdit();
+              }
+            };
+            d.querySelector('input').onchange = function (e) {
+              e.target.checked ? selectedEdit.add(ep.id) : selectedEdit.delete(ep.id);
+              refreshEditButtons();
+            };
+            d.querySelectorAll('button').forEach(function (b) {
+              return b.onclick = /*#__PURE__*/function () {
+                var _ref16 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee22(e) {
+                  var _ref17, _ref18, copy;
+                  return _regenerator().w(function (_context23) {
+                    while (1) switch (_context23.n) {
+                      case 0:
+                        e.stopPropagation();
+                        pushHistory();
+                        if (b.dataset.a === 'del') {
+                          selectedEdit.delete(ep.id);
+                          editPages.splice(i, 1);
+                          currentEdit = Math.max(0, Math.min(currentEdit, editPages.length - 1));
+                        }
+                        if (b.dataset.a === 'left' && i > 0) {
+                          _ref17 = [editPages[i], editPages[i - 1]];
+                          editPages[i - 1] = _ref17[0];
+                          editPages[i] = _ref17[1];
+                          currentEdit = i - 1;
+                        }
+                        if (b.dataset.a === 'right' && i < editPages.length - 1) {
+                          _ref18 = [editPages[i], editPages[i + 1]];
+                          editPages[i + 1] = _ref18[0];
+                          editPages[i] = _ref18[1];
+                          currentEdit = i + 1;
+                        }
+                        if (b.dataset.a === 'rot') ep.rotation = ((ep.rotation || 0) + 90) % 360;
+                        if (b.dataset.a === 'dup') {
+                          copy = JSON.parse(JSON.stringify(ep));
+                          copy.id = nextPageId++;
+                          editPages.splice(i + 1, 0, copy);
+                          currentEdit = i + 1;
+                        }
+                        _context23.n = 1;
+                        return renderEditThumbs();
+                      case 1:
+                        _context23.n = 2;
+                        return renderCurrentEdit();
+                      case 2:
+                        refreshEditButtons();
+                      case 3:
+                        return _context23.a(2);
+                    }
+                  }, _callee22);
+                }));
+                return function (_x37) {
+                  return _ref16.apply(this, arguments);
+                };
+              }();
+            });
+            g.appendChild(d);
+            if (i < 20 || !observer) renderEditThumb(ep, d.querySelector('canvas')).catch(function () {});else observer.observe(d);
+          });
+          refreshEditButtons();
+        case 1:
+          return _context24.a(2);
+      }
+    }, _callee23);
+  }));
+  return _renderEditThumbs.apply(this, arguments);
+}
+function refreshEditThumbCanvases() {
+  document.querySelectorAll('.editThumb').forEach(function (d, i) {
+    var ep = editPages[i];
+    if (ep) renderEditThumb(ep, d.querySelector('canvas')).catch(function () {});
+  });
+}
+function renderCurrentEdit() {
+  return _renderCurrentEdit.apply(this, arguments);
+}
+function _renderCurrentEdit() {
+  _renderCurrentEdit = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee24() {
+    var ep, base, overlay, _x38, _yield$pageViewport3, page, viewport, scale, vp, x;
+    return _regenerator().w(function (_context25) {
+      while (1) switch (_context25.n) {
+        case 0:
+          ep = editPage(), base = $('editBase'), overlay = $('editOverlay');
+          if (ep) {
+            _context25.n = 1;
+            break;
+          }
+          base.width = overlay.width = 640;
+          base.height = overlay.height = 420;
+          _x38 = base.getContext('2d');
+          _x38.fillStyle = '#fff';
+          _x38.fillRect(0, 0, 640, 420);
+          drawOverlay();
+          renderAnnList();
+          refreshEditButtons();
+          return _context25.a(2);
+        case 1:
+          _context25.n = 2;
+          return pageViewport(ep, 1);
+        case 2:
+          _yield$pageViewport3 = _context25.v;
+          page = _yield$pageViewport3.page;
+          viewport = _yield$pageViewport3.viewport;
+          scale = Math.min(1.8, 980 / Math.max(1, viewport.width));
+          vp = page.getViewport({
+            scale: scale,
+            rotation: ((page.rotate || 0) + (ep.rotation || 0)) % 360
+          });
+          base.width = overlay.width = Math.max(1, Math.round(vp.width));
+          base.height = overlay.height = Math.max(1, Math.round(vp.height));
+          x = base.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, base.width, base.height);
+          _context25.n = 3;
+          return page.render({
+            canvasContext: x,
+            viewport: vp
+          }).promise;
+        case 3:
+          $('stageHint').textContent = '当前第 ' + (currentEdit + 1) + ' 页 · ' + editSources[ep.src].name + ' 原第 ' + (ep.pageIndex + 1) + ' 页 · 拖框删除，AI 框为红色虚线，确认后再删。';
+          drawOverlay();
+          renderAnnList();
+          refreshEditButtons();
+        case 4:
+          return _context25.a(2);
+      }
+    }, _callee24);
+  }));
+  return _renderCurrentEdit.apply(this, arguments);
+}
+function drawAnnotations(x, w, h, anns, pageNo, total, opt) {
+  opt = opt || {};
+  (anns || []).forEach(function (a) {
+    x.save();
+    if (a.type === 'erase') {
+      x.fillStyle = a.fill || '#fff';
+      x.fillRect(a.x * w, a.y * h, a.w * w, a.h * h);
+    } else if (a.type === 'rect') {
+      x.strokeStyle = a.color || '#e11d48';
+      x.lineWidth = Math.max(2, (a.width || .004) * w);
+      x.strokeRect(a.x * w, a.y * h, a.w * w, a.h * h);
+    } else if (a.type === 'text') {
+      var size = (a.size || .035) * w;
+      x.font = (a.bold ? '700 ' : '') + size + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      x.fillStyle = a.color || '#e11d48';
+      x.textBaseline = 'top';
+      String(a.text || '').split('\n').forEach(function (line, i) {
+        return x.fillText(line, a.x * w, a.y * h + i * size * 1.25);
+      });
+    } else if (a.type === 'pen' || a.type === 'highlight') {
+      if (a.points && a.points.length) {
+        x.strokeStyle = a.color || '#e11d48';
+        x.globalAlpha = a.type === 'highlight' ? .38 : 1;
+        x.lineWidth = Math.max(2, (a.width || .006) * w);
+        x.lineCap = 'round';
+        x.lineJoin = 'round';
+        x.beginPath();
+        a.points.forEach(function (p, i) {
+          return i ? x.lineTo(p[0] * w, p[1] * h) : x.moveTo(p[0] * w, p[1] * h);
+        });
+        x.stroke();
+      }
+    } else if (a.type === 'image' && a.img) {
+      x.drawImage(a.img, a.x * w, a.y * h, a.w * w, a.h * h);
+    }
+    x.restore();
+  });
+  if (opt.watermark) {
+    x.save();
+    x.translate(w / 2, h / 2);
+    x.rotate(-Math.PI / 6);
+    x.fillStyle = 'rgba(120,130,150,.20)';
+    x.font = '700 ' + Math.max(24, w * .055) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    for (var yy = -h; yy <= h; yy += h * .28) for (var xx = -w; xx <= w; xx += w * .62) x.fillText(opt.watermark, xx, yy);
+    x.restore();
+  }
+  if (opt.pageNumbers || opt.footer) {
+    var label = [opt.footer, opt.pageNumbers ? pageNo + ' / ' + total : ''].filter(Boolean).join('  ');
+    x.save();
+    x.font = '600 ' + Math.max(12, w * .018) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'bottom';
+    var tw = x.measureText(label).width;
+    x.fillStyle = 'rgba(255,255,255,.86)';
+    x.fillRect(w / 2 - tw / 2 - 8, h - Math.max(28, h * .04), tw + 16, Math.max(22, h * .032));
+    x.fillStyle = '#333';
+    x.fillText(label, w / 2, h - Math.max(6, h * .008));
+    x.restore();
+  }
+}
+function drawOverlay(temp) {
+  var ep = editPage(),
+    c = $('editOverlay'),
+    x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height);
+  if (ep) drawAnnotations(x, c.width, c.height, ep.anns, 0, 0, {});
+  pendingAiBoxes.forEach(function (b, i) {
+    x.save();
+    x.strokeStyle = '#ff1744';
+    x.lineWidth = 3;
+    x.setLineDash([8, 5]);
+    x.strokeRect(b.x * c.width, b.y * c.height, b.w * c.width, b.h * c.height);
+    x.setLineDash([]);
+    x.fillStyle = '#ff1744';
+    x.font = '700 14px sans-serif';
+    x.fillText('AI ' + (i + 1) + ' ' + (b.label || ''), b.x * c.width + 4, Math.max(16, b.y * c.height - 5));
+    x.restore();
+  });
+  if (temp) drawAnnotations(x, c.width, c.height, [temp], 0, 0, {});
+}
+function renderAnnList() {
+  var ep = editPage(),
+    g = $('annList');
+  g.innerHTML = '';
+  if (!ep) return;
+  var names = {
+    erase: '删除框',
+    text: '文字',
+    pen: '涂鸦',
+    highlight: '高亮',
+    rect: '画框',
+    image: '图片章'
+  };
+  ep.anns.forEach(function (a, i) {
+    var s = document.createElement('span');
+    s.textContent = i + 1 + '. ' + (names[a.type] || a.type);
+    var b = document.createElement('button');
+    b.textContent = '×';
+    b.title = '删除这一项';
+    b.onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
+          case 0:
+            pushHistory();
+            ep.anns.splice(i, 1);
+            drawOverlay();
+            renderAnnList();
+            refreshEditThumbCanvases();
+            refreshEditButtons();
+          case 1:
+            return _context2.a(2);
+        }
+      }, _callee2);
+    }));
+    s.appendChild(b);
+    g.appendChild(s);
+  });
+}
+function scopePages() {
+  var scope = $('eraseScope').value;
+  if (scope === 'all') return editPages;
+  if (scope === 'selected') {
+    var pages = editPages.filter(function (p) {
+      return selectedEdit.has(p.id);
+    });
+    if (pages.length) return pages;
+    setStatus('没勾选页，先只处理当前页');
+  }
+  return editPage() ? [editPage()] : [];
+}
+function sampleFill(box) {
+  var mode = $('eraseFillMode').value;
+  if (mode === 'white') return '#ffffff';
+  if (mode === 'custom') return $('editColor').value;
+  var c = $('editBase'),
+    x = c.getContext('2d', {
+      willReadFrequently: true
+    });
+  var pts = [];
+  var add = function add(px, py) {
+    px = Math.max(0, Math.min(c.width - 1, Math.round(px)));
+    py = Math.max(0, Math.min(c.height - 1, Math.round(py)));
+    try {
+      var d = x.getImageData(px, py, 1, 1).data;
+      pts.push([d[0], d[1], d[2]]);
+    } catch (_) {}
+  };
+  for (var i = 0; i <= 8; i++) {
+    add((box.x + box.w * i / 8) * c.width, box.y * c.height - 4);
+    add((box.x + box.w * i / 8) * c.width, (box.y + box.h) * c.height + 4);
+    add(box.x * c.width - 4, (box.y + box.h * i / 8) * c.height);
+    add((box.x + box.w) * c.width + 4, (box.y + box.h * i / 8) * c.height);
+  }
+  if (!pts.length) return '#ffffff';
+  pts.sort(function (a, b) {
+    return b[0] + b[1] + b[2] - (a[0] + a[1] + a[2]);
+  });
+  var top = pts.slice(0, Math.max(3, Math.floor(pts.length / 2)));
+  var avg = [0, 1, 2].map(function (k) {
+    return Math.round(top.reduce(function (s, p) {
+      return s + p[k];
+    }, 0) / top.length);
+  });
+  return 'rgb(' + avg.join(',') + ')';
+}
+function addAnnotation(ann, scopeForErase) {
+  pushHistory();
+  var targets = ann.type === 'erase' && scopeForErase ? scopePages() : editPage() ? [editPage()] : [];
+  targets.forEach(function (p) {
+    return p.anns.push(JSON.parse(JSON.stringify(ann)));
+  });
+  drawOverlay();
+  renderAnnList();
+  refreshEditThumbCanvases();
+  refreshEditButtons();
+  setStatus('✅ 已添加' + (ann.type === 'erase' ? '删除框到 ' + targets.length + ' 页' : '编辑'));
+}
+var drag = null;
+function pointerPos(e) {
+  var r = $('editOverlay').getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+    y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))
+  };
+}
+$('editOverlay').addEventListener('pointerdown', /*#__PURE__*/function () {
+  var _ref6 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
+    var p, text, ep, _yield$pageViewport, viewport, w, h;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.n) {
+        case 0:
+          if (editPage()) {
+            _context3.n = 1;
+            break;
+          }
+          return _context3.a(2);
+        case 1:
+          $('editOverlay').setPointerCapture(e.pointerId);
+          p = pointerPos(e);
+          if (!(editTool === 'text')) {
+            _context3.n = 2;
+            break;
+          }
+          text = $('editText').value.trim();
+          if (!text) text = prompt('输入要加的文字') || '';
+          if (text) addAnnotation({
+            type: 'text',
+            x: p.x,
+            y: p.y,
+            text: text,
+            color: $('editColor').value,
+            size: Math.max(10, +$('editFontSize').value || 28) / Math.max(1, $('editOverlay').width),
+            bold: true
+          });
+          return _context3.a(2);
+        case 2:
+          if (!(editTool === 'stamp')) {
+            _context3.n = 5;
+            break;
+          }
+          if (stampImage) {
+            _context3.n = 3;
+            break;
+          }
+          setStatus('先点「选图片章」选一张图片');
+          return _context3.a(2);
+        case 3:
+          ep = editPage();
+          _context3.n = 4;
+          return pageViewport(ep, 1);
+        case 4:
+          _yield$pageViewport = _context3.v;
+          viewport = _yield$pageViewport.viewport;
+          w = .28, h = w * viewport.width / (stampImage.aspect * viewport.height);
+          addAnnotation({
+            type: 'image',
+            x: Math.max(0, p.x - w / 2),
+            y: Math.max(0, p.y - h / 2),
+            w: w,
+            h: h,
+            dataUrl: stampImage.dataUrl
+          });
+          return _context3.a(2);
+        case 5:
+          drag = {
+            start: p,
+            points: [[p.x, p.y]]
+          };
+        case 6:
+          return _context3.a(2);
+      }
+    }, _callee3);
+  }));
+  return function (_x16) {
+    return _ref6.apply(this, arguments);
+  };
+}());
+$('editOverlay').addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  var p = pointerPos(e);
+  if (editTool === 'pen' || editTool === 'highlight') {
+    var last = drag.points[drag.points.length - 1];
+    if (Math.hypot(p.x - last[0], p.y - last[1]) > .002) drag.points.push([p.x, p.y]);
+    drawOverlay({
+      type: editTool,
+      points: drag.points,
+      color: editTool === 'highlight' ? '#facc15' : $('editColor').value,
+      width: editTool === 'highlight' ? .025 : .006
+    });
+  } else {
+    var box = {
+      x: Math.min(drag.start.x, p.x),
+      y: Math.min(drag.start.y, p.y),
+      w: Math.abs(p.x - drag.start.x),
+      h: Math.abs(p.y - drag.start.y)
+    };
+    drawOverlay(editTool === 'erase' ? _objectSpread(_objectSpread({
+      type: 'erase'
+    }, box), {}, {
+      fill: 'rgba(255,23,68,.35)'
+    }) : _objectSpread(_objectSpread({
+      type: 'rect'
+    }, box), {}, {
+      color: $('editColor').value,
+      width: .004
+    }));
+  }
+});
+$('editOverlay').addEventListener('pointerup', function (e) {
+  if (!drag) return;
+  var p = pointerPos(e),
+    start = drag.start,
+    points = drag.points;
+  drag = null;
+  if (editTool === 'pen' || editTool === 'highlight') {
+    if (points.length > 1) addAnnotation({
+      type: editTool,
+      points: points,
+      color: editTool === 'highlight' ? '#facc15' : $('editColor').value,
+      width: editTool === 'highlight' ? .025 : .006
+    });else drawOverlay();
+    return;
+  }
+  var box = {
+    x: Math.min(start.x, p.x),
+    y: Math.min(start.y, p.y),
+    w: Math.abs(p.x - start.x),
+    h: Math.abs(p.y - start.y)
+  };
+  if (box.w < .005 || box.h < .005) {
+    drawOverlay();
+    return;
+  }
+  if (editTool === 'erase') addAnnotation(_objectSpread(_objectSpread({
+    type: 'erase'
+  }, box), {}, {
+    fill: sampleFill(box)
+  }), true);else addAnnotation(_objectSpread(_objectSpread({
+    type: 'rect'
+  }, box), {}, {
+    color: $('editColor').value,
+    width: .004
+  }));
+});
+document.querySelectorAll('#toolGrid .toolbtn').forEach(function (b) {
+  return b.onclick = function () {
+    editTool = b.dataset.tool;
+    document.querySelectorAll('#toolGrid .toolbtn').forEach(function (x) {
+      return x.classList.toggle('on', x === b);
+    });
+    if (editTool === 'stamp' && !stampImage) $('fileStamp').click();
+  };
+});
+$('chooseStamp').onclick = function () {
+  return $('fileStamp').click();
+};
+$('fileStamp').onchange = function (e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      stampImage = {
+        dataUrl: r.result,
+        aspect: img.width / img.height
+      };
+      setStatus('图片章已选，点页面放置');
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+$('clearAnns').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+  var ep;
+  return _regenerator().w(function (_context4) {
+    while (1) switch (_context4.n) {
+      case 0:
+        ep = editPage();
+        if (!(!ep || !ep.anns.length)) {
+          _context4.n = 1;
+          break;
+        }
+        return _context4.a(2);
+      case 1:
+        pushHistory();
+        ep.anns = [];
+        drawOverlay();
+        renderAnnList();
+        refreshEditThumbCanvases();
+        refreshEditButtons();
+      case 2:
+        return _context4.a(2);
+    }
+  }, _callee4);
+}));
+function applyHistoryState(_x17, _x18) {
+  return _applyHistoryState.apply(this, arguments);
+}
+function _applyHistoryState() {
+  _applyHistoryState = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee25(json, msg) {
+    return _regenerator().w(function (_context26) {
+      while (1) switch (_context26.n) {
+        case 0:
+          editPages = JSON.parse(json);
+          currentEdit = Math.max(0, Math.min(currentEdit, editPages.length - 1));
+          selectedEdit = new Set(_toConsumableArray(selectedEdit).filter(function (i) {
+            return i < editPages.length;
+          }));
+          pendingAiBoxes = [];
+          _context26.n = 1;
+          return renderEditThumbs();
+        case 1:
+          _context26.n = 2;
+          return renderCurrentEdit();
+        case 2:
+          refreshEditButtons();
+          setStatus(msg);
+        case 3:
+          return _context26.a(2);
+      }
+    }, _callee25);
+  }));
+  return _applyHistoryState.apply(this, arguments);
+}
+$('undoEdit').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
+  var prev;
+  return _regenerator().w(function (_context5) {
+    while (1) switch (_context5.n) {
+      case 0:
+        prev = editHistory.pop();
+        if (prev) {
+          _context5.n = 1;
+          break;
+        }
+        return _context5.a(2);
+      case 1:
+        editRedo.push(JSON.stringify(editPages));
+        _context5.n = 2;
+        return applyHistoryState(prev, '已撤销一步，可点重做恢复');
+      case 2:
+        return _context5.a(2);
+    }
+  }, _callee5);
+}));
+$('redoEdit').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
+  var nxt;
+  return _regenerator().w(function (_context6) {
+    while (1) switch (_context6.n) {
+      case 0:
+        nxt = editRedo.pop();
+        if (nxt) {
+          _context6.n = 1;
+          break;
+        }
+        return _context6.a(2);
+      case 1:
+        editHistory.push(JSON.stringify(editPages));
+        _context6.n = 2;
+        return applyHistoryState(nxt, '已重做一步');
+      case 2:
+        return _context6.a(2);
+    }
+  }, _callee6);
+}));
+$('prevEditPage').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
+  return _regenerator().w(function (_context7) {
+    while (1) switch (_context7.n) {
+      case 0:
+        if (!(currentEdit > 0)) {
+          _context7.n = 3;
+          break;
+        }
+        currentEdit--;
+        _context7.n = 1;
+        return renderEditThumbs();
+      case 1:
+        _context7.n = 2;
+        return renderCurrentEdit();
+      case 2:
+        refreshEditButtons();
+      case 3:
+        return _context7.a(2);
+    }
+  }, _callee7);
+}));
+$('nextEditPage').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {
+  return _regenerator().w(function (_context8) {
+    while (1) switch (_context8.n) {
+      case 0:
+        if (!(currentEdit < editPages.length - 1)) {
+          _context8.n = 3;
+          break;
+        }
+        currentEdit++;
+        _context8.n = 1;
+        return renderEditThumbs();
+      case 1:
+        _context8.n = 2;
+        return renderCurrentEdit();
+      case 2:
+        refreshEditButtons();
+      case 3:
+        return _context8.a(2);
+    }
+  }, _callee8);
+}));
+$('backEditTop').onclick = function () {
+  var el = $('panelEdit');
+  if (el) el.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+};
+document.addEventListener('keydown', function (e) {
+  if ($('panelEdit').classList.contains('hidden')) return;
+  var tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+    e.preventDefault();
+    if (!$('undoEdit').disabled) $('undoEdit').click();
+  } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || e.key.toLowerCase() === 'z' && e.shiftKey)) {
+    e.preventDefault();
+    if (!$('redoEdit').disabled) $('redoEdit').click();
+  }
+});
+$('dropEdit').onclick = function () {
+  return $('fileEdit').click();
+};
+$('fileEdit').onchange = function (e) {
+  return loadEditFiles(e.target.files, false);
+};
+$('appendPdf').onclick = function () {
+  return $('fileAppendPdf').click();
+};
+$('fileAppendPdf').onchange = function (e) {
+  return loadEditFiles(e.target.files, true);
+};
+function prepareAnnImages(_x19) {
+  return _prepareAnnImages.apply(this, arguments);
+}
+function _prepareAnnImages() {
+  _prepareAnnImages = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee26(anns) {
+    var out, _iterator, _step, _loop2, _t18;
+    return _regenerator().w(function (_context28) {
+      while (1) switch (_context28.p = _context28.n) {
+        case 0:
+          out = [];
+          _iterator = _createForOfIteratorHelper(anns || []);
+          _context28.p = 1;
+          _loop2 = /*#__PURE__*/_regenerator().m(function _loop2() {
+            var a, copy, _t17;
+            return _regenerator().w(function (_context27) {
+              while (1) switch (_context27.n) {
+                case 0:
+                  a = _step.value;
+                  copy = _objectSpread({}, a);
+                  if (!(a.type === 'image' && a.dataUrl)) {
+                    _context27.n = 2;
+                    break;
+                  }
+                  _t17 = copy;
+                  _context27.n = 1;
+                  return new Promise(function (res, rej) {
+                    var img = new Image();
+                    img.onload = function () {
+                      return res(img);
+                    };
+                    img.onerror = rej;
+                    img.src = a.dataUrl;
+                  });
+                case 1:
+                  _t17.img = _context27.v;
+                case 2:
+                  out.push(copy);
+                case 3:
+                  return _context27.a(2);
+              }
+            }, _loop2);
+          });
+          _iterator.s();
+        case 2:
+          if ((_step = _iterator.n()).done) {
+            _context28.n = 4;
+            break;
+          }
+          return _context28.d(_regeneratorValues(_loop2()), 3);
+        case 3:
+          _context28.n = 2;
+          break;
+        case 4:
+          _context28.n = 6;
+          break;
+        case 5:
+          _context28.p = 5;
+          _t18 = _context28.v;
+          _iterator.e(_t18);
+        case 6:
+          _context28.p = 6;
+          _iterator.f();
+          return _context28.f(6);
+        case 7:
+          return _context28.a(2, out);
+      }
+    }, _callee26, null, [[1, 5, 6, 7]]);
+  }));
+  return _prepareAnnImages.apply(this, arguments);
+}
+function overlayPng(_x20, _x21, _x22, _x23) {
+  return _overlayPng.apply(this, arguments);
+}
+function _overlayPng() {
+  _overlayPng = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee27(ep, pageNo, total, opt) {
+    var _yield$pageViewport4, viewport, c, x, _t19, _t20, _t21, _t22;
+    return _regenerator().w(function (_context29) {
+      while (1) switch (_context29.n) {
+        case 0:
+          _context29.n = 1;
+          return pageViewport(ep, 2);
+        case 1:
+          _yield$pageViewport4 = _context29.v;
+          viewport = _yield$pageViewport4.viewport;
+          c = document.createElement('canvas');
+          c.width = Math.round(viewport.width);
+          c.height = Math.round(viewport.height);
+          x = c.getContext('2d');
+          _t19 = drawAnnotations;
+          _t20 = x;
+          _t21 = c.width;
+          _t22 = c.height;
+          _context29.n = 2;
+          return prepareAnnImages(ep.anns);
+        case 2:
+          _t19(_t20, _t21, _t22, _context29.v, pageNo, total, opt);
+          return _context29.a(2, new Promise(function (r) {
+            return c.toBlob(r, 'image/png');
+          }));
+      }
+    }, _callee27);
+  }));
+  return _overlayPng.apply(this, arguments);
+}
+function rasterPage(_x24, _x25, _x26, _x27, _x28, _x29) {
+  return _rasterPage.apply(this, arguments);
+}
+function _rasterPage() {
+  _rasterPage = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee28(ep, pageNo, total, opt, scale, quality) {
+    var _yield$pageViewport5, page, viewport, c, x, _t23, _t24, _t25, _t26, _t27, _t28, _t29;
+    return _regenerator().w(function (_context30) {
+      while (1) switch (_context30.n) {
+        case 0:
+          _context30.n = 1;
+          return pageViewport(ep, scale);
+        case 1:
+          _yield$pageViewport5 = _context30.v;
+          page = _yield$pageViewport5.page;
+          viewport = _yield$pageViewport5.viewport;
+          c = document.createElement('canvas');
+          c.width = Math.round(viewport.width);
+          c.height = Math.round(viewport.height);
+          x = c.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, c.width, c.height);
+          _context30.n = 2;
+          return page.render({
+            canvasContext: x,
+            viewport: viewport
+          }).promise;
+        case 2:
+          _t23 = drawAnnotations;
+          _t24 = x;
+          _t25 = c.width;
+          _t26 = c.height;
+          _context30.n = 3;
+          return prepareAnnImages(ep.anns);
+        case 3:
+          _t23(_t24, _t25, _t26, _context30.v, pageNo, total, opt);
+          _context30.n = 4;
+          return new Promise(function (r) {
+            return c.toBlob(r, 'image/jpeg', quality);
+          });
+        case 4:
+          _t27 = _context30.v;
+          _t28 = viewport.width / scale;
+          _t29 = viewport.height / scale;
+          return _context30.a(2, {
+            blob: _t27,
+            width: _t28,
+            height: _t29
+          });
+      }
+    }, _callee28);
+  }));
+  return _rasterPage.apply(this, arguments);
+}
+function exportEditPages(_x30, _x31) {
+  return _exportEditPages.apply(this, arguments);
+}
+function _exportEditPages() {
+  _exportEditPages = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee29(pages, name) {
+    var _out, opt, compress, levels, lv, i, ep, src, hasOverlay, _yield$pageViewport6, rotation, r, img, page, _yield$_out$copyPages, _yield$_out$copyPages2, copied, png, _img, size, _t30, _t31, _t32, _t33, _t34, _t35, _t36, _t37, _t38, _t39;
+    return _regenerator().w(function (_context31) {
+      while (1) switch (_context31.p = _context31.n) {
+        case 0:
+          if (pages.length) {
+            _context31.n = 1;
+            break;
+          }
+          setStatus('❌ 没有要导出的页');
+          return _context31.a(2);
+        case 1:
+          _context31.p = 1;
+          beginTask('正在导出 PDF…');
+          _context31.n = 2;
+          return loadScript('assets/pdf-lib.min.js');
+        case 2:
+          _context31.n = 3;
+          return window.PDFLib.PDFDocument.create();
+        case 3:
+          _out = _context31.v;
+          opt = {
+            pageNumbers: $('addPageNumbers').checked,
+            footer: $('footerText').value.trim(),
+            watermark: $('watermarkText').value.trim()
+          };
+          compress = $('editExportMode').value === 'compress';
+          levels = {
+            small: {
+              scale: 1.25,
+              q: .72
+            },
+            mid: {
+              scale: 1.8,
+              q: .85
+            },
+            high: {
+              scale: 2.5,
+              q: .92
+            }
+          }, lv = levels[$('compressLevel').value];
+          i = 0;
+        case 4:
+          if (!(i < pages.length)) {
+            _context31.n = 15;
+            break;
+          }
+          checkCancel();
+          setProgress(i / pages.length * 100, '导出第 ' + (i + 1) + ' / ' + pages.length + ' 页');
+          ep = pages[i], src = editSources[ep.src], hasOverlay = ep.anns.length || opt.pageNumbers || opt.footer || opt.watermark;
+          _context31.n = 5;
+          return pageViewport(ep, 1);
+        case 5:
+          _yield$pageViewport6 = _context31.v;
+          rotation = _yield$pageViewport6.rotation;
+          if (!(compress || src.jsDoc && src.jsDoc._passwordUsed || hasOverlay && rotation % 360 !== 0)) {
+            _context31.n = 9;
+            break;
+          }
+          _context31.n = 6;
+          return rasterPage(ep, i + 1, pages.length, opt, compress ? lv.scale : 2, compress ? lv.q : .94);
+        case 6:
+          r = _context31.v;
+          _t30 = _out;
+          _t31 = _t30.embedJpg;
+          _context31.n = 7;
+          return r.blob.arrayBuffer();
+        case 7:
+          _context31.n = 8;
+          return _t31.call(_t30, _context31.v);
+        case 8:
+          img = _context31.v;
+          page = _out.addPage([r.width, r.height]);
+          page.drawImage(img, {
+            x: 0,
+            y: 0,
+            width: r.width,
+            height: r.height
+          });
+          _context31.n = 14;
+          break;
+        case 9:
+          _context31.n = 10;
+          return _out.copyPages(src.libDoc, [ep.pageIndex]);
+        case 10:
+          _yield$_out$copyPages = _context31.v;
+          _yield$_out$copyPages2 = _slicedToArray(_yield$_out$copyPages, 1);
+          copied = _yield$_out$copyPages2[0];
+          _out.addPage(copied);
+          if (ep.rotation) copied.setRotation(window.PDFLib.degrees(((copied.getRotation().angle || 0) + ep.rotation) % 360));
+          if (!hasOverlay) {
+            _context31.n = 14;
+            break;
+          }
+          _context31.n = 11;
+          return overlayPng(ep, i + 1, pages.length, opt);
+        case 11:
+          png = _context31.v;
+          _t32 = _out;
+          _t33 = _t32.embedPng;
+          _context31.n = 12;
+          return png.arrayBuffer();
+        case 12:
+          _context31.n = 13;
+          return _t33.call(_t32, _context31.v);
+        case 13:
+          _img = _context31.v;
+          size = copied.getSize();
+          copied.drawImage(_img, {
+            x: 0,
+            y: 0,
+            width: size.width,
+            height: size.height
+          });
+        case 14:
+          i++;
+          _context31.n = 4;
+          break;
+        case 15:
+          setProgress(100, '保存中');
+          _t34 = saveBlob;
+          _t35 = Blob;
+          _context31.n = 16;
+          return _out.save();
+        case 16:
+          _t36 = _context31.v;
+          _t37 = [_t36];
+          _t38 = {
+            type: 'application/pdf'
+          };
+          _context31.n = 17;
+          return _t34(new _t35(_t37, _t38), name);
+        case 17:
+          setStatus('✅ 已导出 ' + pages.length + ' 页');
+          _context31.n = 19;
+          break;
+        case 18:
+          _context31.p = 18;
+          _t39 = _context31.v;
+          setStatus('❌ 导出失败：' + friendlyPdfError(_t39));
+        case 19:
+          _context31.p = 19;
+          endTask();
+          refreshEditButtons();
+          return _context31.f(19);
+        case 20:
+          return _context31.a(2);
+      }
+    }, _callee29, null, [[1, 18, 19, 20]]);
+  }));
+  return _exportEditPages.apply(this, arguments);
+}
+$('exportEdit').onclick = function () {
+  var _editSources$;
+  return exportEditPages(editPages, (((_editSources$ = editSources[0]) === null || _editSources$ === void 0 ? void 0 : _editSources$.name) || 'PDF') + '-编辑后.pdf');
+};
+$('exportSelectedPdf').onclick = function () {
+  var _editSources$2;
+  var pages = editPages.filter(function (p) {
+    return selectedEdit.has(p.id);
+  });
+  exportEditPages(pages, (((_editSources$2 = editSources[0]) === null || _editSources$2 === void 0 ? void 0 : _editSources$2.name) || 'PDF') + '-选中页.pdf');
+};
+
+/* ---------- 服务器免费 AI ---------- */
+function pageImageDataUrl(_x32) {
+  return _pageImageDataUrl.apply(this, arguments);
+}
+function _pageImageDataUrl() {
+  _pageImageDataUrl = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee30(ep) {
+    var _yield$pageViewport7, page, viewport, scale, vp, c, x;
+    return _regenerator().w(function (_context32) {
+      while (1) switch (_context32.n) {
+        case 0:
+          _context32.n = 1;
+          return pageViewport(ep, 1);
+        case 1:
+          _yield$pageViewport7 = _context32.v;
+          page = _yield$pageViewport7.page;
+          viewport = _yield$pageViewport7.viewport;
+          scale = Math.min(2, 1600 / Math.max(viewport.width, viewport.height));
+          vp = page.getViewport({
+            scale: scale,
+            rotation: ((page.rotate || 0) + (ep.rotation || 0)) % 360
+          });
+          c = document.createElement('canvas');
+          c.width = Math.round(vp.width);
+          c.height = Math.round(vp.height);
+          x = c.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, c.width, c.height);
+          _context32.n = 2;
+          return page.render({
+            canvasContext: x,
+            viewport: vp
+          }).promise;
+        case 2:
+          return _context32.a(2, c.toDataURL('image/jpeg', .88));
+      }
+    }, _callee30);
+  }));
+  return _pageImageDataUrl.apply(this, arguments);
+}
+function callPdfAi(_x33, _x34, _x35) {
+  return _callPdfAi.apply(this, arguments);
+}
+function _callPdfAi() {
+  _callPdfAi = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee31(task, ep, question) {
+    var image, r, j;
+    return _regenerator().w(function (_context33) {
+      while (1) switch (_context33.n) {
+        case 0:
+          _context33.n = 1;
+          return pageImageDataUrl(ep);
+        case 1:
+          image = _context33.v;
+          _context33.n = 2;
+          return fetch('/api/pdf-ai', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              task: task,
+              image: image,
+              question: question || ''
+            })
+          });
+        case 2:
+          r = _context33.v;
+          _context33.n = 3;
+          return r.json().catch(function () {
+            return {};
+          });
+        case 3:
+          j = _context33.v;
+          if (!(!r.ok || !j.ok)) {
+            _context33.n = 4;
+            break;
+          }
+          throw new Error(j.error || '服务器 AI HTTP ' + r.status);
+        case 4:
+          return _context33.a(2, j);
+      }
+    }, _callee31);
+  }));
+  return _callPdfAi.apply(this, arguments);
+}
+$('aiLocate').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee9() {
+  var ep, j, _t8;
+  return _regenerator().w(function (_context9) {
+    while (1) switch (_context9.p = _context9.n) {
+      case 0:
+        ep = editPage();
+        if (ep) {
+          _context9.n = 1;
+          break;
+        }
+        return _context9.a(2);
+      case 1:
+        _context9.p = 1;
+        beginTask('AI 正在找二维码 / 水印…');
+        setProgress(35, '服务器模型识别中');
+        _context9.n = 2;
+        return callPdfAi('locate', ep);
+      case 2:
+        j = _context9.v;
+        pendingAiBoxes = (j.boxes || []).map(function (b) {
+          return {
+            x: b.x,
+            y: b.y,
+            w: b.w,
+            h: b.h,
+            label: b.label || ''
+          };
+        }).filter(function (b) {
+          return b.w > .003 && b.h > .003;
+        });
+        drawOverlay();
+        refreshEditButtons();
+        setProgress(100, '完成');
+        setStatus(pendingAiBoxes.length ? '✅ AI 找到 ' + pendingAiBoxes.length + ' 处，红色虚线框确认无误后点「按 AI 框删除」' : 'AI 没找到明显二维码 / 水印，可手动框选删除');
+        $('aiResult').value = pendingAiBoxes.length ? pendingAiBoxes.map(function (b, i) {
+          return i + 1 + '. ' + (b.label || '疑似二维码/水印') + ' 位置 x=' + Math.round(b.x * 100) + '% y=' + Math.round(b.y * 100) + '% 宽=' + Math.round(b.w * 100) + '% 高=' + Math.round(b.h * 100) + '%';
+        }).join('\n') : '没找到明显二维码 / 水印。';
+        _context9.n = 4;
+        break;
+      case 3:
+        _context9.p = 3;
+        _t8 = _context9.v;
+        setStatus('❌ AI 定位失败：' + _t8.message);
+      case 4:
+        _context9.p = 4;
+        endTask();
+        refreshEditButtons();
+        return _context9.f(4);
+      case 5:
+        return _context9.a(2);
+    }
+  }, _callee9, null, [[1, 3, 4, 5]]);
+}));
+$('applyAiBoxes').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee0() {
+  var targets;
+  return _regenerator().w(function (_context0) {
+    while (1) switch (_context0.n) {
+      case 0:
+        if (pendingAiBoxes.length) {
+          _context0.n = 1;
+          break;
+        }
+        return _context0.a(2);
+      case 1:
+        pushHistory();
+        targets = scopePages();
+        targets.forEach(function (p) {
+          return pendingAiBoxes.forEach(function (b) {
+            return p.anns.push({
+              type: 'erase',
+              x: b.x,
+              y: b.y,
+              w: b.w,
+              h: b.h,
+              fill: sampleFill(b)
+            });
+          });
+        });
+        pendingAiBoxes = [];
+        drawOverlay();
+        renderAnnList();
+        refreshEditThumbCanvases();
+        refreshEditButtons();
+        setStatus('✅ 已按 AI 框删除 ' + targets.length + ' 页同位置');
+      case 2:
+        return _context0.a(2);
+    }
+  }, _callee0);
+}));
+$('clearAiBoxes').onclick = function () {
+  pendingAiBoxes = [];
+  drawOverlay();
+  refreshEditButtons();
+};
+function aiOcrPages(_x36) {
+  return _aiOcrPages.apply(this, arguments);
+}
+function _aiOcrPages() {
+  _aiOcrPages = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee32(pages) {
+    var _out2, i, j, _t40;
+    return _regenerator().w(function (_context34) {
+      while (1) switch (_context34.p = _context34.n) {
+        case 0:
+          if (pages.length) {
+            _context34.n = 1;
+            break;
+          }
+          setStatus('❌ 没有要 OCR 的页');
+          return _context34.a(2);
+        case 1:
+          _context34.p = 1;
+          beginTask('AI OCR 中…');
+          _out2 = '';
+          i = 0;
+        case 2:
+          if (!(i < pages.length)) {
+            _context34.n = 5;
+            break;
+          }
+          checkCancel();
+          setProgress(i / pages.length * 100, 'OCR 第 ' + (i + 1) + ' / ' + pages.length + ' 页');
+          _context34.n = 3;
+          return callPdfAi('ocr', pages[i]);
+        case 3:
+          j = _context34.v;
+          _out2 += (pages.length > 1 ? '\n\n===== 第 ' + (editPages.indexOf(pages[i]) + 1) + ' 页 =====\n' : '') + (j.text || '');
+          $('aiResult').value = _out2.trim();
+        case 4:
+          i++;
+          _context34.n = 2;
+          break;
+        case 5:
+          setProgress(100, '完成');
+          setStatus('✅ AI OCR 完成');
+          _context34.n = 7;
+          break;
+        case 6:
+          _context34.p = 6;
+          _t40 = _context34.v;
+          setStatus('❌ AI OCR 失败：' + _t40.message);
+        case 7:
+          _context34.p = 7;
+          endTask();
+          refreshEditButtons();
+          return _context34.f(7);
+        case 8:
+          return _context34.a(2);
+      }
+    }, _callee32, null, [[1, 6, 7, 8]]);
+  }));
+  return _aiOcrPages.apply(this, arguments);
+}
+$('aiOcr').onclick = function () {
+  return aiOcrPages(editPage() ? [editPage()] : []);
+};
+$('aiOcrSelected').onclick = function () {
+  return aiOcrPages(editPages.filter(function (p) {
+    return selectedEdit.has(p.id);
+  }));
+};
+$('aiAsk').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee1() {
+  var ep, q, j, _t9;
+  return _regenerator().w(function (_context1) {
+    while (1) switch (_context1.p = _context1.n) {
+      case 0:
+        ep = editPage(), q = $('aiQuestion').value.trim();
+        if (!(!ep || !q)) {
+          _context1.n = 1;
+          break;
+        }
+        setStatus('先打开 PDF 并输入问题');
+        return _context1.a(2);
+      case 1:
+        _context1.p = 1;
+        beginTask('AI 正在看这一页…');
+        setProgress(35, '服务器模型回答中');
+        _context1.n = 2;
+        return callPdfAi('ask', ep, q);
+      case 2:
+        j = _context1.v;
+        $('aiResult').value = j.text || '';
+        setProgress(100, '完成');
+        setStatus('✅ AI 回答完成');
+        _context1.n = 4;
+        break;
+      case 3:
+        _context1.p = 3;
+        _t9 = _context1.v;
+        setStatus('❌ AI 回答失败：' + _t9.message);
+      case 4:
+        _context1.p = 4;
+        endTask();
+        refreshEditButtons();
+        return _context1.f(4);
+      case 5:
+        return _context1.a(2);
+    }
+  }, _callee1, null, [[1, 3, 4, 5]]);
+}));
+$('copyAi').onclick = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee10() {
+  return _regenerator().w(function (_context10) {
+    while (1) switch (_context10.n) {
+      case 0:
+        _context10.n = 1;
+        return navigator.clipboard.writeText($('aiResult').value);
+      case 1:
+        setStatus('✅ 已复制');
+      case 2:
+        return _context10.a(2);
+    }
+  }, _callee10);
+}));
+$('downloadAi').onclick = function () {
+  return saveBlob(new Blob([$('aiResult').value], {
+    type: 'text/plain;charset=utf-8'
+  }), 'AI识别结果.txt');
+};
+[['dropImg', function (f) {
+  return addImages(f);
+}], ['dropPdf', function (f) {
+  var pdf = _toConsumableArray(f).find(function (x) {
+    return /pdf$/i.test(x.type) || /\.pdf$/i.test(x.name);
+  });
+  if (pdf) openPdf(pdf);else setStatus('❌ 拖进来的不是 PDF');
+}], ['dropEdit', function (f) {
+  return loadEditFiles(f, false);
+}]].forEach(function (_ref14) {
+  var _ref15 = _slicedToArray(_ref14, 2),
+    id = _ref15[0],
+    fn = _ref15[1];
+  var el = $(id);
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    return el.addEventListener(ev, function (e) {
+      e.preventDefault();
+      el.classList.add('over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    return el.addEventListener(ev, function (e) {
+      e.preventDefault();
+      el.classList.remove('over');
+    });
+  });
+  el.addEventListener('drop', function (e) {
+    return fn(e.dataTransfer.files);
+  });
+});
+refreshEditButtons();
+</script><script id="pdf-theme-script">
+(function () {
+  var sel = document.getElementById('pdfTheme');
+  var meta = document.querySelector('meta[name="theme-color"]');
+  var colors = {
+    white: '#ffffff',
+    black: '#14161b',
+    blue: '#eaf3ff',
+    green: '#eaf7ef',
+    purple: '#f3edff',
+    pink: '#fff0f5',
+    warm: '#fbf4e8'
+  };
+  function apply(v) {
+    if (!colors[v]) v = 'white';
+    document.body.setAttribute('data-theme', v);
+    if (sel) sel.value = v;
+    if (meta) meta.setAttribute('content', colors[v]);
+    try {
+      localStorage.setItem('pdfTheme2', v);
+    } catch (e) {}
+  }
+  var saved = 'white';
+  try {
+    saved = localStorage.getItem('pdfTheme2') || 'white';
+  } catch (e) {}
+  apply(saved);
+  if (sel) sel.onchange = function () {
+    apply(sel.value);
+  };
+})();
+</script><style id="tool-home-float-style">/* 返回工具首页：右下角悬浮，不挤顶部工具栏 */.tool-home-btn{position:fixed!important;right:16px!important;bottom:16px!important;left:auto!important;top:auto!important;z-index:2147483000!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:48px!important;min-height:48px!important;padding:0 18px!important;border:2px solid #fff!important;border-radius:999px!important;background:linear-gradient(135deg,#ff7a00,#ff3d00)!important;color:#fff!important;font-weight:800!important;font-size:16px!important;line-height:1!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 6px 20px rgba(255,61,0,.45)!important}@media(max-width:640px){.tool-home-btn{right:12px!important;bottom:12px!important;height:46px!important;min-height:46px!important;padding:0 15px!important;font-size:15px!important}}@media print{.tool-home-btn{display:none!important}}</style><script id="tool-home-move">
+(function () {
+  function m() {
+    var b = document.querySelector('.tool-home-btn');
+    if (b && b.parentNode !== document.body) document.body.appendChild(b);
+  }
+  m();
+  document.addEventListener('DOMContentLoaded', m);
+  setTimeout(m, 300);
+  setTimeout(m, 1200);
+})();
+</script><script id="theme-dots-script">
+(function () {
+  var sel = document.getElementById('pdfTheme');
+  var nameEl = document.getElementById('pdfThemeName');
+  var dots = document.querySelectorAll('.themeDot');
+  var names = {
+    white: '白色',
+    black: '黑色',
+    blue: '蓝色',
+    green: '绿色',
+    purple: '紫色',
+    pink: '粉色',
+    warm: '暖黄'
+  };
+  function sync() {
+    var v = sel ? sel.value : 'white';
+    for (var i = 0; i < dots.length; i++) {
+      var on = dots[i].getAttribute('data-theme-val') === v;
+      dots[i].className = 'themeDot' + (on ? ' on' : '');
+    }
+    if (nameEl) nameEl.innerHTML = names[v] || '';
+  }
+  for (var i = 0; i < dots.length; i++) {
+    (function (d) {
+      d.onclick = function () {
+        if (!sel) return;
+        sel.value = d.getAttribute('data-theme-val');
+        if (sel.onchange) sel.onchange();
+        sync();
+      };
+    })(dots[i]);
+  }
+  sync();
+  setTimeout(sync, 300);
+})();
+</script><style id="tool-home-ie-fallback">.tool-home-btn{display:block!important;text-align:center!important;line-height:48px!important;background:#ff5a00!important}.tool-home-circle{display:block!important}</style>
+<style id="pdf-ie-align">
+/* PDF对齐兜底:360兼容模式(IE11)与谷歌一致;现代浏览器同样受益不改样子 */
+header .themePick{float:right}
+.row label{display:inline-block;vertical-align:middle;line-height:42px}
+.row label select,.row label input[type=text],.row label input[type=number]{vertical-align:middle;margin-left:6px}
+.row .btn,.row .hint,.row input[type=color]{vertical-align:middle}
+.check{line-height:42px}
+.check input[type=checkbox]{vertical-align:middle;margin:0 6px 0 0;width:18px;height:18px}
+select,input[type=text],input[type=number]{line-height:40px}
+.tabs button{vertical-align:middle}
+@media all and (-ms-high-contrast:none),(-ms-high-contrast:active){
+ header{display:block;overflow:hidden}
+ header>div{float:left}
+ header .themePick{float:right;margin-top:10px}
+ .tabs{display:block;overflow:hidden}
+ .tabs button{float:left;width:32.5%;margin:0 1.25% 10px 0}
+ .tabs button:last-child{margin-right:0}
+ .row{display:block;overflow:hidden}
+ .row>*{float:left;margin:0 10px 8px 0}
+ .row .hint{line-height:46px}
+ .toolGrid{display:block;overflow:hidden}
+ .toolGrid>*{float:left;margin:0 8px 8px 0}
+ .grid{display:block;overflow:hidden}
+ .grid .card{float:left;width:23.5%;margin:0 1.5% 12px 0}
+ .editLayout{display:block;overflow:hidden}
+ .editThumbs{float:left;width:190px}
+ .editLayout>div:last-child{margin-left:206px}
+ .progressWrap.on{display:block;overflow:hidden}
+ .progressTrack{float:left;width:70%}
+ select{height:42px;padding:8px 6px}
+}
+@media(max-width:760px){.tabs button{width:100%;margin-right:0}}
+</style>
+<script src="/stats.js" defer></script><style id="tool-home-unify">.tool-home-btn{position:fixed!important;right:16px!important;bottom:16px!important;left:auto!important;top:auto!important;width:auto!important;height:44px!important;min-height:44px!important;padding:0 16px 0 6px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.75)!important;background:#ff5a1f!important;background:linear-gradient(135deg,#ff8a3d 0%,#ff4d2e 100%)!important;color:#fff!important;font-size:15px!important;font-weight:700!important;letter-spacing:1px!important;line-height:1!important;text-decoration:none!important;white-space:nowrap!important;z-index:2147483000!important;box-shadow:0 6px 18px rgba(255,77,46,.38),0 2px 6px rgba(0,0,0,.18)!important;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease!important}.tool-home-btn:before{content:none!important;display:none!important}.tool-home-btn .th-ico{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;background:rgba(255,255,255,.95);color:#ff4d2e;border-radius:50%;font-size:17px;font-weight:700;margin-right:8px;flex:0 0 auto}.tool-home-btn .th-txt{display:inline-block}.tool-home-btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 10px 22px rgba(255,77,46,.42),0 3px 8px rgba(0,0,0,.18)!important}.tool-home-btn:active{transform:translateY(0) scale(.97)}.tool-home-btn:focus{outline:3px solid rgba(255,138,61,.55);outline-offset:2px}@media(max-width:640px){.tool-home-btn{right:12px!important;bottom:12px!important;height:42px!important;padding:0 14px 0 6px!important;font-size:14px!important}.th-ico{width:28px!important;height:28px!important;line-height:28px!important;font-size:16px!important}}@media print{.tool-home-btn{display:none!important}}</style><style id="pdf-360-align2">/*PDF 360与谷歌对齐:统一图标/下拉箭头宽度/间距,两边同一样式*/
+.tabs,.row,.toolGrid,header,.annList,.card .ops,.editThumb .ops,.pick,.check,.progressWrap{gap:0!important}
+.tabs button{font-weight:700}
+select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding:0 30px 0 12px!important;min-width:92px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235d6b7d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px 8px!important}
+select::-ms-expand{display:none}
+#pageSize{width:142px}#orient{width:96px}#fit{width:198px}#outFmt{width:104px}#outScale{width:128px}#outQuality{width:118px}
+#editExportMode{width:190px}#compressLevel{width:104px}#eraseScope{width:196px}#eraseFillMode{width:168px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.check input[type=checkbox],.pick input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.pick input{margin-right:6px}
+.editThumb{margin-bottom:10px}
+.progressTrack{margin-right:10px}
+@media(max-width:760px){#pageSize,#orient,#fit{width:auto;min-width:92px}}
+</style>
+<style id="pdf-watermark-style">
+.wmLayout{display:block;overflow:hidden}.wmControls{float:left;width:58%}.wmPreviewBox{float:right;width:40%}
+.wmSliders label{display:inline-block;margin:0 14px 8px 0}.wmSliders input[type=range]{width:130px;vertical-align:middle}.wmVal{display:inline-block;min-width:44px;font-weight:700}
+.wmIdBox{background:#fff8ec;border:1px solid #f0d9ae;border-radius:10px;padding:12px;margin:10px 0}.wmIdBox .btn{margin:0 6px 6px 0}#wmGrid .card{cursor:pointer}#wmGrid .card.sel{outline:2px solid #ff6a00}
+@media(max-width:900px){.wmControls,.wmPreviewBox{float:none;width:auto}.wmPreviewBox{margin-top:14px}}
+@media all and (-ms-high-contrast:none),(-ms-high-contrast:active){.tabs button{width:24.25%!important;margin-right:1%!important}.tabs button:last-child{margin-right:0!important}}
+</style>
+<script id="pdf-watermark-script">
+(function(){
+var wmItems=[], wmLogo=null, wmLogoUrl='', wmPreviewIdx=0, wmPreviewSeq=0;
+function el(id){return document.getElementById(id)}
+function escName(n){return String(n||'文件').replace(/\.[^.]+$/,'')||'文件'}
+function opts(){return {mode:el('wmMode').value,text:String(el('wmText').value||'').replace(/^\s+|\s+$/g,''),style:el('wmStyle').value,pos:el('wmPos').value,color:el('wmColor').value,outline:el('wmOutline').checked,opacity:+el('wmOpacity').value/100,size:+el('wmSize').value/100,angle:+el('wmAngle').value,gap:+el('wmGap').value/100}}
+function saveSettings(){try{var o=opts();localStorage.setItem('pdfWmSettings1',JSON.stringify(o))}catch(e){}}
+function loadSettings(){try{var o=JSON.parse(localStorage.getItem('pdfWmSettings1')||'null');if(!o)return;
+ if(o.mode)el('wmMode').value=o.mode; if(o.text)el('wmText').value=o.text; if(o.style)el('wmStyle').value=o.style;
+ if(o.pos)el('wmPos').value=o.pos; if(o.color)el('wmColor').value=o.color; el('wmOutline').checked=o.outline!==false;
+ if(o.opacity)el('wmOpacity').value=Math.round(o.opacity*100); if(o.size)el('wmSize').value=Math.round(o.size*100);
+ if(typeof o.angle==='number')el('wmAngle').value=o.angle; if(o.gap)el('wmGap').value=Math.round(o.gap*100);}catch(e){}}
+function syncLabels(){el('wmOpacityVal').textContent=el('wmOpacity').value+'%';el('wmSizeVal').textContent=el('wmSize').value+'%';el('wmAngleVal').textContent=el('wmAngle').value+'°';el('wmGapVal').textContent=el('wmGap').value+'%'}
+function parseRange(raw,total){raw=String(raw||'').replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-65248)}).replace(/[，、；;]/g,',').replace(/[－—–~～至到]/g,'-');
+ if(!raw.replace(/\s/g,'')){var all=[];for(var i=1;i<=total;i++)all.push(i);return{pages:all,bad:[]}}
+ var seen={},pages=[],bad=[];raw.split(/[\s,]+/).forEach(function(part){if(!part)return;var m=part.match(/^(\d+)-(\d+)$/);
+  if(m){var lo=Math.min(+m[1],+m[2]),hi=Math.max(+m[1],+m[2]),added=0;for(var i=lo;i<=hi;i++){if(i>=1&&i<=total&&!seen[i]){seen[i]=1;pages.push(i);added++}}if(!added||lo<1||hi>total)bad.push(part)}
+  else if(/^\d+$/.test(part)){if(+part>=1&&+part<=total){if(!seen[+part]){seen[+part]=1;pages.push(+part)}}else bad.push(part)}
+  else bad.push(part)});
+ pages.sort(function(a,b){return a-b});return{pages:pages,bad:bad}}
+function loadImageFile(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){res({img:img,url:url})};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('图片读取失败：'+file.name))};img.src=url})}
+function addFiles(files){var list=[],i;for(i=0;i<files.length;i++)list.push(files[i]);
+ var chain=Promise.resolve(),added=0,skipped=0;
+ list.forEach(function(f){chain=chain.then(function(){
+  if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){
+   return f.arrayBuffer().then(function(bytes){return openPdfJs(bytes).then(function(doc){
+    wmItems.push({kind:'pdf',file:f,name:f.name,doc:doc,pages:doc.numPages});added++})});
+  }
+  if(f.type.indexOf('image/')===0&&f.size){return loadImageFile(f).then(function(r){
+   wmItems.push({kind:'image',file:f,name:f.name,img:r.img,url:r.url});added++})}
+  skipped++;return null})});
+ return chain.then(function(){renderList();updatePreview();
+  setStatus('✅ 已添加 '+added+' 个文件'+(skipped?'，跳过 '+skipped+' 个不支持的文件':'')+'，调好水印后点下载')})
+ .catch(function(e){renderList();setStatus('❌ '+friendlyPdfError(e))})}
+function totalOutputs(){var n=0,bad=[];wmItems.forEach(function(it){if(it.kind==='image')n++;else{var r=parseRange(el('wmRange').value,it.pages);n+=r.pages.length;bad=bad.concat(r.bad)}});return{n:n,bad:bad}}
+function renderList(){var g=el('wmGrid');g.innerHTML='';
+ wmItems.forEach(function(it,i){var d=document.createElement('div');d.className='card'+(i===wmPreviewIdx?' sel':'');
+  var label=it.kind==='pdf'?('PDF · '+it.pages+' 页'):((it.img.naturalWidth||it.img.width)+'×'+(it.img.naturalHeight||it.img.height));
+  d.innerHTML='<div class="name"></div><div class="hint"></div><div class="ops"><button type="button">预览</button><button type="button">删除</button></div>';
+  d.querySelector('.name').textContent=(i+1)+'. '+it.name;d.querySelector('.hint').textContent=label;
+  var btns=d.querySelectorAll('button');
+  btns[0].onclick=function(ev){ev.stopPropagation();wmPreviewIdx=i;renderList();updatePreview()};
+  btns[1].onclick=function(ev){ev.stopPropagation();if(it.url)URL.revokeObjectURL(it.url);wmItems.splice(i,1);if(wmPreviewIdx>=wmItems.length)wmPreviewIdx=Math.max(0,wmItems.length-1);renderList();updatePreview()};
+  d.onclick=function(){wmPreviewIdx=i;renderList();updatePreview()};g.appendChild(d)});
+ var t=totalOutputs();
+ el('wmInfo').textContent=wmItems.length?('共 '+wmItems.length+' 个文件，将生成 '+t.n+' 张加水印图片'+(t.bad.length?'；指定页有问题：'+t.bad.join('、'):'（指定页留空=PDF全部页）')):'还没选文件';
+ el('wmDownload').disabled=!t.n;el('wmDownloadPdf').disabled=!t.n;el('wmClear').disabled=!wmItems.length;
+ el('wmDownload').textContent=t.n>1?('下载加水印图片（'+t.n+' 张打包 ZIP）'):'下载加水印图片'}
+function drawOne(x,o,text,fs){x.font='700 '+fs+'px "Microsoft YaHei","PingFang SC",sans-serif';
+ if(o.outline){x.lineWidth=Math.max(1,fs/22);x.strokeStyle='rgba(255,255,255,0.85)';x.strokeText(text,0,0)}
+ x.fillStyle=o.color;x.fillText(text,0,0)}
+function drawLogoAt(x,o,w,h,cx,cy,logoW){if(!wmLogo)return 0;var iw=wmLogo.naturalWidth||wmLogo.width,ih=wmLogo.naturalHeight||wmLogo.height;
+ var lh=logoW*ih/Math.max(1,iw);x.drawImage(wmLogo,cx-logoW/2,cy-lh/2,logoW,lh);return lh}
+function applyWatermark(c){var o=opts(),x=c.getContext('2d'),w=c.width,h=c.height,min=Math.min(w,h);
+ var text=o.text||'小样',useText=o.mode!=='logo',useLogo=o.mode!=='text'&&!!wmLogo;
+ if(o.mode==='logo'&&!wmLogo)useText=true;
+ x.save();x.globalAlpha=o.opacity;x.textAlign='center';x.textBaseline='middle';
+ if(o.style==='strip'){var bh=Math.max(34,min*0.085*o.size);x.globalAlpha=Math.min(0.88,o.opacity+0.42);x.fillStyle='rgba(0,0,0,0.72)';x.fillRect(0,h-bh,w,bh);
+  x.globalAlpha=0.97;var fs=Math.max(16,bh*0.48);x.font='700 '+fs+'px "Microsoft YaHei","PingFang SC",sans-serif';x.save();x.translate(w/2,h-bh/2);
+  if(useLogo){var lw=bh*2.2;drawLogoAt(x,o,w,h,useText?-x.measureText(text).width/2-lw/2-8:0,0,lw)}
+  if(useText){x.fillStyle='#ffffff';x.font='700 '+fs+'px "Microsoft YaHei","PingFang SC",sans-serif';x.fillText(text,useLogo?bh*1.2:0,0)}
+  x.restore();x.restore();return true}
+ if(o.style==='tile'){var base=Math.max(20,min*0.055*o.size);x.font='700 '+base+'px "Microsoft YaHei","PingFang SC",sans-serif';
+  var tw=useText?x.measureText(text).width:base*3;var logoW=base*3.2;
+  var stepX=Math.max(tw,logoW)*1.55*o.gap+base*1.6,stepY=base*3.3*o.gap,diag=Math.sqrt(w*w+h*h);
+  x.translate(w/2,h/2);x.rotate(o.angle*Math.PI/180);var row=0;
+  for(var yy=-diag/2;yy<=diag/2;yy+=stepY){var off=row%2?stepX/2:0;
+   for(var xx=-diag/2-stepX;xx<=diag/2+stepX;xx+=stepX){x.save();x.translate(xx+off,yy);
+    if(useLogo&&useText){drawLogoAt(x,o,w,h,0,-base*0.75,logoW);x.translate(0,base*0.85);drawOne(x,o,text,base)}
+    else if(useLogo){drawLogoAt(x,o,w,h,0,0,logoW)}
+    else drawOne(x,o,text,base);
+    x.restore()}row++}
+  x.restore();return true}
+ var big=o.style==='center';var fs2=Math.max(18,min*(big?0.13:0.04)*o.size);
+ var pad=fs2*0.9,cx=w/2,cy=h/2;
+ x.font='700 '+fs2+'px "Microsoft YaHei","PingFang SC",sans-serif';var tw2=useText?x.measureText(text).width:0;
+ var logoW2=fs2*3;var contentW=Math.max(tw2,useLogo?logoW2:0);
+ if(o.pos==='br'){cx=w-contentW/2-pad;cy=h-fs2-pad}else if(o.pos==='bl'){cx=contentW/2+pad;cy=h-fs2-pad}
+ else if(o.pos==='tr'){cx=w-contentW/2-pad;cy=fs2+pad}else if(o.pos==='tl'){cx=contentW/2+pad;cy=fs2+pad}
+ else if(o.pos==='bottom'){cx=w/2;cy=h-fs2-pad}
+ if(useLogo&&useText){if(o.pos==='tr'||o.pos==='tl')cy+=fs2*0.8;else if(o.pos!=='center')cy-=fs2*0.8}
+ x.translate(cx,cy);x.rotate((big?o.angle:0)*Math.PI/180);
+ if(useLogo&&useText){drawLogoAt(x,o,w,h,0,-fs2*0.8,logoW2);x.translate(0,fs2*0.9);drawOne(x,o,text,fs2)}
+ else if(useLogo){drawLogoAt(x,o,w,h,0,0,logoW2)}
+ else drawOne(x,o,text,fs2);
+ x.restore();return true}
+function renderItemCanvas(it,pageNo,scale,maxSide){return new Promise(function(res,rej){
+ if(it.kind==='image'){var iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height;
+  var k=1;if(maxSide&&Math.max(iw,ih)>maxSide)k=maxSide/Math.max(iw,ih);
+  var c=document.createElement('canvas');c.width=Math.max(1,Math.round(iw*k));c.height=Math.max(1,Math.round(ih*k));
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(it.img,0,0,c.width,c.height);
+  var pk=Math.min(1,2000/Math.max(iw*72/96,ih*72/96));res({canvas:c,pageW:iw*72/96*pk,pageH:ih*72/96*pk});return}
+ it.doc.getPage(pageNo).then(function(page){var base=page.getViewport({scale:1});
+  var sc=scale||2;if(maxSide)sc=Math.min(sc,maxSide/Math.max(base.width,base.height));
+  var vp=page.getViewport({scale:sc});var c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  return page.render({canvasContext:x,viewport:vp}).promise.then(function(){res({canvas:c,pageW:base.width,pageH:base.height})})}).catch(rej)})}
+function updatePreview(){syncLabels();saveSettings();var seq=++wmPreviewSeq;var c=el('wmPreview');
+ if(!wmItems.length){var x=c.getContext('2d');c.width=640;c.height=440;x.fillStyle='#eef2f7';x.fillRect(0,0,640,440);
+  x.fillStyle='#5d6b7d';x.font='700 24px "Microsoft YaHei",sans-serif';x.textAlign='center';x.fillText('选图片或 PDF 后预览水印',320,220);
+  el('wmPreviewHint').textContent='选图片或 PDF 后这里显示加水印效果';return}
+ var it=wmItems[Math.min(wmPreviewIdx,wmItems.length-1)];
+ var pageNo=1;if(it.kind==='pdf'){var r=parseRange(el('wmRange').value,it.pages);pageNo=r.pages.length?r.pages[0]:1}
+ renderItemCanvas(it,pageNo,2,900).then(function(r){if(seq!==wmPreviewSeq)return;
+  c.width=r.canvas.width;c.height=r.canvas.height;c.getContext('2d').drawImage(r.canvas,0,0);applyWatermark(c);
+  el('wmPreviewHint').textContent='正在预览：'+it.name+(it.kind==='pdf'?(' 第 '+pageNo+' 页'):'')+'（导出为原图/所选清晰度）'})
+ .catch(function(e){if(seq===wmPreviewSeq)setStatus('❌ 预览失败：'+friendlyPdfError(e))})}
+function collectJobs(){var jobs=[],bad=[];wmItems.forEach(function(it){
+ if(it.kind==='image')jobs.push({it:it,page:0,name:escName(it.name)+'-水印小样'});
+ else{var r=parseRange(el('wmRange').value,it.pages);bad=bad.concat(r.bad);
+  r.pages.forEach(function(p){jobs.push({it:it,page:p,name:escName(it.name)+'-第'+p+'页-水印小样'})})}});
+ return{jobs:jobs,bad:bad}}
+function canvasToBlob(c){var fmt=el('wmFmt').value,mime=fmt==='jpg'?'image/jpeg':fmt==='webp'?'image/webp':'image/png';
+ return canvasBlob(c,mime,+el('wmQuality').value).then(function(b){if(!b)throw new Error('浏览器不支持这个图片格式');
+  return{blob:b,ext:b.type==='image/webp'?'webp':b.type==='image/jpeg'?'jpg':'png'}})}
+function runJobs(makeOne,done){var col=collectJobs();
+ if(!col.jobs.length){setStatus('❌ 先选图片或 PDF；PDF 指定页规则：6 或 4-8 或 2,5,7,10，留空全部');return}
+ if(col.bad.length){setStatus('❌ 指定页有问题：'+col.bad.join('、')+'。规则：单页【6】，区间【4-8】，多页【2,5,7,10】');return}
+ if(opts().mode!=='text'&&!wmLogo){setStatus('❌ 你选了 Logo 水印，先点「选 Logo 图片」，或把水印内容改回文字');return}
+ beginTask('正在加水印…');var i=0;
+ function step(){if(i>=col.jobs.length){return done(col.jobs.length)}
+  checkCancel();setProgress(i/col.jobs.length*100,'加水印 '+(i+1)+' / '+col.jobs.length);
+  var job=col.jobs[i++];
+  return renderItemCanvas(job.it,job.page,+el('wmScale').value,0).then(function(r){
+   applyWatermark(r.canvas);return makeOne(job,r)}).then(step)}
+ step().then(function(){setProgress(100,'完成');endTask();renderList()})
+ .catch(function(e){endTask();renderList();setStatus('❌ '+friendlyPdfError(e))})}
+el('wmDownload').onclick=function(){var results=[],used={};
+ runJobs(function(job,r){return canvasToBlob(r.canvas).then(function(out){
+   var name=job.name+'.'+out.ext;if(used[name])name=job.name+'-'+(results.length+1)+'.'+out.ext;used[name]=1;
+   results.push({name:name,blob:out.blob})})},
+ function(n){if(n===1)return saveBlob(results[0].blob,results[0].name).then(function(){setStatus('✅ 已下载加水印图片：'+results[0].name)});
+  return loadScript('assets/jszip.min.js').then(function(){var zip=new window.JSZip();
+   results.forEach(function(r){zip.file(r.name,r.blob)});
+   return zip.generateAsync({type:'blob'})}).then(function(b){return saveBlob(b,'加水印小样-'+n+'张.zip')})
+   .then(function(){setStatus('✅ 已打包下载 '+n+' 张加水印图片')})})};
+el('wmDownloadPdf').onclick=function(){var pages=[];
+ runJobs(function(job,r){return canvasBlob(r.canvas,'image/jpeg',+el('wmQuality').value).then(function(b){
+   return b.arrayBuffer()}).then(function(bytes){pages.push({bytes:bytes,w:r.pageW,h:r.pageH})})},
+ function(n){return loadScript('assets/pdf-lib.min.js').then(function(){return window.PDFLib.PDFDocument.create()})
+  .then(function(doc){var chain=Promise.resolve();
+   pages.forEach(function(pg){chain=chain.then(function(){return doc.embedJpg(pg.bytes).then(function(img){
+     var page=doc.addPage([pg.w,pg.h]);page.drawImage(img,{x:0,y:0,width:pg.w,height:pg.h})})})});
+   return chain.then(function(){return doc.save()})})
+  .then(function(bytes){return saveBlob(new Blob([bytes],{type:'application/pdf'}),'加水印小样-'+n+'页.pdf')})
+  .then(function(){setStatus('✅ 已另存加水印 PDF，共 '+n+' 页')})})};
+el('dropWm').onclick=function(){el('fileWm').click()};
+el('fileWm').onchange=function(e){addFiles(e.target.files);e.target.value=''};
+el('wmClear').onclick=function(){wmItems.forEach(function(it){if(it.url)URL.revokeObjectURL(it.url)});wmItems=[];wmPreviewIdx=0;renderList();updatePreview();setStatus('已清空')};
+el('wmChooseLogo').onclick=function(){el('fileWmLogo').click()};
+el('fileWmLogo').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;
+ loadImageFile(f).then(function(r){if(wmLogoUrl)URL.revokeObjectURL(wmLogoUrl);wmLogo=r.img;wmLogoUrl=r.url;
+  el('wmLogoInfo').textContent='Logo：'+f.name;el('wmClearLogo').disabled=false;
+  if(el('wmMode').value==='text')el('wmMode').value='both';updatePreview();setStatus('✅ Logo 已选好，看右边预览')})
+ .catch(function(err){setStatus('❌ '+err.message)})};
+el('wmClearLogo').onclick=function(){if(wmLogoUrl)URL.revokeObjectURL(wmLogoUrl);wmLogo=null;wmLogoUrl='';
+ el('wmLogoInfo').textContent='还没选 Logo';el('wmClearLogo').disabled=true;if(el('wmMode').value!=='text')el('wmMode').value='text';updatePreview()};
+function applyIdPreset(text){el('wmMode').value='text';el('wmText').value=text;el('wmStyle').value='tile';el('wmColor').value='#666666';el('wmOutline').checked=true;el('wmOpacity').value=24;el('wmSize').value=90;el('wmAngle').value=-30;el('wmGap').value=95;updatePreview();setStatus('✅ 已套用身份证水印预设：斜向平铺、透明度24%。选身份证图片/PDF后看右边预览，再下载')}
+var presets=document.querySelectorAll('.wmPreset');for(var i=0;i<presets.length;i++)(function(b){b.onclick=function(){var t=b.getAttribute('data-t');if((' '+b.className+' ').indexOf(' wmIdPreset ')>-1)applyIdPreset(t);else{el('wmText').value=t;updatePreview()}}})(presets[i]);
+var idMake=el('wmIdMake');if(idMake)idMake.onclick=function(){var purpose=String(el('wmIdPurpose').value||'').replace(/^\s+|\s+$/g,'')||'XX业务';var d=new Date();function pad(n){return (n<10?'0':'')+n}var date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());var text='仅供办理'+purpose+'使用'+(el('wmIdDate').checked?'（'+date+'）':'')+'其他用途无效';applyIdPreset(text)};
+['wmMode','wmText','wmStyle','wmPos','wmColor','wmOutline','wmOpacity','wmSize','wmAngle','wmGap','wmRange'].forEach(function(id){
+ el(id).addEventListener('input',function(){renderList();updatePreview()});
+ el(id).addEventListener('change',function(){renderList();updatePreview()})});
+var drop=el('dropWm');
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){addFiles(e.dataTransfer.files)});
+document.addEventListener('paste',function(e){if(!el('panelWm').classList.contains('hidden')&&e.clipboardData&&e.clipboardData.files.length)addFiles(e.clipboardData.files)});
+var go=el('goWm');if(go)go.onclick=function(){var t=el('imgWatermarkText'),st=el('imgWatermarkStyle');
+ if(t&&t.value)el('wmText').value=t.value;if(st)el('wmStyle').value=st.value;
+ var btn=document.querySelector('[data-tab="Wm"]');if(btn)btn.click();updatePreview();
+ setStatus('已打开加水印工具：选转换后的图片或 PDF，调好预览后批量下载小样')};
+loadSettings();syncLabels();renderList();updatePreview();
+})();
+</script>
+
+<script>/*ie360-all-20261226*/
+(function(){if(!document.documentMode)return;document.documentElement.className+=' ie360';
+var css='*{box-sizing:border-box}img{max-width:100%}input[type=range]{width:90px!important;height:20px!important}button{white-space:nowrap}';
+var st=document.createElement('style');st.type='text/css';st.styleSheet.cssText=css;
+document.getElementsByTagName('head')[0].appendChild(st);})();
+</script>
+</body></html>
