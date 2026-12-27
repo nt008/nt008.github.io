@@ -21,6 +21,25 @@ const ALLOWED = new Set([
   'ocr/v1/remove_handwriting',
   'image-process/v1/image_quality_enhance',
 ]);
+
+// CORS: nt008.github.io(GitHub Pages 纯静态)跨域调用本后端 AI/留言/统计接口。
+// 只放行老板自己的站点;其它来源不给跨域头,浏览器会拦。
+const CORS_ORIGINS = new Set([
+  'https://nt008.github.io',
+  'https://pgj.pages.dev',
+  'https://penggj.pages.dev',
+  'https://pin-tu-gong-ju.pages.dev',
+]);
+function corsHeaders(origin) {
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
+  };
+}
+
 let cachedToken = null; let tokenPromise=null;
 
 function json(obj, status = 200) {
@@ -199,6 +218,9 @@ function rtFixText(t,ctx){
  // tán先全部剥掉，normalizeRetype最后全页只加一次，避免每行重复
  t=t.replace(/花坛\s*[（(]\s*tán\s*[）)]/g,'花坛').replace(/\btán\b/g,'');
  t=t.replace(/□\s*[+\-×÷]\s*□/g,'□○□');
+ t=t.replace(/□{2,}/g,'□').replace(/○{2,}/g,'○').replace(/(?:□\s*○\s*){2,}□\s*=\s*□/g,'□○□=□').replace(/(?:□\s*○\s*){2,}□(?=\s*[（(])/g,'□○□').replace(/([（(]tán[）)])\s*\1/g,'$1');
+ // 在○里填题干引号乱码:整句规范化,运算符还原○
+ if(/在\s*[○◯O]\s*里填/.test(t))t=t.replace(/在\s*[○◯O]\s*里填[^。\n]*/,'在○里填“+”“-”“×”或“÷”。');
  // 在○里填：手写填入的运算符必须还原成○，等号保留
  if(/在\s*[○◯O]\s*里填|○里填/.test(String(ctx||''))){
    t=t.replace(/(\d)\s*[+\-×÷]\s*(?=\d)/g,'$1○');
@@ -220,6 +242,27 @@ function rtTableIsArith(rows){
  if(pinyin>=2&&pinyin>=cells.length/2)return false; // 看拼音写词语真表格保留
  return arith>=2&&arith>=Math.ceil(cells.length*0.55);
 }
+function rtIsPinyinCell(c){c=String(c||'').trim();return !!c&&!/[\u4e00-\u9fff]/.test(c)&&new RegExp('^['+RT_PINYIN+'\\s\'’.-]+$').test(c)&&/[a-zA-Z]/.test(c);}
+function rtBlankPinyinRows(rows){
+ // 看拼音写词语:拼音行下一行必须是空白书写格;模型填了汉字答案强制清空,没给空白行就补一行
+ const out=[];
+ for(let i=0;i<(rows||[]).length;i++){
+  const row=(rows[i]||[]).slice();out.push(row);
+  const cells=row.filter(c=>String(c||'').trim());
+  const py=cells.filter(rtIsPinyinCell).length;
+  if(py>=1&&py>=Math.ceil(cells.length/2)){
+   const next=rows[i+1];
+   const nextCells=next?next.filter(c=>String(c||'').trim()):[];
+   const nextPy=nextCells.filter(rtIsPinyinCell).length;
+   if(!next||(nextPy>=1&&nextPy>=Math.ceil(nextCells.length/2))){
+     out.push(row.map(()=>'')); // 补空白拼音框行
+   }else if(nextCells.some(c=>/[\u4e00-\u9fff]/.test(String(c)))){
+     rows[i+1]=next.map(()=> ''); // 答案行清空,保留格数
+   }
+  }
+ }
+ return out;
+}
 function normalizeRetype(d){
  if(!d||!Array.isArray(d.blocks))return d;
  d.title=rtFixText(d.title||'',d.title||'');d.subtitle=rtFixText(d.subtitle||'',d.title||'');d.info=rtFixText(d.info||'',d.title||'');
@@ -238,6 +281,9 @@ function normalizeRetype(d){
   if(b.type==='section')ctx=String(b.text||'');
   if(b.type==='question'){ctx=String(b.text||ctx);if(/花坛/.test(ctx)){if(!flowerAnnotated){ctx+=' tán';flowerAnnotated=true;}else ctx=ctx.replace(/tán/g,'');}}
   if(typeof b.text==='string')b.text=rtFixText(b.text,ctx);
+  if(typeof b.label==='string')b.label=rtFixText(b.label,ctx);
+  if(b.label&&b.label.length>12&&/[\u4e00-\u9fff]/.test(b.label)&&/^□○□=□/.test(b.text||'')){const _t=b.text;b.text=b.label;b.label='';out.push(b);out.push({type:'paragraph',text:_t});continue;}
+  if(b.type==='question'&&/^\d+[.．]$/.test(String(b.label||''))&&/^\d+[+\-×÷]/.test(b.text||''))b.label='';
   if(Array.isArray(b.options))b.options=b.options.map(o=>rtFixText(o,ctx));
   // 花坛页放弃模型坐标（常截到文字条）：图形只留占位，前端检测原图强制贴回
   if(b.type==='figure'){if(hasFlower)continue;const f=fixFig(b);if(f)out.push({type:'figure',...f});continue;}
@@ -257,11 +303,13 @@ function normalizeRetype(d){
     }
     continue;
    }
-   b.rows=rows;
+   b.rows=rtBlankPinyinRows(rows);
   }
   out.push(b);
  }
- d.blocks=out;
+ d.blocks=out.filter(b=>!((b.type==='section'&&/基础计算题|大题标题照抄/.test(b.text||''))||(/^(说明文字|题目文字.*|图形名称照抄)$/.test(String(b.text||'').trim()))||(b.type==='table'&&/项目/.test(JSON.stringify(b.rows||[]))&&/小车|数量/.test(JSON.stringify(b.rows||[])))));
+ // 假大标题:数字题号开头的section其实是普通题(3/4/5题被加粗又重复小字),降为question
+ for(const b of d.blocks){if(b.type==='section'){const m=String(b.text||'').match(/^(\d+)[、.．]\s*(.+)$/);if(m){b.type='question';b.label=m[1]+'、';b.text=m[2];b.options=b.options||[];b.blankLines=0;}}}
  // 拆合并小问：(1)...□○□=□（棵）(2)...(3)... 逐小问分行，列式框单独一行
  {const ex=[];for(const b of d.blocks){
    if((b.type==='question'||b.type==='paragraph')&&b.text&&/[（(]\d[）)]/.test(b.text)&&(/花坛/.test(b.text)||(b.text.match(/[（(]\d[）)]/g)||[]).length>1)){
@@ -300,7 +348,7 @@ function normalizeRetype(d){
      fixed.push({type:'paragraph',text:'口诀：________________'});
      fixed.push({type:'paragraph',text:'□○□=□            □○□=□'});
      fixed.push({type:'paragraph',text:'口诀：________________'});
-     for(let j=i+1;j<d.blocks.length;j++){const nb=d.blocks[j];if(nb.type==='question'||nb.type==='section')break;if(/□|口诀/.test(nb.text||''))nb._rtSkip=true;}
+     for(let j=i+1;j<d.blocks.length;j++){const nb=d.blocks[j];if(nb.type==='section')break;if(nb.type==='question'&&!/^□○□=□$|^口诀/.test(String(nb.text||'').trim()))break;if(/□|口诀|\d\s*÷\s*[（(]/.test(nb.text||''))nb._rtSkip=true;}
    }
   }
  }
@@ -309,8 +357,7 @@ function normalizeRetype(d){
   // 图形占位强制插到题1第一个小问(1)前（无小问则花坛题前）
   let pos=d.blocks.findIndex(b=>b.type==='question'&&/^[（(]1[）)]/.test(String(b.label||'')));
   if(pos<0)pos=d.blocks.findIndex(b=>b.type==='question'&&/花坛/.test(b.text||''));
-  if(pos<0)pos=Math.min(2,d.blocks.length);
-  d.blocks.splice(pos,0,{type:'figure',x:0,y:0,w:0,h:0,label:'花坛图形'});
+  if(pos>=0)d.blocks.splice(pos,0,{type:'figure',x:0,y:0,w:0,h:0,label:'花坛图形'});
   // tán全页只出现一次：加在第一个花坛小问题干首个“花坛”后
   let done=false;
   for(const b of d.blocks){
@@ -318,7 +365,9 @@ function normalizeRetype(d){
    if(b.type==='question'&&/花坛/.test(b.text||'')){b.text=b.text.replace('花坛','花坛（tán）');done=true;}
   }
  }
- const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=(b.type||'')+'|'+(b.label||'')+'|'+(b.text||'');if(b.text&&seen.has(k))return false;seen.add(k);return true;});
+ // 归一化去重:忽略类型/题号格式/标点/空格,同文只留一遍(□/口诀行除外)
+ const rtCore=s=>String(s||'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
+ const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure'||b.type==='table')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=rtCore((b.label||'')+(b.text||''));if(k.length>=6&&seen.has(k))return false;if(k)seen.add(k);return true;});
  if(!Array.isArray(d.warnings))d.warnings=[];
  return d;
 }
@@ -329,8 +378,9 @@ function rtSegment(d,re){
  for(let j=i+1;j<d.blocks.length;j++){const b=d.blocks[j];if(b.type==='section')break;if(b.type==='question'&&!/^[（(]\d+[）)]/.test(String(b.label||'')))break;seg+='\n'+(b.text||'')+' '+((b.rows||[]).flat().join(' '));}
  return seg;
 }
-function retypeDefects(d){
+function retypeDefects(d,seg){
  const bad=[];if(!d||!Array.isArray(d.blocks)||!d.blocks.length)return['无内容'];
+ if(d._truncated)bad.push('输出截断未抄完');
  const all=(d.title||'')+'\n'+d.blocks.map(b=>(b.text||'')+' '+((b.rows||[]).flat().join(' '))).join('\n');
  const figs=[];for(const b of d.blocks){if(b.figure)figs.push(b.figure);if(b.type==='figure')figs.push(b);}
  if(/花坛/.test(all)&&!figs.length)bad.push('花坛图形缺失');
@@ -365,26 +415,59 @@ function retypeDefects(d){
    if(eqN<4)bad.push('题3应4个列式框(现'+eqN+'个)');
    if(kjN!==2)bad.push('题3应2处口诀(现'+kjN+'处)');
  }
+ if(/被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&!/小红|袜子/.test(all))bad.push('第4题缺失(小红袜子题)');
+ if(/被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&!/苹果/.test(all))bad.push('第5题缺失(苹果题)');
  if(/需核对|看不清/.test(all))bad.push('有看不清处');
  if(/单元\s*单元/.test(d.title||''))bad.push('标题多单元');
  if(/一[、.．]\s*第[一1]\s*算/.test(all))bad.push('一第一算应为一、算一算');
  if(/�/.test(all))bad.push('拼音/文字乱码');
  // 复合算式截断：行尾悬空运算符/等号，或复合式只剩一半
- for(const b of d.blocks){const tx=String(b.text||'').trim();if(/[○+\-×÷=]\s*$/.test(tx)&&/\d|□|）/.test(tx))bad.push('复合算式截断(行尾悬空)');if(/=\d+\s*[○+\-×÷]\s*$/.test(tx))bad.push('复合算式截断(后半丢失)');}
+ for(const b of d.blocks){const tx=String(b.text||'').trim();const eqN=(tx.match(/=/g)||[]).length;if(eqN<=1&&/[○+\-×÷]\s*$/.test(tx)&&/\d|□|）/.test(tx))bad.push('复合算式截断(行尾悬空)');if(/=\d+\s*[○+\-×÷]\s*$/.test(tx))bad.push('复合算式截断(后半丢失)');}
  if(/\(\s*\)\s*[×÷]\d+\s*=\s*(?![0-9(])/.test(all)||/（\s*）\s*[×÷]\d+\s*=\s*(?![0-9（])/.test(all))bad.push('复合算式截断(等号右丢失)');
  // 花坛三小问列式框逐个验
  if(/花坛/.test(all)){const eqAll=(all.match(/□\s*○\s*□\s*=\s*□/g)||[]).length;const subN=(all.match(/[（(][123][）)]/g)||[]).length;if(subN>=3&&eqAll<3)bad.push('花坛□○□丢失(应3个现'+eqAll+'个)');}
  // 题2○丢失：等式数多于○数
  if(q2!==null){const eqN2=(q2.match(/=/g)||[]).length,circN=(q2.match(/[○◯]/g)||[]).length;if(eqN2>=4&&circN<eqN2)bad.push('题2○丢失(等式'+eqN2+'个○仅'+circN+'个)');}
  // 拼音乱码：题干残留拉丁串（选项A-D除外）
- for(const b of d.blocks){if(b.type==='question'&&/\b[a-zA-Z]{3,}\b/.test(String(b.text||'').replace(/tán/g,'')))bad.push('拼音乱码残留');}
- return [...new Set(bad)];
+ for(const b of d.blocks){if(b.type==='question'&&/\b[a-zA-Z]{3,}\b/.test(String(b.text||'').replace(/tán/g,'').replace(/[（(][^）)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^）)]*[）)]/g,'')))bad.push('拼音乱码残留');}
+ // 完整性：稀疏成品绝不能当成功（截图实测只剩花坛+编造表格）
+ const qCount=d.blocks.filter(b=>b.type==='question').length;
+ const secCount=d.blocks.filter(b=>b.type==='section').length;
+ if(!String(d.title||'').trim())bad.push('标题缺失');
+ if(d.blocks.length<10)bad.push('成品太少疑似漏题(blocks'+d.blocks.length+')');
+ if(qCount<5)bad.push('题目太少疑似漏题(现'+qCount+'题)');
+ if(secCount<1)bad.push('大题标题缺失');
+ if(/基础计算题/.test(all))bad.push('编造大题标题基础计算题');
+ if(/(?:□\s*○\s*){2,}□\s*=/.test(all))bad.push('列式框成链□○□○□');
+ {const cores=new Set();for(const b of d.blocks){if(!b.text||/□○□=□|口诀/.test(b.text))continue;const k=String((b.label||'')+b.text).replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');if(k.length>=10&&cores.has(k))bad.push('题干重复出现两次');cores.add(k);}}
+ if(/项目/.test(all)&&/小车/.test(all))bad.push('编造示例表格项目小车');
+ if(/花坛/.test(all)){
+   if(!/算一算/.test(all))bad.push('一、算一算缺失');
+   const arith=(all.match(/\d+\s*[+\-×÷]\s*\d+\s*=/g)||[]).length;
+   if(arith<12)bad.push('算一算算式太少(现'+arith+'式)');
+   if(!/填一填/.test(all))bad.push('二、填一填缺失');
+   if(!/小红|苹果/.test(all))bad.push('后面题目缺失(小红/苹果题)');
+   if(/被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&!/小红|袜子/.test(all))bad.push('第4题缺失(小红袜子题)');
+   if(/被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&!/苹果/.test(all))bad.push('第5题缺失(苹果题)');
+ }
+ let out=[...new Set(bad)];
+ if(seg){ // 分段识别:本段只占整页一部分,完整性类缺陷不算;但末段必须查尾题/截断,停在第3题绝不能当成功
+   out=out.filter(x=>!/标题缺失|成品太少|题目太少|大题标题缺失|算一算缺失|算式太少|填一填缺失|花坛图形缺失|tán应只出现|题2在○里填应|题3应/.test(x));
+   if(seg!=='last')out=out.filter(x=>!/后面题目缺失|第4题缺失|第5题缺失/.test(x));
+ }
+ return out;
 }
 function betterRetype(a,b){ // a是否优于b：缺陷少优先，其次分数
  if(!a)return false;if(!b)return true;
  const da=retypeDefects(a).length,db=retypeDefects(b).length;
  if(da!==db)return da<db;
  return scoreRetype(a)>scoreRetype(b);
+}
+function betterSegment(a,b,segFlag){
+ if(!a||!a.blocks||!a.blocks.length)return false;if(!b||!b.blocks||!b.blocks.length)return true;
+ const da=retypeDefects(a,segFlag||true).length,db=retypeDefects(b,segFlag||true).length;
+ if(da!==db)return da<db;
+ return a.blocks.length>b.blocks.length;
 }
 function scoreRetype(d){
  if(!d||!Array.isArray(d.blocks)||!d.blocks.length)return -999;
@@ -429,14 +512,14 @@ async function handleExamAi(request, env) {
     check: common + '逐题批改，严格按原卷大题和题号顺序。每题固定写：题号、学生手写答案、判断（对/错/看不清）、正确答案、错因一句话。手写看不清就写【需核对原图】，不要猜学生写了什么。' + (question ? '用户特别问：' + question : ''),
     questions: common + '把题目逐条整理成清单：大题标题 + 题号 + 题目原文，选项一并保留。不要答案，不要手写内容，不要改写题意。',
     erasebox: '仔细看这张试卷图，找出所有手写内容的位置：学生手写答案、竖式草稿、圈画、红笔批改、打勾打叉。不要框印刷题目、印刷图形、表格线。每个手写区域给一个紧贴的框，宁可多框几个小框，不要一个大框罩住整页。只返回JSON，不要解释，格式：{"boxes":[{"x":0,"y":0,"w":100,"h":100,"label":"手写"}]}。坐标0-1000，x/y左上角，w/h宽高。没有手写就返回{"boxes":[]}',
-    retype: common + '把这一页修复重排成一张干净、像重新打字排版的空白试卷。只保留印刷的标题、姓名班级等信息栏、大题标题、题号、题目、选项、填空线、表格和必需图形；彻底去掉手写答案、圈画、批改痕迹、阴影和污渍。不要给答案，不要解析，不要改写题意，不要漏题，不要把不同大题的同号题合并。填空位置用____，选择题括号保留（  ），需要学生书写的位置保留足够空白。表格能打字就用rows逐格写清；只有无法用文字准确重画的图形、方块阵列、数轴、几何图、统计图才给figure坐标，坐标按原图0到1000，x/y为左上角，w/h为宽高，框要紧贴图形且尽量避开手写。普通文字不要给figure。只返回一个JSON对象，不要代码围栏，不要解释，格式严格为：{"title":"试卷标题","subtitle":"副标题或空字符串","info":"姓名：____ 班级：____ 学号：____","blocks":[{"type":"section","text":"一、基础计算题"},{"type":"question","label":"1.","text":"题目文字____","options":["A. ...","B. ..."],"blankLines":1,"figure":{"x":100,"y":200,"w":300,"h":180,"label":"图形"}},{"type":"paragraph","text":"说明文字"},{"type":"table","rows":[["项目","数量"],["小车","____"]]},{"type":"figure","x":100,"y":500,"w":500,"h":220,"label":"统计图"}],"warnings":["哪一处需核对原图"]}.没有的字段用空字符串、空数组或0；options没有就[]；blankLines只表示题目后要留几行书写空行：带填空线或括号的题一律0，画一画/列式书写题最多2，绝不给4或5。完整性硬要求：左右边栏的类别名（如计算小达人、理解小能手）要作为section保留；表格和计算格里的每一个算式都要逐行抄全，一行多个算式就写在同一行用空格分隔，禁止省略、禁止只写一部分；标题逐字照抄不要漏字；原图没有印刷标题时title必须为空字符串，禁止自己编标题，尤其禁止写“试卷内容重排”“试卷重排”“整页重排”这类词；原图没有的信息栏不要编，尤其续页没有姓名班级学号栏时info必须为空字符串，禁止套用格式示例里的姓名班级学号。排版保持和原图一致，不要额外添加横线、分隔线。figure坐标硬限制：w不得超过850、h不得超过320，绝不许给0,0,1000开头的整页/半页框；计算格、竖式计算区、表格一律逐格打字转录，禁止给figure。figure框只框印刷图形本身（圆圈阵列、花坛樱花图案、方块框图、数轴刻度），框内绝不许包含题干文字行、题号行和下一题文字，上下左右紧贴图形边缘；不要把学生手写的圆圈、答案线和红笔框进去，框的下边不要压到书写横线。每道题的图形只给一次figure，紧跟该题之后；同一道题文字绝不重复出现两次，图形里的残字不要再当paragraph抄一遍。花坛图形不要给坐标（前端检测原图贴回），只给一个figure占位{x:0,y:0,w:0,h:0,label:花坛图形}放在题1小问(1)前；原图写“棵花”就写棵花，禁止脑补成樱花/樱桃。标题逐字抄，学业质量禁止写月质量。tán是坛的注音，全页只在第一个花坛后写一次花坛（tán），其余花坛不带注音。算式行、在○里填、□○□=□列式框、口诀行一律用question/paragraph逐行写，绝对禁止用table，table只用于真表格和看拼音写词语。 在○里填必须逐式抄全全部算式（通常8式），每式等号右边数字必须抄全不许空白，如0○5=0、16○8=2○4，手写填的+−×÷全部还原○。写出2组/被除数是6这类题必须给4个□○□=□列式框和2处口诀：____，不许只给2式。列式框写□○□=□（棵）。拼音注音在汉字上方时写在该汉字后如花坛（tán），绝不写成____(tán)棵、____(gè)个、____(yi)棵，填空只用（ ）或____。看拼音写词语/读拼音写词语/田字格/词语格这类题（最高优先级）：格子里手写填的汉字词全部是学生答案，绝不能出现在成品任何位置，哪怕印刷体样子也要当答案去掉；用table表示，严格拼音一行、下面对应空白格一行（每个格子空字符串\"\"），交替重复，保持原图列数。正确示例 rows:[[\"wán pí\",\"pū dǎ\"],[\"\",\"\"]]；错误示例（禁止）：[[\"wán pí\",\"pū dǎ\"],[\"顽皮\",\"扑打\"]]。输出前自查：拼音题table里只要出现汉字词就是错，必须改成空字符串。标题不要多写单元；一、算一算禁止写一第一算；复合算式必须抄全后半截禁止截断；□○□框和题2的○一个不能丢；拼音不要乱码。输出前逐题核对：大题、题号顺序、每个数字、选项、填空个数、计算格算式个数，少一个都不行。',
+    retype: common + '把这一页修复重排成一张干净、像重新打字排版的空白试卷。只保留印刷的标题、姓名班级等信息栏、大题标题、题号、题目、选项、填空线、表格和必需图形；彻底去掉手写答案、圈画、批改痕迹、阴影和污渍。不要给答案，不要解析，不要改写题意，不要漏题，不要把不同大题的同号题合并。填空位置用____，选择题括号保留（  ），需要学生书写的位置保留足够空白。表格能打字就用rows逐格写清；只有无法用文字准确重画的图形、方块阵列、数轴、几何图、统计图才给figure坐标，坐标按原图0到1000，x/y为左上角，w/h为宽高，框要紧贴图形且尽量避开手写。普通文字不要给figure。只返回一个JSON对象，不要代码围栏，不要解释，格式严格为：{"title":"试卷标题","subtitle":"副标题或空字符串","info":"姓名：____ 班级：____ 学号：____","blocks":[{"type":"section","text":"大题标题照抄原图"},{"type":"question","label":"1.","text":"题目文字____","options":["A. ...","B. ..."],"blankLines":1,"figure":{"x":100,"y":200,"w":300,"h":180,"label":"图形"}},{"type":"paragraph","text":"说明文字"},{"type":"table","rows":[["照抄原表","照抄原表"],["照抄原表",""]]},{"type":"figure","x":100,"y":500,"w":500,"h":220,"label":"图形名称照抄"}],"warnings":["哪一处需核对原图"]}.没有的字段用空字符串、空数组或0；options没有就[]；blankLines只表示题目后要留几行书写空行：带填空线或括号的题一律0，画一画/列式书写题最多2，绝不给4或5。完整性硬要求：左右边栏的类别名（如计算小达人、理解小能手）要作为section保留；表格和计算格里的每一个算式都要逐行抄全，一行多个算式就写在同一行用空格分隔，禁止省略、禁止只写一部分；标题逐字照抄不要漏字；原图没有印刷标题时title必须为空字符串，禁止自己编标题，尤其禁止写“试卷内容重排”“试卷重排”“整页重排”这类词；原图没有的信息栏不要编，尤其续页没有姓名班级学号栏时info必须为空字符串，禁止套用格式示例里的姓名班级学号。排版保持和原图一致，不要额外添加横线、分隔线。figure坐标硬限制：w不得超过850、h不得超过320，绝不许给0,0,1000开头的整页/半页框；计算格、竖式计算区、表格一律逐格打字转录，禁止给figure。figure框只框印刷图形本身（圆圈阵列、花坛樱花图案、方块框图、数轴刻度），框内绝不许包含题干文字行、题号行和下一题文字，上下左右紧贴图形边缘；不要把学生手写的圆圈、答案线和红笔框进去，框的下边不要压到书写横线。每道题的图形只给一次figure，紧跟该题之后；section只用于一、二、三等中文数字大题，数字题号3、4、5、是question不是section，题干只写一遍绝不先section再paragraph重复；同一道题文字绝不重复出现两次，图形里的残字不要再当paragraph抄一遍。花坛图形不要给坐标（前端检测原图贴回），只给一个figure占位{x:0,y:0,w:0,h:0,label:花坛图形}放在题1小问(1)前；原图写“棵花”就写棵花，禁止脑补成樱花/樱桃。标题逐字抄，学业质量禁止写月质量。tán是坛的注音，全页只在第一个花坛后写一次花坛（tán），其余花坛不带注音。算式行、在○里填、□○□=□列式框、口诀行一律用question/paragraph逐行写，绝对禁止用table，table只用于真表格和看拼音写词语。 在○里填必须逐式抄全全部算式（通常8式），每式等号右边数字必须抄全不许空白，如0○5=0、16○8=2○4，手写填的+−×÷全部还原○。写出2组/被除数是6这类题必须给4个□○□=□列式框和2处口诀：____，不许只给2式。列式框写□○□=□（棵）。拼音注音在汉字上方时写在该汉字后如花坛（tán），绝不写成____(tán)棵、____(gè)个、____(yi)棵，填空只用（ ）或____。看拼音写词语/读拼音写词语/田字格/词语格这类题（最高优先级）：格子里手写填的汉字词全部是学生答案，绝不能出现在成品任何位置，哪怕印刷体样子也要当答案去掉；用table表示，严格拼音一行、下面对应空白格一行（每个格子空字符串\"\"），交替重复，保持原图列数。正确示例 rows:[[\"wán pí\",\"pū dǎ\"],[\"\",\"\"]]；错误示例（禁止）：[[\"wán pí\",\"pū dǎ\"],[\"顽皮\",\"扑打\"]]。输出前自查：拼音题table里只要出现汉字词就是错，必须改成空字符串。标题不要多写单元；一、算一算禁止写一第一算；复合算式必须抄全后半截禁止截断；□○□框和题2的○一个不能丢；拼音不要乱码。二、填一填必须抄到最后一题：如有第4题小红袜子配双、第5题苹果平均分，绝不能停在第3题口诀就结束。汉字上方拼音写在该汉字后括号里，如袜（wà）子、配（pèi）、双（shuāng）、需要（xū yào），不要因拼音删题。输出前逐题核对：大题、题号顺序、每个数字、选项、填空个数、计算格算式个数，少一个都不行。',
   };
   let result, usedModel=env.EXAM_AI_MODEL||env.PDF_AI_MODEL||PDF_AI_MODEL, fusionNote='';
   if(task==='retype'){
     // 总预算50秒内返回最好结果（前端70秒超时留余量）：首轮2模型并行26秒封顶，
     // 缺陷重试/兜底单模型16秒，文本校对只用剩余时间。旧版3模型并行+7000token+
     // 重试2模型并行，超时模型还在后台跑与重试叠加，易被连接重置报“网络连不上”。
-    const t0=Date.now(),DEADLINE=50000;
+    const t0=Date.now(),DEADLINE=42000;
     const models=[...new Set([env.EXAM_AI_MODEL,env.PDF_AI_MODEL,...EXAM_VISION_MODELS].filter(Boolean))];
     const first=models.slice(0,2);
     const retryModel=models[2]||models[0];
@@ -444,17 +527,45 @@ async function handleExamAi(request, env) {
     let best=null,lastErr='',attempts=0,usedModel=first[0],closed=false;
     const remain=()=>DEADLINE-(Date.now()-t0);
     const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('model timeout')),ms))]);
-    const tryVision=async(model,extra,ms,maxTok)=>{
+    const tryVision=async(model,extra,ms,maxTok,segMode)=>{
       attempts++;
       const t=await withTimeout(aiRun(env,model,[{role:'system',content:'你是试卷理解助手，只返回JSON。花坛图形不给坐标只给占位。'},{role:'user',content:[{type:'text',text:prompts[task]+extra},{type:'image_url',image_url:{url:image}}]}],maxTok||3800),ms);
       const data=normalizeRetype(parseRetypeJson(t));
-      if(data&&!closed&&betterRetype(data,best)){best=data;usedModel=model;}
+      if(data&&!closed&&(segMode?betterSegment(data,best,segMode):betterRetype(data,best))){best=data;usedModel=model;}
       return data;
     };
+    // 分段异步识别(前端切3段逐段发):每段输出小、单模型限时返回,避免整页一次输出太长超时/截断只剩一段
+    const seg=(body.segment&&+body.segment.total>1)?{index:Math.max(0,+body.segment.index||0),total:Math.min(6,+body.segment.total||1),y0:Math.min(1,Math.max(0,+body.segment.y0||0)),y1:Math.min(1,Math.max(0,+body.segment.y1||1)),tail:!!body.segment.tail}:null;
+    if(seg){
+      const segFlag=(seg.tail||seg.index===seg.total-1)?'last':true;
+      const segExtra=' 【分段识别】这是整页横切的第'+(seg.index+1)+'/'+seg.total+'段图片，只转录本段图片里完整可见的印刷内容，段外题目不要补、不要猜；段首段末被切掉半行的不要编造。'+(seg.index===0&&!seg.tail?'本段含页首：标题/副标题/信息栏照抄原图，没有就空字符串。':'本段不是页首：title/subtitle/info一律空字符串，不要重复标题和姓名班级栏。')+'大题标题在本段出现才写section；题号照抄；一行多个算式保持一行空格分隔；图形坐标按本段图片0到1000。算术符号逐个看清：减号是短横-，除号÷上下有点，乘号×是交叉，禁止把18-3、12-6、2×6-3误抄成除法；括号里手写数字是答案必须去掉只留（ ），如8÷（ ）=（ ）、3×5=5×（ ）后半截不能丢。必须一直抄到本段图片最底部最后一行，图片底部还有题绝不能提前结束。'+(segFlag==='last'?'这是最后一段：必须抄到整页最后一题，如有第4题小红袜子、第5题苹果平均分必须完整抄出，绝不能停在第3题口诀。':'')+(seg.tail?'这是页尾补识别图：只抄图中最后几题（第4、5题等），题号和填空括号完整保留。':'')+'为防输出截断，JSON要紧凑：blocks每项只写type、label、text，options为空省略，blankLines为0省略，无图形省略figure，warnings为空省略。';
+      const segDefs=()=>best?retypeDefects(best,segFlag).join('；'):'无结果';
+      const segBad=()=>!best||!best.blocks||best.blocks.length<5||retypeDefects(best,segFlag).length>0;
+      // 第2段常是题最密的一段:首模型限时16秒,慢/少/有缺陷立刻换模型,不等它拖满
+      try{ await tryVision(models[0],segExtra,16000,3400,segFlag); }catch(e){ lastErr=String(e&&e.message||e); }
+      if(segBad()&&remain()>12000){
+        try{ await tryVision(models[1]||fastModel,segExtra+' 上一版缺陷：'+segDefs()+'。逐行抄全本段所有印刷题一直到图片最底部，缺的尾题必须补上，禁止只给图形或表格，禁止编造基础计算题/项目数量表/说明文字；看拼音写词语保留拼音行+下面空白格行，格里不填汉字。',Math.min(15000,remain()-2000),3400,segFlag); if(best)fusionNote='分段换模型兜底'; }catch(e){ lastErr=String(e&&e.message||e); }
+      }
+      if(segBad()&&remain()>9000){
+        try{ await tryVision(fastModel,segExtra+' 上一版缺陷：'+segDefs()+'。只抄本段印刷题目逐行完整输出紧凑JSON一直到最后一题，不要解释，不要编造表格；拼音题拼音行下留空白格。',Math.min(12000,remain()-1000),3000,segFlag); if(best)fusionNote='分段快速模型兜底'; }catch(e){ lastErr=String(e&&e.message||e); }
+      }
+      closed=true;
+      if(!best||!best.blocks||!best.blocks.length){
+        if(/quota|neuron|limit|429|capacity/i.test(lastErr))return json({ok:false,error:'免费AI额度暂时用完或繁忙，稍后再试，不会扣费',segment:seg},429);
+        return json({ok:false,error:'这一段AI没排成，请再点一次重新AI识别。'+(lastErr?'（'+lastErr.slice(0,100)+'）':''),segment:seg},502);
+      }
+      if(seg.index>0){best.title='';best.subtitle='';best.info='';}
+      // 图形坐标:本段0-1000 -> 整页0-1000,前端贴图才对位
+      const remap=f=>{if(f&&f.w>0&&f.h>0){f.y=Math.round((seg.y0+(f.y/1000)*(seg.y1-seg.y0))*1000);f.h=Math.max(10,Math.round((f.h/1000)*(seg.y1-seg.y0)*1000));}};
+      for(const b of best.blocks){ if(b.type==='figure')remap(b); if(b.figure)remap(b.figure); }
+      const sd=retypeDefects(best,segFlag);
+      if(sd.length)best.warnings=[...(best.warnings||[]),'第'+(seg.index+1)+'段需核对：'+sd.join('；')];
+      return json({ok:true,retype:best,text:'',model:usedModel,segment:seg,attempts,ms:Date.now()-t0});
+    }
     // 首轮：2视觉模型并行，任一无缺陷立即用；26秒封顶不等慢模型
     await new Promise(resolve=>{
-      let done=0;const timer=setTimeout(resolve,26000);
-      first.forEach(m=>{tryVision(m,' 一行多个算式保持一行空格分隔。',26000).then(d=>{if(d&&!retypeDefects(d).length&&scoreRetype(d)>=55){clearTimeout(timer);resolve();}}).catch(e=>{lastErr=String(e&&e.message||e);}).finally(()=>{if(++done>=first.length){clearTimeout(timer);resolve();}});});
+      let done=0;const timer=setTimeout(resolve,22000);
+      first.forEach(m=>{tryVision(m,' 一行多个算式保持一行空格分隔。',22000).then(d=>{if(d&&!retypeDefects(d).length&&scoreRetype(d)>=55){clearTimeout(timer);resolve();}}).catch(e=>{lastErr=String(e&&e.message||e);}).finally(()=>{if(++done>=first.length){clearTimeout(timer);resolve();}});});
     });
     // 第二轮单模型：有缺陷带清单重修；无结果换快速小模型兜底出结果不空白
     if((!best||retypeDefects(best).length)&&remain()>18000){
@@ -462,7 +573,7 @@ async function handleExamAi(request, env) {
       try{
         if(best){
           const defs=retypeDefects(best).join('；');
-          await tryVision(retryModel,' 上一版缺陷必须逐项修好：'+defs+'。标题不要多单元；一、算一算不要写一第一算；复合算式如16○8=2○4、( )×2=12÷2必须抄全不截断；花坛每小问□○□=□不能丢；题2每式○不能丢；题3四个□框不能丢；拼音只tán一次不要乱码。',ms);
+          await tryVision(retryModel,' 上一版缺陷必须逐项修好：'+defs+'。标题不要多单元；一、算一算不要写一第一算；复合算式如16○8=2○4、( )×2=12÷2必须抄全不截断；花坛每小问□○□=□不能丢；题2每式○不能丢；题3四个□框不能丢；拼音只tán一次不要乱码。必须整页完整：标题、一算一算全部算式、二填一填全部题到最后一题，禁止只给花坛，禁止编造表格。',ms);
           if(best&&!retypeDefects(best).length)fusionNote='缺陷拦截重试修好';
         }else{
           await tryVision(fastModel,' 一行多个算式保持一行空格分隔。',ms,3200);
@@ -588,7 +699,7 @@ function parseRetypeJson(text) {
     cand.replace(/,\s*([}\]])/g, '$1'),
     cand.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([}\]])/g, '$1'),
     cand.replace(/[\u0000-\u001f]/g, ' ').replace(/,\s*([}\]])/g, '$1')];
-  for (const t of tries) { try { const d = JSON.parse(t); if (d && typeof d === 'object') return d; } catch (_) {} }
+  for (const t of tries) { try { const d = JSON.parse(t); if (d && typeof d === 'object') { if(end<0)d._truncated=true; return d; } } catch (_) {} }
   // truncated: close open brackets
   let fixed = cand.replace(/,\s*$/, '');
   let d2 = 0, s2 = false, e2 = false; const stack = [];
@@ -599,7 +710,7 @@ function parseRetypeJson(text) {
   if (s2) fixed += '"';
   fixed = fixed.replace(/,\s*$/, '');
   while (stack.length) fixed += stack.pop();
-  try { return JSON.parse(fixed.replace(/,\s*([}\]])/g, '$1')); } catch (_) { return null; }
+  try { const d=JSON.parse(fixed.replace(/,\s*([}\]])/g, '$1')); if(d&&typeof d==='object')d._truncated=true; return d; } catch (_) { return null; }
 }
 
 async function pwHash(pw) {
@@ -1466,9 +1577,7 @@ async function handleSiteAdmin(request, env) {
   return json({ ok: false, error: '不允许的操作' }, 400);
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
+async function handleApi(request, env, url) {
     if (url.pathname === '/api/pdf-ai') return handlePdfAi(request, env);
     if (url.pathname === '/api/exam-ai') return handleExamAi(request, env);
     if (url.pathname === '/api/exam-imgfix') return handleExamImgFix(request, env);
@@ -1530,7 +1639,23 @@ export default {
     if (url.pathname === '/api/led-site-admin') { if (request.method !== 'POST') return json({ ok: false }, 405); return handleSiteAdmin(request, env); }
     if (url.pathname === '/api/stats-hit') { if (request.method !== 'POST') return json({ ok: false }, 405); return handleStatsHit(request, env); }
     if (url.pathname === '/api/stats') { if (request.method !== 'POST') return json({ ok: false }, 405); if (!pdfAiRateOk(request)) return json({ ok: false, error: '尝试太频繁，请等一分钟再试' }, 429); return handleStatsGet(request, env); }
-    if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
-    return env.ASSETS.fetch(request);
+    return json({ ok: false, error: 'not found' }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    const origin = request.headers.get('Origin') || '';
+    const allowed = CORS_ORIGINS.has(origin);
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: allowed ? corsHeaders(origin) : {} });
+    }
+    const res = await handleApi(request, env, url);
+    if (!allowed) return res;
+    const h = new Headers(res.headers);
+    const ch = corsHeaders(origin);
+    for (const k in ch) h.set(k, ch[k]);
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },
 };
