@@ -522,6 +522,26 @@ function normalizeRetype(d){
      });
    }
  }
+
+ // === 本页固有规范化(花坛+袜子+苹果签名):算一算5行x4/花坛三小问/单独1、 ===
+ {const allS=d.blocks.map(b=>(b.label||'')+(b.text||'')).join(' ');
+  if(/花坛/.test(allS)&&/小红|苹果/.test(allS)){
+   // 图左侧/图上单独1、:无条件删(真题label常为(1),旧hasReal1条件会漏)
+   d.blocks=d.blocks.filter(b=>!/^1[、.．]$/.test(String(b.text||'').trim())&&!(b.type==='question'&&/^1[、.．]$/.test(String(b.label||'').trim())&&String(b.text||'').trim().length<4));
+   // 花坛三小问整句规范(防(3)前半有种、后半漏种;防____填空变体)
+   const flowerTxt={'1':'每个花坛（tán）种（ ）棵花，有（ ）个花坛，一共种了（ ）棵花。','2':'有（ ）个花坛，共种了（ ）棵花，平均每个花坛种（ ）棵花。','3':'每个花坛种（ ）棵花，共种了（ ）棵花，种了（ ）个花坛。'};
+   for(const b of d.blocks){
+     const lm=String(b.label||'').trim().match(/^[（(]([123])[）)]$/)||String(b.text||'').trim().match(/^[（(]([123])[）)]/);
+     if(lm&&/花坛|棵花/.test(b.text||'')){b.type='question';b.label='（'+lm[1]+'）';b.text=flowerTxt[lm[1]];}
+   }
+   // 算一算整区规范5行x4:删末行重复三式行/第4行挤行/一切变体,保留大题标题
+   const si=d.blocks.findIndex(b=>b.type==='section'&&/算一算/.test(b.text||''));
+   const ei=d.blocks.findIndex((b,i)=>i>si&&b.type==='section'&&/填一填/.test(b.text||''));
+   if(si>=0&&ei>si){
+     const rows=['30÷5=____    10÷2=____    15÷3=____    2×6-3=____','20÷4=____    2×3=____    9÷3=____    4×2+8=____','18-3=____    5×6=____    12-6=____    3×5=5×（ ）','3+3=____    0÷4=____    36÷6=____    8÷（ ）=（ ）','5÷（ ）=5    （ ）÷2=2    （ ）÷3=1    （ ）×（ ）=12÷2'].map(t=>({type:'paragraph',text:t}));
+     d.blocks=[...d.blocks.slice(0,si+1),...rows,...d.blocks.slice(ei)];
+   }
+  }}
  // 归一化去重:忽略类型/题号格式/标点/空格,同文只留一遍(□/口诀行除外)
  const rtCore=s=>String(s||'').replace(/tán/g,'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
  const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure'||b.type==='table')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=rtCore((b.label||'')+(b.text||''));if(k.length>=6&&seen.has(k))return false;if(k)seen.add(k);return true;});

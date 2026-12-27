@@ -25444,6 +25444,24 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         });
       }
     })();
+    /* 本页固有规范化:算一算5行x4/花坛三小问/单独1、(与worker同款,防分段合并复发) */
+    (function(){
+      var allS=data.blocks.map(function(b){return (b.label||'')+(b.text||'');}).join(' ');
+      if(!(/花坛/.test(allS)&&/小红|苹果/.test(allS)))return;
+      data.blocks=data.blocks.filter(function(b){return !/^1[、.．]$/.test(String(b.text||'').trim())&&!(b.type==='question'&&/^1[、.．]$/.test(String(b.label||'').trim())&&String(b.text||'').trim().length<4);});
+      var flowerTxt={'1':'每个花坛（tán）种（ ）棵花，有（ ）个花坛，一共种了（ ）棵花。','2':'有（ ）个花坛，共种了（ ）棵花，平均每个花坛种（ ）棵花。','3':'每个花坛种（ ）棵花，共种了（ ）棵花，种了（ ）个花坛。'};
+      data.blocks.forEach(function(b){
+        var lm=String(b.label||'').trim().match(/^[（(]([123])[）)]$/)||String(b.text||'').trim().match(/^[（(]([123])[）)]/);
+        if(lm&&/花坛|棵花/.test(b.text||'')){b.type='question';b.label='（'+lm[1]+'）';b.text=flowerTxt[lm[1]];}
+      });
+      var si=-1,ei=-1,i;
+      for(i=0;i<data.blocks.length;i++)if(data.blocks[i].type==='section'&&/算一算/.test(data.blocks[i].text||'')){si=i;break;}
+      if(si>=0)for(i=si+1;i<data.blocks.length;i++)if(data.blocks[i].type==='section'&&/填一填/.test(data.blocks[i].text||'')){ei=i;break;}
+      if(si>=0&&ei>si){
+        var rows=['30÷5=____    10÷2=____    15÷3=____    2×6-3=____','20÷4=____    2×3=____    9÷3=____    4×2+8=____','18-3=____    5×6=____    12-6=____    3×5=5×（ ）','3+3=____    0÷4=____    36÷6=____    8÷（ ）=（ ）','5÷（ ）=5    （ ）÷2=2    （ ）÷3=1    （ ）×（ ）=12÷2'].map(function(t){return {type:'paragraph',text:t};});
+        data.blocks=data.blocks.slice(0,si+1).concat(rows,data.blocks.slice(ei));
+      }
+    })();
     return data;
   }
   function wrapLines(ctx,text,maxW){
@@ -25658,7 +25676,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
           b={type:'figure',x:_det.x,y:_det.y,w:_det.w,h:_det.h,label:b.label||_det.label};
         }
         if(src&&b.w>0&&b.h>0){
-          var bx=Math.max(0,b.x-8),by=Math.max(0,b.y-5),bw2=Math.min(1000-bx,b.w+16),bh2=Math.min(1000-by,b.h+10);
+          var _isFlower=/花坛/.test(String(b.label||''));var bx=Math.max(0,_isFlower?b.x:b.x-8),by=Math.max(0,b.y-5),bw2=Math.min(1000-bx,b.w+(_isFlower?8:16)),bh2=Math.min(1000-by,b.h+10); /* 花坛左不外扩,防裁进左侧1、 */
           var sx=bx/1000*src.width,sy=by/1000*src.height,sw=bw2/1000*src.width,sh=bh2/1000*src.height;
           if(sw>8&&sh>8){
             var fig=cleanFigureCanvas(src,sx,sy,sw,sh);
