@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><script>/* ie360-polyfill: 360兼容模式(IE11)缺失接口垫片,现代浏览器全部跳过 */
+<!doctype html><html lang="zh-CN"><head><script src="/api-bridge.js?v=20261227nt1"></script><meta charset="utf-8"><script>/* ie360-polyfill: 360兼容模式(IE11)缺失接口垫片,现代浏览器全部跳过 */
 (function(){var W=window,D=document;
 if(!W.Promise){var P=function(fn){this._s=0;this._v=null;this._h=[];var self=this;function res(v){if(self._s)return;if(v&&typeof v.then==='function'){v.then(res,rej);return}self._s=1;self._v=v;flush()}function rej(e){if(self._s)return;self._s=2;self._v=e;flush()}function flush(){var h=self._h;self._h=[];for(var i=0;i<h.length;i++)run(h[i])}function run(h){setTimeout(function(){var cb=self._s===1?h[0]:h[1];if(typeof cb!=='function'){(self._s===1?h[2]:h[3])(self._v);return}try{h[2](cb(self._v))}catch(e){h[3](e)}},0)}this._run=run;try{fn(res,rej)}catch(e){rej(e)}};
 P.prototype.then=function(a,b){var self=this;return new P(function(res,rej){var h=[a,b,res,rej];if(self._s)self._run(h);else self._h.push(h)})};
