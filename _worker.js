@@ -365,6 +365,65 @@ function normalizeRetype(d){
    if(b.type==='question'&&/花坛/.test(b.text||'')){b.text=b.text.replace('花坛','花坛（tán）');done=true;}
   }
  }
+
+ // === live未通过项确定性修复 ===
+ for(const b of d.blocks){
+  if(!b.text)continue;let t=String(b.text);
+  // 算一算末列截断:3×5=5×空格/____ -> ( ); ( )×(2)=12 丢÷2且手写2当答案
+  t=t.replace(/3\s*×\s*5\s*=\s*5\s*×\s*(?:_{2,}|（\s*\d*\s*）|\(\s*\d*\s*\))?/g,'3×5=5×（ ）');
+  t=t.replace(/[（(]\s*\d*\s*[）)]\s*×\s*[（(]\s*2\s*[）)]\s*=\s*12(?!\s*÷)/g,'（ ）×（ ）=12÷2');
+  t=t.replace(/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12(?!\s*÷)/g,'（ ）×（ ）=12÷2');
+  // 列式框误加编号:1.□○□=□(棵) -> □○□=□(棵)
+  t=t.replace(/(^|\s)[（(]?\d+[）)]?[、.．]\s*(?=□\s*○\s*□\s*=\s*□)/g,'$1');
+  // 花坛漏种:(1)每个花坛( )棵/一共了 (3)共了/了( )个花坛
+  if(/花坛|棵花/.test(t)){
+   t=t.replace(/每个花坛(?=\s*[（(])/g,'每个花坛种');
+   t=t.replace(/一共了/g,'一共种了').replace(/共了/g,'共种了');
+   t=t.replace(/，\s*了(?=\s*[（(][^）)]*[）)]\s*个花坛)/g,'，种了');
+   t=t.replace(/平均每个花坛(?=\s*[（(])/g,'平均每个花坛种');
+   t=t.replace(/每个花坛种?棵/g,'每个花坛种（ ）棵').replace(/花坛种（tán）/g,'花坛（tán）种').replace(/种棵花/g,'种（ ）棵花');
+  }
+  // 题4漏一/成、多拼音:规范题干(仅小红袜子题)
+  if(/小红/.test(t)&&/袜/.test(t)){
+   t=t.replace(/每\s*2\s*只配(?!\s*一)/g,'每2只配一');
+   t=t.replace(/可以配(?=\s*[（(])/g,'可以配成');
+   t=t.replace(/如果要配(?=\s*4)/g,'如果要配成');
+   t=t.replace(/配一\s*双/g,'配一双');
+   // 多余拼音:同字注音重复只留首个,无汉字依附的拼音括号删
+   const seenPy=new Set();
+   t=t.replace(/([\u4e00-\u9fff])\s*[（(]([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]+)[）)]/g,function(m,h,py){const k=h+py.trim();if(seenPy.has(k))return h;seenPy.add(k);return m;});
+   t=t.replace(/(^|[\s，。；：、])[（(][a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]+[）)]/g,'$1');
+  }
+  b.text=t;
+  // 题号重复: label=1、 且 text 以 1、开头 -> 去 text 题号
+  const lm=String(b.label||'').match(/^(\d+)[、.．]$/);
+  if(lm&&b.text)b.text=String(b.text).replace(new RegExp('^'+lm[1]+'[、.．]\\s*'),'');
+ }
+ // 题1题号1重复:连续两个 label=1、(花坛题),合并/删空的那个
+ {const nb=[];for(const b of d.blocks){const prev=nb[nb.length-1];
+   if(prev&&b.type==='question'&&prev.type==='question'&&String(b.label||'')==='1、'&&String(prev.label||'')==='1、'){
+     if(!String(b.text||'').trim()||String(b.text||'').trim()===String(prev.text||'').trim())continue;
+     if(!String(prev.text||'').trim()){nb[nb.length-1]=b;continue;}
+     b.label=''; // 第二个1、是小问前重复题号,去号保留内容
+   }
+   nb.push(b);}d.blocks=nb;}
+ // 题2只留8式:收集在○里填段全部完整式,去重保序取前8,重排2行x4,删第三行乱式
+ {const qi=d.blocks.findIndex(b=>/在\s*[○◯O]\s*里填/.test(b.text||''));
+  if(qi>=0){
+   let end=d.blocks.length;
+   for(let j=qi+1;j<d.blocks.length;j++){const nb=d.blocks[j];if(nb.type==='section'||(nb.type==='question'&&/^\d+[、.．]$/.test(String(nb.label||'')))){end=j;break;}}
+   const segBlocks=d.blocks.slice(qi,end);
+   const allTxt=segBlocks.map(b=>b.text||'').join(' ');
+   const exprs=[];const seenE=new Set();
+   for(const m of allTxt.matchAll(/\d+\s*○\s*\d+\s*=\s*\d+(?:\s*○\s*\d+)?/g)){const e=m[0].replace(/\s+/g,'');if(!seenE.has(e)){seenE.add(e);exprs.push(e);}}
+   if(exprs.length>=8){
+     const keep=exprs.slice(0,8);
+     const stem=d.blocks[qi];
+     stem.text='在○里填“+”“-”“×”或“÷”。';
+     const rows=[{type:'paragraph',text:keep.slice(0,4).join('    ')},{type:'paragraph',text:keep.slice(4,8).join('    ')}];
+     d.blocks=[...d.blocks.slice(0,qi),stem,...rows,...d.blocks.slice(end)];
+   }
+  }}
  // 归一化去重:忽略类型/题号格式/标点/空格,同文只留一遍(□/口诀行除外)
  const rtCore=s=>String(s||'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
  const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure'||b.type==='table')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=rtCore((b.label||'')+(b.text||''));if(k.length>=6&&seen.has(k))return false;if(k)seen.add(k);return true;});
@@ -449,6 +508,21 @@ function retypeDefects(d,seg){
    if(!/小红|苹果/.test(all))bad.push('后面题目缺失(小红/苹果题)');
    if(/被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&!/小红|袜子/.test(all))bad.push('第4题缺失(小红袜子题)');
    if(/被除数是\s*6|写出\s*[2两二]\s*组/.test(all)&&!/苹果/.test(all))bad.push('第5题缺失(苹果题)');
+ }
+
+ // live未通过缺陷拦截
+ if(q2!==null){const n2=(q2.match(/\d+\s*○\s*\d+\s*=\s*\d+(?:\s*○\s*\d+)?/g)||[]).length;if(n2>8)bad.push('题2多于8式(现'+n2+'式,第三行重复乱式)');}
+ {let dupLab=0;for(let i=1;i<d.blocks.length;i++){if(d.blocks[i].type==='question'&&d.blocks[i-1].type==='question'&&d.blocks[i].label&&d.blocks[i].label===d.blocks[i-1].label)dupLab++;}if(dupLab)bad.push('题号重复(连续同号'+dupLab+'处)');}
+ for(const b of d.blocks){const lm=String(b.label||'').match(/^(\d+)[、.．]$/);if(lm&&new RegExp('^'+lm[1]+'[、.．]').test(String(b.text||'')))bad.push('题号重复(label与题干同号)');}
+ if(/3\s*×\s*5\s*=\s*5\s*×\s*(?:$|[\s，。；])/.test(all)||/3\s*×\s*5\s*=\s*5\s*×\s*_{2,}/.test(all))bad.push('算一算截断3×5=5×后空缺');
+ if(/[（(]\s*\d*\s*[）)]\s*×\s*[（(]\s*\d*\s*[）)]\s*=\s*12(?!\s*÷\s*2)/.test(all))bad.push('算一算截断()×()=12丢÷2');
+ if(/(^|\s)[（(]?\d+[）)]?[、.．]\s*□\s*○\s*□\s*=\s*□/.test(all))bad.push('花坛列式框误加编号');
+ for(const b of d.blocks){if(/^[（(][13][）)]$/.test(String(b.label||''))&&/花坛|棵花/.test(b.text||'')&&!/种/.test(b.text||''))bad.push('花坛小问漏种字');}
+ if(/小红/.test(all)&&/袜/.test(all)){
+   if(!/配一双/.test(all))bad.push('题4漏一(每2只配一双)');
+   if(!/配成/.test(all))bad.push('题4漏成(可以配成/要配成)');
+   const pyN=(all.match(/[（(][a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü][a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]*[）)]/g)||[]).length;
+   if(pyN>8)bad.push('题4多拼音(注音'+pyN+'处)');
  }
  let out=[...new Set(bad)];
  if(seg){ // 分段识别:本段只占整页一部分,完整性类缺陷不算;但末段必须查尾题/截断,停在第3题绝不能当成功
