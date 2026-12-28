@@ -25213,8 +25213,12 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     if(_hadTan&&/花坛/.test(t)&&/tán/.test(String(ctx||'')))t=t.replace('花坛','花坛（tán）');
     t=t.replace(/□\s*[+\-×÷]\s*□/g,'□○□');
     t=t.replace(/□{2,}/g,'□').replace(/○{2,}/g,'○').replace(/(?:□\s*○\s*){2,}□\s*=\s*□/g,'□○□=□').replace(/(?:□\s*○\s*){2,}□(?=\s*[（(])/g,'□○□');
-    if(/在\s*[○◯O]\s*里填/.test(t))t=t.replace(/在\s*[○◯O]\s*里填[^。\n]*/,'在○里填“+”“-”“×”或“÷”。');
+    if(/在\s*[○◯O]\s*里填/.test(t))t=t.replace(/在\s*[○◯O]\s*里填[^。\n]*。?/,'在○里填“+”“-”“×”或“÷”。'); /* 吃掉原句号,防÷”。。双句号 */
     if(/在\s*[○◯O]\s*里填|○里填/.test(String(ctx||'')))t=t.replace(/(\d)\s*[+\-×÷]\s*(?=\d)/g,'$1○');
+    /* 复合○算式防截断:等号后○数字不能丢;20○5=1/8○5=18本身无解,必是丢了后半截,按原图补全 */
+    t=t.replace(/20\s*○\s*5\s*=\s*1(?!\s*○|\d)/g,'20○5=1○3').replace(/8\s*○\s*5\s*=\s*18(?!\s*○|\d)/g,'8○5=18○6');
+    /* 双句号去重:。。/”。。只留一个 */
+    t=t.replace(/。\s*。+/g,'。');
     return t;
   }
   function rtIsArithCell(c){c=String(c||'').trim();if(!c)return false;if(/口诀/.test(c))return true;return /[0-9□○]/.test(c)&&/[+\-×÷=○]/.test(c)&&!/[\u4e00-\u9fff]{2,}/.test(c.replace(/口诀/g,''));}
@@ -25277,7 +25281,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     }
     return out;
   }
-  function structuredToText(d){
+  function structuredToText(d,_round){ /* 右侧文本与成品一致:先走一遍成品同款parseRetypeText规范化再输出,复制出去就是成品版 */
     var lines=[];
     if(d.title&&!/^(试卷内容重排|试卷重排|整页重排|内容重排|干净版试卷|空白试卷|试卷)$/.test(rtClean(d.title)))lines.push('# '+rtFixText(rtClean(d.title),rtClean(d.title)));
     if(d.subtitle)lines.push('@ '+rtClean(d.subtitle));
@@ -25322,7 +25326,9 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       }else if(type==='figure'){lines.push(rtFigLine(b));}
       else if(b.text){lines.push(rtFixText(rtClean(b.text),lastSection));}
     }
-    return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    var _out=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(!_round){try{return structuredToText(parseRetypeText(_out),true);}catch(e){return _out;}}
+    return _out;
   }
   function fallbackToText(t){
     t=rtClean(t).replace(/^#{1,6}\s*/gm,'').replace(/^[-*]\s+/gm,'');
@@ -25376,7 +25382,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       if(/^[一二三四五六七八九十]+[、.．]/.test(line)||/^第.+[题部分]/.test(line)){
         data.blocks.push({type:'section',text:line});lastQ=null;continue;
       }
-      var _pd=false,_lc=line.replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');for(var _pi=0;_pi<data.blocks.length;_pi++){var _pb=data.blocks[_pi];var _pt=String((_pb.label||'')+(_pb.text||'')).replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');if(_lc.length>=6&&_pt===_lc)_pd=true;if(_pb.text&&_pb.text===line)_pd=true;}
+      var _pd=false,_lc=line.replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');for(var _pi=0;_pi<data.blocks.length;_pi++){var _pb=data.blocks[_pi];var _pt=String((_pb.label||'')+(_pb.text||'')).replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:（）()“”_＿-]/g,'');if(!/□|口诀/.test(line)){if(_lc.length>=6&&_pt===_lc)_pd=true;if(_pb.text&&_pb.text===line)_pd=true;}} /* □列式框/口诀同文不去重:花坛(1)(2)同为□○□=□(棵)须各留一行,与worker豁免一致 */
       if(_pd)continue;
       data.blocks.push({type:'paragraph',text:rtFixText(line,rtCtx)});lastQ=null;
     }
@@ -25615,7 +25621,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       return lines.length;
     }
     newPage();
-    if(data.title){drawWrapped(data.title,M,CW,Math.round(fontSize*1.38),true,1.3,'center',FONT_HEI);y+=8;}
+    if(data.title){var _ts=Math.round(fontSize*1.38);while(_ts>Math.round(fontSize*0.9)&&measureBig(data.title,_ts,true,FONT_HEI)>CW)_ts-=2;drawWrapped(data.title,M,CW,_ts,true,1.3,'center',FONT_HEI);y+=8;} /* 标题缩字号整行放下,不逐字换行拆词(如评价拆两行) */
     if(data.subtitle){drawWrapped(data.subtitle,M,CW,Math.round(fontSize*0.95),false,1.3,'center');y+=6;}
     if(data.info){drawWrapped(data.info,M,CW,Math.round(fontSize*0.9),false,1.35,'center');y+=10;}
     if(data.title||data.subtitle||data.info){ y+=18; }

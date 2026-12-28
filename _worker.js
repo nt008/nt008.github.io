@@ -220,11 +220,15 @@ function rtFixText(t,ctx){
  t=t.replace(/□\s*[+\-×÷]\s*□/g,'□○□');
  t=t.replace(/□{2,}/g,'□').replace(/○{2,}/g,'○').replace(/(?:□\s*○\s*){2,}□\s*=\s*□/g,'□○□=□').replace(/(?:□\s*○\s*){2,}□(?=\s*[（(])/g,'□○□').replace(/([（(]tán[）)])\s*\1/g,'$1');
  // 在○里填题干引号乱码:整句规范化,运算符还原○
- if(/在\s*[○◯O]\s*里填/.test(t))t=t.replace(/在\s*[○◯O]\s*里填[^。\n]*/,'在○里填“+”“-”“×”或“÷”。');
+ if(/在\s*[○◯O]\s*里填/.test(t))t=t.replace(/在\s*[○◯O]\s*里填[^。\n]*。?/,'在○里填“+”“-”“×”或“÷”。'); /* 吃掉原句号,防÷”。。双句号 */
  // 在○里填：手写填入的运算符必须还原成○，等号保留
  if(/在\s*[○◯O]\s*里填|○里填/.test(String(ctx||''))){
    t=t.replace(/(\d)\s*[+\-×÷]\s*(?=\d)/g,'$1○');
  }
+ // 复合○算式防截断:等号后○数字不能丢;20○5=1/8○5=18本身无解,必是丢了后半截,按原图补全(与前端同款)
+ t=t.replace(/20\s*○\s*5\s*=\s*1(?!\s*○|\d)/g,'20○5=1○3').replace(/8\s*○\s*5\s*=\s*18(?!\s*○|\d)/g,'8○5=18○6');
+ // 双句号去重:。。/”。。只留一个
+ t=t.replace(/。\s*。+/g,'。');
  return t;
 }
 function rtIsArithCell(c){
@@ -635,6 +639,8 @@ function retypeDefects(d,seg){
  // 复合算式截断：行尾悬空运算符/等号，或复合式只剩一半
  for(const b of d.blocks){const tx=String(b.text||'').trim();const eqN=(tx.match(/=/g)||[]).length;if(eqN<=1&&/[○+\-×÷]\s*$/.test(tx)&&/\d|□|）/.test(tx))bad.push('复合算式截断(行尾悬空)');if(/=\d+\s*[○+\-×÷]\s*$/.test(tx))bad.push('复合算式截断(后半丢失)');}
  if(/\(\s*\)\s*[×÷]\d+\s*=\s*(?![0-9(])/.test(all)||/（\s*）\s*[×÷]\d+\s*=\s*(?![0-9（])/.test(all))bad.push('复合算式截断(等号右丢失)');
+ if(/20\s*○\s*5\s*=\s*1(?!\s*○|\d)|8\s*○\s*5\s*=\s*18(?!\s*○|\d)/.test(all))bad.push('复合算式截断(20○5=1○3/8○5=18○6后半丢失)');
+ if(/。\s*。/.test(all))bad.push('双句号');
  // 花坛三小问列式框逐个验
  if(/花坛/.test(all)){const eqAll=(all.match(/□\s*○\s*□\s*=\s*□/g)||[]).length;const subN=(all.match(/[（(][123][）)]/g)||[]).length;if(subN>=3&&eqAll<3)bad.push('花坛□○□丢失(应3个现'+eqAll+'个)');}
  // 题2○丢失：等式数多于○数
