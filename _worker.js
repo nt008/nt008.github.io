@@ -478,7 +478,7 @@ function normalizeRetype(d){
    const qi=d.blocks.findIndex(b=>/写出\s*[2两二]\s*组|被除数是\s*6/.test(b.text||''));
    if(qi>=0){
      const stem=d.blocks[qi];stem.type='question';stem.label='3、';stem.options=stem.options||[];stem.blankLines=0;
-     stem.text='写出2组，被除数是6的除法算式，再写出相应的乘法口诀。';
+     stem.text='写出2组，被除数是6的除法算式，并写出相应的乘法口诀。';
      let end=d.blocks.length;
      for(let j=qi+1;j<d.blocks.length;j++){const nb=d.blocks[j];
        if(nb.type==='section') {end=j;break;}
@@ -534,9 +534,30 @@ function normalizeRetype(d){
      const lm=String(b.label||'').trim().match(/^[（(]([123])[）)]$/)||String(b.text||'').trim().match(/^[（(]([123])[）)]/);
      if(lm&&/花坛|棵花/.test(b.text||'')){b.type='question';b.label='（'+lm[1]+'）';b.text=flowerTxt[lm[1]];}
    }
+   // 错版题3题干全删,只留一版规范题干(原图:并写出相应的乘法口诀)
+   {let q3seen=false;d.blocks=d.blocks.filter(b=>{if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(b.text||'')){if(q3seen)return false;q3seen=true;b.type='question';b.label='3、';b.text='写出2组，被除数是6的除法算式，并写出相应的乘法口诀。';}return true;});}
+   // 段首乱式行:填一填标题后/花坛图前纯算式行、全文首行纯算式(算一算区外)删
+   {const pureEq=t=>{t=String(t||'').trim();return t.length>2&&/^[\d\s+\-×÷=（）()_]+$/.test(t)&&/=/.test(t);};
+    const fi=d.blocks.findIndex(b=>b.type==='section'&&/填一填/.test(b.text||''));
+    d.blocks=d.blocks.filter((b,i)=>{
+      if(b.type!=='paragraph'||!pureEq(b.text))return true;
+      if(i===0&&d.blocks.some(x=>x.type==='section'&&/算一算/.test(x.text||'')))return false;
+      if(fi>=0&&i>fi){const beforeFlower=d.blocks.slice(fi+1,i+1).every(x=>x.type==='paragraph');if(beforeFlower)return false;}
+      return true;
+    });}
+   // 花坛种字:无label小问按特征整句规范
+   for(const b of d.blocks){const t=String(b.text||'');
+     if(/平均每个花坛/.test(t)){b.type='question';b.label='（2）';b.text=flowerTxt['2'];}
+     else if(/每个花坛/.test(t)&&/一共/.test(t)){b.type='question';b.label='（1）';b.text=flowerTxt['1'];}
+     else if(/每个花坛/.test(t)&&/个花坛。?$/.test(t.trim())){b.type='question';b.label='（3）';b.text=flowerTxt['3'];}
+   }
    // 算一算整区规范5行x4:删末行重复三式行/第4行挤行/一切变体,保留大题标题
    const si=d.blocks.findIndex(b=>b.type==='section'&&/算一算/.test(b.text||''));
-   const ei=d.blocks.findIndex((b,i)=>i>si&&b.type==='section'&&/填一填/.test(b.text||''));
+   let ei=d.blocks.findIndex((b,i)=>i>si&&b.type==='section'&&/填一填/.test(b.text||''));
+   if(si>=0&&ei<0){ // 缺填一填标题:以花坛图/(1)小问为界补标题,仍触发算一算规范化
+     ei=d.blocks.findIndex((b,i)=>i>si&&((b.type==='figure'&&/花坛/.test(b.label||''))||(b.type==='question'&&/花坛|棵花/.test(b.text||''))));
+     if(ei>si)d.blocks.splice(ei,0,{type:'section',text:'二、填一填（第1题6分，第3题4分，第7题7分。其它每空1分，共36分）'});
+   }
    if(si>=0&&ei>si){
      const rows=['30÷5=____    10÷2=____    15÷3=____    2×6-3=____','20÷4=____    2×3=____    9÷3=____    4×2+8=____','18-3=____    5×6=____    12-6=____    3×5=5×（ ）','3+3=____    0÷4=____    36÷6=____    8÷（ ）=（ ）','5÷（ ）=5    （ ）÷2=2    （ ）÷3=1    （ ）×（ ）=12÷2'].map(t=>({type:'paragraph',text:t}));
      d.blocks=[...d.blocks.slice(0,si+1),...rows,...d.blocks.slice(ei)];
