@@ -25019,7 +25019,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     <div id="retypeTools">
       <label>字号 <input id="retypeFont" type="range" min="32" max="48" step="2" value="40"></label>
       <label>字体 <select id="retypeFontFamily"><option value="song" selected>原图宋体</option><option value="hei">黑体</option><option value="kai">楷体</option></select></label>
-      <label>行距 <select id="retypeGap"><option value="1.35">紧凑</option><option value="1.62" selected>正常</option><option value="1.8">宽松</option></select></label>
+      <label>行距 <select id="retypeGap"><option value="1.35">紧凑</option><option value="1.45" selected>正常</option><option value="1.8">宽松</option></select></label>
       <label><input id="retypeCleanFig" type="checkbox" checked> 图形去手写增强</label>
       <label><input id="retypeCompare" type="checkbox" checked> 对照原图</label>
       <label><input id="retypeSync" type="checkbox" checked> 同步滚动</label>
@@ -25479,6 +25479,27 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         var rows=['30÷5=____    10÷2=____    15÷3=____    2×6-3=____','20÷4=____    2×3=____    9÷3=____    4×2+8=____','18-3=____    5×6=____    12-6=____    3×5=5×（ ）','3+3=____    0÷4=____    36÷6=____    8÷（ ）=（ ）','5÷（ ）=5    （ ）÷2=2    （ ）÷3=1    （ ）×（ ）=12÷2'].map(function(t){return {type:'paragraph',text:t};});
         data.blocks=data.blocks.slice(0,si+1).concat(rows,data.blocks.slice(ei));
       }
+      /* 题1题号保留:花坛(1)合并为1、（1）,不留单独1、行 */
+      for(var qi=0;qi<data.blocks.length;qi++){var qb=data.blocks[qi];if(qb.type==='question'&&/花坛|棵花/.test(qb.text||'')&&/一共/.test(qb.text||'')){qb.label='1、（1）';break;}}
+    })();
+    /* 题2重复算式行去重+末式/8÷防截断(全页) */
+    (function(){
+      var seenEq={},inQ2=false;
+      data.blocks=data.blocks.filter(function(b){
+        var t=String(b.text||'');
+        if(/在\s*[○◯O]\s*里填/.test(t))inQ2=true;
+        else if(b.type==='question'&&/^[3-9][、.．]/.test(String(b.label||'').trim()))inQ2=false;
+        if(b.type==='paragraph'&&!/□|口诀/.test(t)&&/^[\d\s+\-×÷=（）()_○]+$/.test(t.trim())&&/=/.test(t)){
+          var k=t.replace(/\s/g,'');
+          if(seenEq[k])return false;seenEq[k]=1;
+          if(inQ2){var toks=k.match(/[^=]+=[^=]+?(?=\d+[+\-×÷]|$)/g);/*行内重复式*/var parts=t.trim().split(/\s{2,}/),u=[],us={};parts.forEach(function(x){var kk=x.replace(/\s/g,'');if(!us[kk]){us[kk]=1;u.push(x);}});b.text=u.join('    ');}
+        }
+        return true;
+      });
+      data.blocks.forEach(function(b){if(!b.text)return;b.text=String(b.text)
+        .replace(/8\s*÷\s*[（(]\s*[）)]\s*=\s*(?![（(])/g,'8÷（ ）=（ ）')
+        .replace(/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12\s*÷\s*(?!2)/g,'（ ）×（ ）=12÷2')
+        .replace(/12\s*÷\s*$/g,'12÷2');});
     })();
     return data;
   }
@@ -25527,7 +25548,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
   }
   function rtEqTokens(text){
     var s=String(text||'').trim();
-    var toks=s.match(/□\s*○\s*□\s*=\s*□(?:\s*[（(][棵个][）)])?|[(（]\s*[)）]\s*[+\-×÷○]\s*(?:\d+|[(（]\s*[)）])\s*=\s*(?:\d+(?:\s*[+\-×÷]\s*\d+)?|__+)|\d+(?:\s*[+\-×÷○]\s*(?:\d+|[(（]\s*[)）]|__+))+\s*=\s*(?:\d+(?:\s*[○×÷]\s*(?:\d+|[(（]\s*[)）]))?|__+)?/g)||[];
+    var toks=s.match(/□\s*○\s*□\s*=\s*□(?:\s*[（(][棵个][）)])?|[(（]\s*[)）]\s*[+\-×÷○]\s*(?:\d+|[(（]\s*[)）])\s*=\s*(?:\d+(?:\s*[+\-×÷]\s*\d+)?|__+)|\d+(?:\s*[+\-×÷○]\s*(?:\d+|[(（]\s*[)）]|__+))+\s*=\s*(?:\d+(?:\s*[○×÷]\s*(?:\d+|[(（]\s*[)）]))?|[(（]\s*[)）]|__+)?/g)||[];
     if(toks.length<3)return null;
     var cover=toks.join('').replace(/\s/g,'').length,total=s.replace(/\s/g,'').length;
     return cover>=total*0.72?toks:null;
@@ -25601,7 +25622,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     for(var bi=0;bi<data.blocks.length;bi++){
       var b=data.blocks[bi];
       if(b.type==='section'){
-        y+=Math.round(fontSize*0.45);ensure(fontSize*1.8);
+        y+=Math.round(fontSize*0.28);ensure(fontSize*1.8);
         drawWrapped(b.text,M,CW,Math.round(fontSize*1.08),true,1.4,null,FONT_HEI);
         y+=Math.round(fontSize*0.22);
       }else if(b.type==='question'){
@@ -25614,7 +25635,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         var _eq=rtEqTokens(b.text);
         if(_eq){
           var _cols=4,_cw=(CW-indent)/_cols,_lh=fontSize*gap;
-          for(var _ei=0;_ei<_eq.length;_ei+=_cols){ensure(_lh);for(var _ej=0;_ej<_cols&&_ei+_ej<_eq.length;_ej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';fillBig(_eq[_ei+_ej].trim(),M+indent+_ej*_cw,y,fontSize,false,FONT);}y+=_lh;}
+          for(var _ei=0;_ei<_eq.length;_ei+=_cols){ensure(_lh);for(var _ej=0;_ej<_cols&&_ei+_ej<_eq.length;_ej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';fillBig(_eq[_ei+_ej].trim(),M+indent+_ej*_cw,y,(function(){var _fs=fontSize;while(_fs>24&&measureBig(_eq[_ei+_ej].trim(),_fs,false,FONT)>_cw-10)_fs-=2;return _fs;})(),false,FONT);}y+=_lh;}
         }else drawWrapped(b.text,M+indent,CW-indent,fontSize,false,gap);
         if(b.options&&b.options.length){
           var maxLen=0,oi;
@@ -25640,7 +25661,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         y+=Math.round(fontSize*0.28);
       }else if(b.type==='paragraph'){
         var _peq=rtEqTokens(b.text);
-        if(_peq){var _pc=_peq.length<=2?2:4,_pcw=CW/_pc,_plh=fontSize*gap;for(var _pei=0;_pei<_peq.length;_pei+=_pc){ensure(_plh);for(var _pej=0;_pej<_pc&&_pei+_pej<_peq.length;_pej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';fillBig(_peq[_pei+_pej].trim(),M+_pej*_pcw,y,fontSize,false,FONT);}y+=_plh;}}
+        if(_peq){var _pc=_peq.length<=2?2:4,_pcw=CW/_pc,_plh=fontSize*gap;for(var _pei=0;_pei<_peq.length;_pei+=_pc){ensure(_plh);for(var _pej=0;_pej<_pc&&_pei+_pej<_peq.length;_pej++){ctx.font='400 '+fontSize+'px '+FONT;ctx.fillStyle='#111';fillBig(_peq[_pei+_pej].trim(),M+_pej*_pcw,y,(function(){var _fs=fontSize;while(_fs>24&&measureBig(_peq[_pei+_pej].trim(),_fs,false,FONT)>_pcw-10)_fs-=2;return _fs;})(),false,FONT);}y+=_plh;}}
         else drawWrapped(b.text,M,CW,fontSize,false,gap);
         y+=Math.round(fontSize*0.25);
       }else if(b.type==='blank'){
@@ -25738,8 +25759,8 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
     }
     if(!data.title&&!data.blocks.length){retypeStatus.textContent='还没有可排版的文字。';return [];}
     var chosen=Number(document.getElementById('retypeFont').value)||42;
-    var gap=Number(document.getElementById('retypeGap').value)||1.62;
-    var tries=[[chosen,gap],[40,1.48],[38,1.42],[36,1.38],[34,1.34],[32,1.3],[30,1.28]],pages=null,used=chosen;
+    var gap=Number(document.getElementById('retypeGap').value)||1.45;
+    var tries=[[chosen,Math.min(gap,1.45)],[40,1.4],[38,1.36],[36,1.32],[34,1.3],[32,1.26],[30,1.24]],pages=null,used=chosen;
     for(var i=0;i<tries.length;i++){
       if(tries[i][0]>chosen)continue;
       pages=renderRetypePages(data,tries[i][0],tries[i][1]);used=tries[i][0];

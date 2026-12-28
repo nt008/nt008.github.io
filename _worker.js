@@ -562,7 +562,20 @@ function normalizeRetype(d){
      const rows=['30÷5=____    10÷2=____    15÷3=____    2×6-3=____','20÷4=____    2×3=____    9÷3=____    4×2+8=____','18-3=____    5×6=____    12-6=____    3×5=5×（ ）','3+3=____    0÷4=____    36÷6=____    8÷（ ）=（ ）','5÷（ ）=5    （ ）÷2=2    （ ）÷3=1    （ ）×（ ）=12÷2'].map(t=>({type:'paragraph',text:t}));
      d.blocks=[...d.blocks.slice(0,si+1),...rows,...d.blocks.slice(ei)];
    }
+   for(const b of d.blocks)if(b.type==='question'&&/花坛|棵花/.test(b.text||'')&&/一共/.test(b.text||'')){b.label='1、（1）';break;}
   }}
+ {const seenEq=new Set();let inQ2=false;
+  d.blocks=d.blocks.filter(b=>{const t=String(b.text||'');
+   if(/在\s*[○◯O]\s*里填/.test(t))inQ2=true;
+   else if(b.type==='question'&&/^[3-9][、.．]/.test(String(b.label||'').trim()))inQ2=false;
+   if(b.type==='paragraph'&&!/□|口诀/.test(t)&&/^[\d\s+\-×÷=（）()_○]+$/.test(t.trim())&&/=/.test(t)){
+     const k=t.replace(/\s/g,'');if(seenEq.has(k))return false;seenEq.add(k);
+     if(inQ2){const u=[],us=new Set();for(const x of t.trim().split(/\s{2,}/)){const kk=x.replace(/\s/g,'');if(!us.has(kk)){us.add(kk);u.push(x);}}b.text=u.join('    ');}
+   }return true;});
+  for(const b of d.blocks)if(b.text)b.text=String(b.text)
+   .replace(/8\s*÷\s*[（(]\s*[）)]\s*=\s*(?![（(])/g,'8÷（ ）=（ ）')
+   .replace(/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12\s*÷\s*(?!2)/g,'（ ）×（ ）=12÷2')
+   .replace(/12\s*÷\s*$/g,'12÷2');}
  // 归一化去重:忽略类型/题号格式/标点/空格,同文只留一遍(□/口诀行除外)
  const rtCore=s=>String(s||'').replace(/tán/g,'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
  const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure'||b.type==='table')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=rtCore((b.label||'')+(b.text||''));if(k.length>=6&&seen.has(k))return false;if(k)seen.add(k);return true;});
