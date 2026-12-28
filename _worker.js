@@ -489,7 +489,7 @@ function normalizeRetype(d){
        const lm=String(nb.label||'').trim().match(/^([45])[、.．]$/);
        if(lm||/小红|苹果/.test(nb.text||'')){end=j;break;}
      }
-     const keep=d.blocks.slice(qi+1,end).filter(x=>!/□|口诀|\d\s*[÷×]\s*[（(]|改写/.test(x.text||''));
+     const keep=d.blocks.slice(qi+1,end).filter(x=>!/□|口诀|\d\s*[÷×]\s*[（(]|改写|^[\d\s+\-×÷=（）()_○]+$/.test(String(x.text||'').trim()));
      d.blocks.splice(qi+1,end-qi-1,...keep,
        {type:'paragraph',text:'□○□=□            □○□=□'},
        {type:'paragraph',text:'口诀：________________'},
@@ -583,6 +583,14 @@ function normalizeRetype(d){
  // 归一化去重:忽略类型/题号格式/标点/空格,同文只留一遍(□/口诀行除外)
  const rtCore=s=>String(s||'').replace(/tán/g,'').replace(/^[（(]?\d+[）)]?[、.．]?\s*/,'').replace(/[\s，。；：、,.．;:！!？?（）()【】\[\]“”"'‘’_＿-]/g,'');
  const seen=new Set();d.blocks=d.blocks.filter(b=>{if(b.type==='figure'||b.type==='table')return true;if(/□○□=□|口诀/.test(b.text||''))return true;const k=rtCore((b.label||'')+(b.text||''));if(k.length>=6&&seen.has(k))return false;if(k)seen.add(k);return true;});
+ {let inQ2=false;const seenL=new Set();d.blocks=d.blocks.filter(b=>{const tx=String(b.text||'');
+   if(/在\s*[○◯O]\s*里填/.test(tx)){inQ2=true;return true;}
+   if(b.type==='question'&&/^[3-9][、.．]/.test(String(b.label||'').trim()))inQ2=false;
+   if(inQ2&&b.type==='paragraph'&&/○/.test(tx)&&!/□|口诀/.test(tx)){const keep=[];for(const x of tx.trim().split(/\s{2,}|\s+/).filter(Boolean)){const m=x.match(/^(\d+)\s*○\s*(\d+)\s*=/);if(m){const k=m[1]+'○'+m[2];if(seenL.has(k))continue;seenL.add(k);}keep.push(x);}if(!keep.length)return false;b.text=keep.join('    ');}
+   return true;});
+  const qi=d.blocks.findIndex(b=>/写出\s*[2两二]\s*组|被除数是\s*6/.test(b.text||''));
+  if(qi>=0){let end=d.blocks.length;for(let j=qi+1;j<d.blocks.length;j++){const nb=d.blocks[j];if(nb.type==='section'||/^[45][、.．]$/.test(String(nb.label||'').trim())||/小红|苹果/.test(nb.text||'')){end=j;break;}}
+   d.blocks.splice(qi+1,end-qi-1,{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'},{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'});}}
  if(!Array.isArray(d.warnings))d.warnings=[];
  return d;
 }

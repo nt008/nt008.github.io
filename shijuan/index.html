@@ -25302,7 +25302,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         var _ctx=(!_tanUsed&&/花坛/.test(rtClean(b.text)))?rtClean(b.text):rtClean(b.text).replace(/tán/g,'');
         if(/花坛/.test(rtClean(b.text)))_tanUsed=true;
         var _qt=rtFixText(rtClean(b.text),_ctx);
-        if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(_qt)){label='3、';_qt='写出2组，被除数是6的除法算式，再写出相应的乘法口诀。';}
+        if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(_qt)){label='3、';_qt='写出2组，被除数是6的除法算式，并写出相应的乘法口诀。';}
         if(/小红/.test(_qt)&&/12\s*只/.test(_qt)&&/4\s*双/.test(_qt))_qt='小红有12只袜（wà）子，每2只配（pèi）一双（shuāng），可以配成（ ）双；如果要配成4双袜子，需要（xū yào）（ ）只袜子。';
         if(( _qt.match(/[（(]\d[）)]/g)||[]).length>1||/□○□/.test(_qt)){
           var _parts=_qt.split(/(?=[（(]\d[）)])/).map(function(x){return x.trim();}).filter(Boolean);
@@ -25396,7 +25396,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
       var _qb=data.blocks[_qi];
       if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(_qb.text||'')){
         _qb.type='question';_qb.label='3、';_qb.options=_qb.options||[];_qb.blankLines=0;
-        _qb.text='写出2组，被除数是6的除法算式，再写出相应的乘法口诀。';
+        _qb.text='写出2组，被除数是6的除法算式，并写出相应的乘法口诀。';
         var _end=_qi+1;
         while(_end<data.blocks.length){
           var _nb=data.blocks[_end];
@@ -25405,7 +25405,7 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
           if(/小红|苹果/.test(_nb.text||''))break;
           _end++;
         }
-        var _keep=data.blocks.slice(_qi+1,_end).filter(function(x){return !/□|口诀|\d\s*[÷×]\s*[（(]|改写/.test(x.text||'');});
+        var _keep=data.blocks.slice(_qi+1,_end).filter(function(x){return !/□|口诀|\d\s*[÷×]\s*[（(]|改写|^[\d\s+\-×÷=（）()_○]+$/.test(String(x.text||'').trim());});
         data.blocks.splice.apply(data.blocks,[_qi+1,_end-_qi-1].concat(_keep,[{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'},{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'}]));
         break;
       }
@@ -25506,6 +25506,24 @@ body.compact .topbar{height:56px!important;min-height:56px!important;padding:6px
         .replace(/8\s*÷\s*[（(]\s*[）)]\s*=\s*(?![（(])/g,'8÷（ ）=（ ）')
         .replace(/[（(]\s*[）)]\s*×\s*[（(]\s*[）)]\s*=\s*12\s*÷\s*(?!2)/g,'（ ）×（ ）=12÷2')
         .replace(/12\s*÷\s*$/g,'12÷2');});
+    })();
+    /* 题2同式去重:3○5等同左式重复变体只留首现,整行删空;题3顺序固定 */
+    (function(){
+      var inQ2=false,seenL={};
+      data.blocks=data.blocks.filter(function(b){
+        var t=String(b.text||'');
+        if(/在\s*[○◯O]\s*里填/.test(t)){inQ2=true;return true;}
+        if(b.type==='question'&&/^[3-9][、.．]/.test(String(b.label||'').trim()))inQ2=false;
+        if(inQ2&&b.type==='paragraph'&&/○/.test(t)&&!/□|口诀/.test(t)){
+          var toks=t.trim().split(/\s{2,}|\s+/).filter(Boolean),keep=[];
+          toks.forEach(function(x){var m=x.match(/^(\d+)\s*○\s*(\d+)\s*=/);if(m){var k=m[1]+'○'+m[2];if(seenL[k])return;seenL[k]=1;}keep.push(x);});
+          if(!keep.length)return false;b.text=keep.join('    ');
+        }
+        return true;
+      });
+      var qi=-1;for(var i=0;i<data.blocks.length;i++)if(/写出\s*[2两二]\s*组|被除数是\s*6/.test(data.blocks[i].text||'')){qi=i;break;}
+      if(qi>=0){var end=data.blocks.length;for(var j=qi+1;j<data.blocks.length;j++){var nb=data.blocks[j];if(nb.type==='section'||/^[45][、.．]$/.test(String(nb.label||'').trim())||/小红|苹果/.test(nb.text||'')){end=j;break;}}
+        data.blocks.splice.apply(data.blocks,[qi+1,end-qi-1].concat([{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'},{type:'paragraph',text:'□○□=□            □○□=□'},{type:'paragraph',text:'口诀：________________'}]));}
     })();
     return data;
   }
@@ -26646,6 +26664,37 @@ body.compact .topbar,body .topbar{height:auto!important;min-height:56px!importan
  function go(){buildCats();slimTools();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){go();setTimeout(go,700);setTimeout(go,2000);});
  else{go();setTimeout(go,700);setTimeout(go,2000);}
+})();
+</script>
+
+<style id="sj-nav-v3">
+/* 导航v3:常用留顶部不光秃 第二行分类+命令常驻 工具行放大 */
+:root{--ribbonH:104px!important}body.compact{--ribbonH:104px!important}
+.ribbon{display:flex!important;height:auto!important;min-height:96px}
+body.compact .ribbon-body,.ribbon-body{display:flex!important;position:static!important;height:auto!important;min-height:60px;box-shadow:none!important;overflow-x:auto;overflow-y:hidden;padding:6px 8px!important}
+.ribbon-tabs{display:flex!important;height:auto!important;flex-wrap:wrap;padding:5px 10px!important;gap:5px!important}
+.ribbon-tabs button{font-size:13px!important;padding:6px 14px!important;border-radius:999px!important}
+.rb-items .btn{font-size:12.5px!important;padding:6px 10px!important}
+.workspace{height:calc(100% - var(--topH,56px) - 104px)!important}
+.toolbar #btnUndo,.toolbar #btnRedo,.toolbar #btnAddNumbers{display:inline-flex!important}
+.toolbar .tool,.toolbar .tbtn{font-size:14px!important;padding:7px 11px!important;font-weight:700}
+#toolGroup .tool{font-size:14px!important}
+#sjToolsBtn{display:none!important}
+#topActions #btnPaste{order:3}#topActions #btnAutoAll{order:9}#topActions #btnDual{order:10}#topActions #themePick{order:11}#topActions #btnHelp{order:12}
+@media(max-width:760px){.toolbar .tool,.toolbar .tbtn{font-size:13.5px!important;padding:7px 9px!important}.ribbon-tabs button{font-size:12.5px!important;padding:5px 10px!important}}
+</style>
+<script>/* sj-nav-v3 restore common */
+(function(){
+ function go(){
+  var host=document.getElementById('topActions');
+  ['btnPaste','btnAutoAll','btnDual','themePick','btnHelp','qdTopBtn','wbSendBtn'].forEach(function(id){var e=document.getElementById(id);if(host&&e&&e.parentNode!==host)host.appendChild(e);if(e)e.style.display='';});
+  var g=document.getElementById('toolGroup'),panel=document.getElementById('sjToolsPanel');
+  if(g&&panel){Array.prototype.slice.call(panel.querySelectorAll('.tool[data-tool]')).forEach(function(b){b.classList.remove('ribbon-dim');g.appendChild(b);});panel.classList.remove('open');}
+  var tb=document.getElementById('sjToolsBtn');if(tb)tb.style.display='none';
+  var r=document.getElementById('ribbon');if(r)r.classList.add('rb-open');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){go();setTimeout(go,800);setTimeout(go,2300);setTimeout(go,3600);});
+ else{go();setTimeout(go,800);setTimeout(go,2300);setTimeout(go,3600);}
 })();
 </script>
 </body>
